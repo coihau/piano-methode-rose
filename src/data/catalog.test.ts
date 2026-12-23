@@ -1,6 +1,7 @@
 // Đối chiếu dữ liệu với bảng 29 bài (đặc tả mục 10).
 import { describe, expect, it } from 'vitest';
 import { getLevel, lessonsOfGroup, lessonsOfLevel, writtenMeasureCount } from './index.ts';
+import { parseLesson, voiceBeats } from '../engine/notation.ts';
 import { playedMeasureCount } from '../engine/timeline.ts';
 
 // trang-bài | nhịp | giọng | khuông | ô viết | ô mỗi dòng | ô chơi
@@ -91,6 +92,57 @@ describe('danh mục trình độ 3', () => {
         expect(b).toBeLessThanOrEqual(writtenMeasureCount(l));
       }
     }
+  });
+
+  describe.each(level3.filter((l) => l.measures.length > 0).map((l) => [l.id, l] as const))('dữ liệu nốt %s', (_, l) => {
+    const parsed = parseLesson(l);
+
+    it('mỗi ô trên mỗi khuông đủ số phách (ô lấy đà đủ số phách lấy đà)', () => {
+      for (const m of parsed) {
+        expect(voiceBeats(m.rh), `ô ${m.number} tay phải`).toBe(m.beats);
+        if (l.staves === 'grand') expect(voiceBeats(m.lh), `ô ${m.number} tay trái`).toBe(m.beats);
+      }
+    });
+
+    it('cao độ trong khoảng F#2–A5', () => {
+      for (const m of parsed)
+        for (const it of [...m.rh, ...m.lh])
+          if (it.kind === 'note') {
+            expect(it.midi, `ô ${m.number} ${it.pitch}`).toBeGreaterThanOrEqual(42);
+            expect(it.midi, `ô ${m.number} ${it.pitch}`).toBeLessThanOrEqual(81);
+          }
+    });
+
+    it('giọng Sol trưởng không có Fa thường', () => {
+      if (l.key !== 'G') return;
+      for (const m of parsed)
+        for (const it of [...m.rh, ...m.lh]) if (it.kind === 'note') expect(it.midi % 12, `ô ${m.number}`).not.toBe(5);
+    });
+
+    it('dấu luyến mở và đóng khớp nhau trên mỗi khuông', () => {
+      for (const staff of ['rh', 'lh'] as const) {
+        let open = false;
+        for (const m of parsed)
+          for (const it of m[staff]) {
+            if (it.kind !== 'note') continue;
+            if (it.slurStart) {
+              expect(open, `ô ${m.number}: mở luyến khi luyến trước chưa đóng`).toBe(false);
+              open = true;
+            }
+            if (it.slurEnd) {
+              expect(open, `ô ${m.number}: đóng luyến chưa mở`).toBe(true);
+              open = false;
+            }
+          }
+        expect(open).toBe(false);
+      }
+    });
+
+    it('khuông đơn: số ngón ghi theo dạng phải|trái hoặc không ghi', () => {
+      if (l.staves !== 'single') return;
+      for (const m of parsed)
+        for (const it of m.rh) if (it.kind === 'note' && it.finger) expect(it.fingerLh, `ô ${m.number}`).toBeDefined();
+    });
   });
 
   it('tempo mặc định trong khoảng 40–160', () => {

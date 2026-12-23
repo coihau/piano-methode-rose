@@ -9,8 +9,29 @@
   "key": "C",
   "staves": "grand",
   "pickupBeats": 2,
-  "defaultBpm": 72,
+  "defaultBpm": 66,
   "expression": "Bình tĩnh, chậm rãi",
   "systemBreaks": [5, 7, 7],
-  "measures": []
+  "measures": [
+    {"rh":"E5/q@3 E5/q","lh":"R/q R/q"},
+    {"rh":"C5/h@1 E5/h@3","lh":"R/m"},
+    {"rh":"G5/h@5 C5/q@1 C5/q","lh":"R/h E3/h@3"},
+    {"rh":"(D5/q@2 F5/q@4 E5/q D5/q","lh":"F3/q@2 D3/q@4 E3/q@3 F3/q@2"},
+    {"rh":"E5/q C5/q) E5/q@3 E5/q","lh":"G3/h@1 R/q R/q"},
+    {"rh":"C5/h@1 E5/h","lh":"R/m"},
+    {"rh":"G5/h C5/q@1 C5/q","lh":"R/h E3/h@3"},
+    {"rh":"(D5/q@2 F5/q@4 E5/q D5/q","lh":"(F3/q@2 D3/q@4 G3/q@1 F3/q"},
+    {"rh":"C5/h) R/h","lh":"E3/q C3/q) E3/q@3 E3/q"},
+    {"rh":"R/m","lh":"C3/h@5 E3/h@3"},
+    {"rh":"R/q R/q C5/q@1 C5/q","lh":"G3/h@1 E3/h@3"},
+    {"rh":"(D5/q@2 F5/q@4 E5/q D5/q","lh":"(F3/q@2 D3/q@4 E3/q F3/q"},
+    {"rh":"E5/q C5/q) R/q R/q","lh":"G3/h) E3/q E3/q"},
+    {"rh":"R/m","lh":"C3/h@5 E3/h@3"},
+    {"rh":"R/q R/q C5/q C5/q","lh":"G3/h@1 E3/h"},
+    {"rh":"(D5/q@2 F5/q@4 E5/q@3 D5/q","lh":"(F3/q@2 D3/q@4 G3/q@1 F3/q@2"},
+    {"rh":"C5/h.) E5/q@3","lh":"E3/q@3 G3/q@1 C3/q@5) (G3/q@1"},
+    {"rh":"C5/h.@1 (E5/q","lh":"E3/q@3 G3/q C3/q) (G3/q"},
+    {"rh":"C5/q@1 E5/q C5/q E5/q","lh":"E3/q@3 G3/q@1 E3/q G3/q"},
+    {"rh":"C5/w)","lh":"E3/w)"}
+  ]
 }

@@ -2,6 +2,38 @@
 
 Ghi lại mọi chỗ chưa chắc khi đọc sách. Mỗi mục ghi trang, bài, ô và tay (nếu có). Đánh dấu `[x]` khi đã chốt.
 
+Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần ảnh cắt trong `source/crops/`, xem README).
+
+## Giai đoạn 2: ba bài mẫu (đã chép ở độ phân giải đầy đủ và đọc lại lần hai)
+
+- [ ] **26-1:** 8 ô khớp đúng ví dụ trong đặc tả, không có chỗ nghi ngờ.
+- [ ] **26-4:** ô 1–8 khớp ví dụ trong đặc tả. Ô 9–16 chép mới:
+  - Tay phải mỗi ô có một dấu luyến 3 nốt.
+  - Tay trái ô 9–14 là nốt trắng (ngón 5) + nốt đen Sol3 (ngón 1).
+  - Ô 15: Đô3 (ngón 5), Mi3, Đô3.
+  - Ô 16: Sol3 trắng chấm (ngón 1).
+- [ ] **33-2, dấu luyến tay trái:**
+  - Ô 7 → ô 8, từ Fa3 tới Đô3.
+  - Ô 11 → ô 12, từ Fa3 tới Sol3.
+  - Ô 15 → ô 16, từ Fa3 tới Đô3, nốt thứ 3.
+  - Ô 16 → ô 17, từ Sol3 tới Đô3.
+  - Ô 17 → ô 19, từ Sol3 tới Mi3.
+- [ ] **33-2, dấu luyến tay phải:** ô 17 → ô 19, từ Mi5 (phách 4 của ô 17) tới Đô5. Luyến không ảnh hưởng chấm điểm.
+- [ ] **Tempo gợi ý:** 26-1: 72; 26-4: 80; 33-2: 66 (sách ghi "Bình tĩnh, chậm rãi").
+
+## Các quy tắc chấm mình đã chọn (đặc tả chưa nói rõ)
+
+- [ ] **Bấm sai rồi bấm lại đúng (vẫn trong cửa sổ ±2W):** nốt đúng vẫn được tính điểm. Nốt sai lúc trước chuyển thành **nốt thừa** (trừ 0,5). Nếu không bấm lại đúng, nốt sai vẫn là "sai nốt", không trừ thêm.
+- [ ] **"Nốt cuối bài" (không xét "dài"):** là các nốt kết thúc đúng lúc hết bài. Nốt cuối của một tay mà phía sau còn dấu lặng thì vẫn xét "dài".
+- [ ] **Tỉ lệ ở màn Kết quả:**
+  - Cao độ = số nốt ghép được / tổng số nốt.
+  - Nhịp và trường độ tính trên số nốt ghép được.
+- [ ] **Tập riêng một tay:**
+  - App đánh thay tay kia (có tiếng; công tắc tắt tiếng sẽ có ở giai đoạn 3).
+  - Phím bấm được đoán là của tay kia thì bỏ qua, không tính nốt thừa.
+- [ ] **Tạm dừng → Tiếp tục:** đếm vào 1 ô theo đúng phách của bài, rồi chạy tiếp từ chỗ dừng. Ẩn tab hoặc mất kết nối đàn cũng tạm dừng như vậy.
+- [ ] **Bấm sớm trong lúc đếm vào:** vẫn được ghép với nốt đầu bài nếu nằm trong cửa sổ ±2W.
+
 ## Từ lần đọc tổng quan trang 26–33 (ảnh thu nhỏ, chưa chép nốt)
 
 - [ ] **Ký hiệu nhịp C.** Ảnh in ký hiệu **C** (thay cho 4/4) ở 27-2, 28-1 đến 28-5, 29-1, 29-2, 30-1, 30-2, 30-3, 30-5, 30-6, 31-1, 32-1, 32-4, 32-5, 33-1, 33-2. Bảng mục 10 chỉ ghi "(C)" ở 26-2. Chỉ 26-1 in "4/4". Dữ liệu hiện đặt `timeSymbol: "C"` theo ảnh. Sẽ soát lại ở độ phân giải đầy đủ.
@@ -14,4 +46,4 @@ Ghi lại mọi chỗ chưa chắc khi đọc sách. Mỗi mục ghi trang, bài
 
 ## Tempo mặc định
 
-- [ ] Mọi bài đang tạm để 72 BPM. Đề xuất tempo riêng cho từng bài sẽ có khi chép nốt (giai đoạn 2 và 4).
+- [ ] 26 bài chưa chép đang tạm để 72 BPM. Đề xuất tempo riêng sẽ có khi chép nốt ở giai đoạn 4.

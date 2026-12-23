@@ -1,4 +1,4 @@
-type Option<T extends string> = { value: T; label: string };
+type Option<T extends string> = { value: T; label: string; disabled?: boolean };
 
 type Props<T extends string> = {
   label: string;
@@ -15,12 +15,17 @@ export function Segmented<T extends string>({ label, value, options, onChange, h
       <legend>{label}</legend>
       <div className="segmented" role="radiogroup" aria-label={label}>
         {options.map((o) => (
-          <label key={o.value} className={o.value === value ? 'checked' : undefined}>
+          <label
+            key={o.value}
+            className={[o.value === value && 'checked', o.disabled && 'disabled'].filter(Boolean).join(' ') || undefined}
+            title={o.disabled ? 'Sắp có' : undefined}
+          >
             <input
               type="radio"
               name={label}
               value={o.value}
               checked={o.value === value}
+              disabled={o.disabled}
               onChange={() => onChange(o.value)}
             />
             {o.label}

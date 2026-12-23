@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { audioEngine } from '../audio/AudioEngine.ts';
 import { inputHub } from '../midi/inputHub.ts';
 import { keyboardSim } from '../midi/keyboardSim.ts';
@@ -12,7 +12,12 @@ import { LessonSetup } from './screens/LessonSetup.tsx';
 import { LevelSelect } from './screens/LevelSelect.tsx';
 import { MidiTest } from './screens/MidiTest.tsx';
 import { NotFound } from './screens/NotFound.tsx';
-import { PlayPlaceholder } from './screens/PlayPlaceholder.tsx';
+
+// Màn chơi kéo theo VexFlow (~1 MB): tải riêng khi cần.
+const Play = lazy(() => import('./screens/Play.tsx').then((m) => ({ default: m.Play })));
+
+// Trang đối chiếu chỉ có lúc dev; nhánh này bị loại khỏi bản build.
+const Proof = import.meta.env.DEV ? lazy(() => import('./screens/Proof.tsx')) : null;
 
 export function App() {
   const route = useRoute();
@@ -65,10 +70,23 @@ export function App() {
       screen = <LessonSetup key={route.lessonId} lessonId={route.lessonId} />;
       break;
     case 'play':
-      screen = <PlayPlaceholder lessonId={route.lessonId} />;
+      screen = (
+        <Suspense fallback={<main className="page narrow">Đang tải…</main>}>
+          <Play lessonId={route.lessonId} />
+        </Suspense>
+      );
       break;
     case 'midi-test':
       screen = <MidiTest />;
+      break;
+    case 'proof':
+      screen = Proof ? (
+        <Suspense>
+          <Proof lessonId={route.lessonId} />
+        </Suspense>
+      ) : (
+        <NotFound />
+      );
       break;
     default:
       screen = <NotFound />;
@@ -78,9 +96,11 @@ export function App() {
     <SettingsContext.Provider value={settingsApi}>
       <TopBar />
       {screen}
-      <footer className="footer">
-        Bài tập theo sách Methode Rose. Tiếng piano: Salamander Grand Piano của Alexander Holm (CC BY 3.0).
-      </footer>
+      {route.name !== 'play' && (
+        <footer className="footer">
+          Bài tập theo sách Methode Rose. Tiếng piano: Salamander Grand Piano của Alexander Holm (CC BY 3.0).
+        </footer>
+      )}
     </SettingsContext.Provider>
   );
 }

@@ -3,6 +3,7 @@ import { getLesson, hasNotes, writtenMeasureCount } from '../../data/index.ts';
 import type { Difficulty, Hand, PlayMode } from '../../data/types.ts';
 import { BPM_MAX, BPM_MIN, TIMING_WINDOW_MS } from '../../engine/config.ts';
 import { playedMeasureCount } from '../../engine/timeline.ts';
+import { audioEngine } from '../../audio/AudioEngine.ts';
 import { getBestScore, getLastBpm, setLastBpm } from '../../storage/storage.ts';
 import { Segmented } from '../components/Segmented.tsx';
 import { useSettings } from '../hooks.ts';
@@ -14,6 +15,9 @@ const HANDS: { value: Hand; label: string }[] = [
   { value: 'rh', label: 'Tay phải' },
   { value: 'lh', label: 'Tay trái' },
 ];
+
+// Các chế độ luyện tập (chờ đúng nốt, lặp đoạn, nghe mẫu) có ở giai đoạn 3.
+const READY_MODES = new Set<PlayMode>(['tempo']);
 
 const MODES: { value: PlayMode; label: string; hint: string }[] = [
   { value: 'tempo', label: 'Theo tempo', hint: 'Sheet chạy đều theo tempo, đánh sai hay lỡ vẫn chạy tiếp. Có chấm điểm.' },
@@ -143,9 +147,9 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
           <Segmented
             label="Chế độ"
             value={settings.mode}
-            options={MODES}
+            options={MODES.map((m) => ({ ...m, disabled: !READY_MODES.has(m.value) }))}
             onChange={(v) => update({ mode: v })}
-            hint={mode.hint}
+            hint={READY_MODES.has(mode.value) ? mode.hint : `${mode.hint} Chế độ này sắp có.`}
           />
 
           <div className="form-pair">
@@ -196,8 +200,13 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
             <button
               type="button"
               className="btn primary big"
-              disabled={!ready}
-              onClick={() => navigate(href.play(lesson.id))}
+              disabled={!ready || !READY_MODES.has(settings.mode)}
+              onClick={() => {
+                // Mở âm thanh ngay trong thao tác bấm (chính sách tự phát âm thanh của Chrome).
+                audioEngine.ensure();
+                void audioEngine.loadPiano().catch(() => undefined);
+                navigate(href.play(lesson.id));
+              }}
             >
               Bắt đầu
             </button>

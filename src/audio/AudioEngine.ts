@@ -21,6 +21,7 @@ class AudioEngine {
   private buffers = new Map<number, AudioBuffer>();
   private loading: Promise<void> | null = null;
   private voices = new Map<number, Voice[]>();
+  private scheduled = new Set<AudioScheduledSourceNode>();
 
   /** Gọi trong handler của thao tác người dùng (click, keydown…). */
   ensure(): AudioContext {
@@ -97,6 +98,36 @@ class AudioEngine {
     this.voices.set(midi, []);
   }
 
+  /** Lên lịch một nốt có độ dài định trước (dùng cho app tự đánh: nghe mẫu, tay còn lại). */
+  scheduleNote(midi: number, velocity: number, when: number, until: number): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.isPianoReady()) return;
+    const base = SAMPLE_MIDIS.reduce((best, m) => (Math.abs(m - midi) < Math.abs(best - midi) ? m : best));
+    const src = ctx.createBufferSource();
+    src.buffer = this.buffers.get(base)!;
+    src.playbackRate.value = 2 ** ((midi - base) / 12);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.15 + 0.85 * (velocity / 127) ** 1.5, when);
+    gain.gain.setTargetAtTime(0, Math.max(until, when + 0.05), RELEASE_S / 4);
+    src.connect(gain).connect(this.master);
+    src.start(when);
+    src.stop(until + RELEASE_S * 2);
+    this.scheduled.add(src);
+    src.onended = () => this.scheduled.delete(src);
+  }
+
+  /** Dừng mọi nốt đã lên lịch (tạm dừng, thoát). */
+  cancelScheduled(): void {
+    for (const src of this.scheduled) {
+      try {
+        src.stop();
+      } catch {
+        // nguồn chưa bắt đầu hoặc đã dừng
+      }
+    }
+    this.scheduled.clear();
+  }
+
   allNotesOff(): void {
     for (const midi of this.voices.keys()) this.noteOff(midi);
   }
@@ -115,6 +146,8 @@ class AudioEngine {
     osc.connect(gain).connect(this.master);
     osc.start(when);
     osc.stop(when + 0.06);
+    this.scheduled.add(osc);
+    osc.onended = () => this.scheduled.delete(osc);
   }
 }
 

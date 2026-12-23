@@ -8,6 +8,7 @@ export type Route =
   | { name: 'setup'; lessonId: string }
   | { name: 'play'; lessonId: string }
   | { name: 'midi-test' }
+  | { name: 'proof'; lessonId?: string } // chỉ lúc dev
   | { name: 'not-found' };
 
 export function parseHash(hash: string): Route {
@@ -18,6 +19,7 @@ export function parseHash(hash: string): Route {
   if (head === 'lesson' && arg) return { name: 'setup', lessonId: arg };
   if (head === 'play' && arg) return { name: 'play', lessonId: arg };
   if (head === 'midi-test') return { name: 'midi-test' };
+  if (head === 'proof') return { name: 'proof', lessonId: arg };
   return { name: 'not-found' };
 }
 

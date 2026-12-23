@@ -23,6 +23,18 @@ Web MIDI chỉ chạy trên `localhost` hoặc HTTPS. Khi chưa có đàn, bật
 - Hàng Q–U (thêm 2 3 5 6 7 cho phím đen) là quãng tám kế tiếp.
 - Phím `[` và `]` dịch xuống/lên một quãng tám.
 
+## Đối chiếu nốt với sách (chỉ lúc phát triển)
+
+Cần Python 3 với `pypdf`, `pillow` và `numpy`, cùng file sách ở `source/METHODE_ROSE_-_FULL_-_THAIKEYBOARD.pdf`.
+
+```sh
+python tools/extract_pages.py   # trích ảnh gốc trang 11 và 26–33 ra source/pages/
+python tools/crop_systems.py    # cắt từng dòng nhạc ra source/crops/ (kèm manifest.json)
+npm run dev                     # mở http://localhost:5173/piano-methode-rose/#/proof
+```
+
+Trang `#/proof` hiện ảnh cắt từ sách ở trên và sheet do app vẽ ở dưới, có nút nghe. Trang này và các ảnh cắt không có trong bản build.
+
 ## Deploy
 
 Mỗi lần push lên nhánh `main`, GitHub Actions chạy test, build rồi đăng lên GitHub Pages (`.github/workflows/deploy.yml`). Đường dẫn gốc `base` của Vite là `/piano-methode-rose/`, trùng tên repo. Nếu đổi tên repo thì sửa `REPO_BASE` trong `vite.config.ts`.
