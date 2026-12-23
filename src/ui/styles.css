@@ -888,6 +888,42 @@ a.level-link:hover .level-name {
 .sheet .side-missed {
   fill: #e07b00;
 }
+/* Bấm nhầm: sáng xanh dương nhạt rồi tắt */
+.sheet .press-flash {
+  animation: press-flash 0.7s ease-out forwards;
+  transform-box: fill-box;
+  transform-origin: center;
+  pointer-events: none;
+}
+.sheet .flash-head {
+  fill: rgb(66 153 225 / 0.75);
+}
+.sheet .flash-glow {
+  fill: rgb(66 153 225 / 0.22);
+}
+.sheet .flash-ledger {
+  stroke: rgb(66 153 225 / 0.7);
+  stroke-width: 1.2;
+}
+.sheet .flash-acc {
+  font: 700 10px var(--font);
+  fill: rgb(66 153 225 / 0.9);
+}
+@keyframes press-flash {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  15% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+}
+
 .sheet .timing {
   font: 700 11px var(--font);
   fill: var(--ok);

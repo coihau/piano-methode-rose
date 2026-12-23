@@ -29,6 +29,7 @@ Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần �
   - Nốt thừa vẫn bị trừ điểm và vẫn có trong danh sách lỗi ở màn kết quả.
   - Bỏ lỡ vẫn là màu cam.
   - Khuông đơn: đầu nốt đỏ nếu có tay bấm sai; chấm nhỏ trên/dưới cho biết tay nào đúng (xanh), sai (đỏ), lỡ (cam).
+  - Khi đang chơi, phím bấm nhầm (sai nốt hoặc thừa) **sáng xanh dương nhạt** đúng cao độ đã bấm tại vị trí con trỏ (có dòng kẻ phụ, ♯ nếu phím đen) rồi mờ dần trong 0,7 giây. Màn kết quả không hiện các vết này.
 
 ## Các quy tắc chấm mình đã chọn (đặc tả chưa nói rõ)
 

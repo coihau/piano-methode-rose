@@ -59,10 +59,10 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     (layout: SheetLayout) => {
       layoutRef.current = layout;
       feedback.current?.dispose();
-      feedback.current = new SheetFeedback(layout, lesson, timeline, { hands });
+      feedback.current = new SheetFeedback(layout, lesson, timeline, { hands, singleStaffLhOctaves: lhOctaves });
       setLayoutReady(true);
     },
-    [lesson, timeline, hands],
+    [lesson, timeline, hands, lhOctaves],
   );
 
   // Mỗi lượt chơi là một PlaySession mới; thiết lập được chốt lúc bắt đầu.
@@ -83,10 +83,11 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
       },
       {
         onView: setView,
-        onMatch: (change, matcher) => {
+        onMatch: (change, matcher, strayBeat) => {
           const fb = feedback.current;
           if (!fb) return;
-          // Nốt bấm sai chỉ hiện bằng màu đỏ trên nốt đi cặp; nốt thừa không để lại vết trên sheet.
+          // Bấm nhầm: sáng thoáng qua ở cao độ đã bấm; nốt trong bài đi cặp (nếu có) chuyển đỏ.
+          if (change.type === 'stray') fb.flashPress(matcher.getStrays()[change.id], strayBeat ?? 0);
           const key = change.type === 'note' ? change.key : matcher.getStrays()[change.id].pairedKey;
           if (key !== undefined) fb.showNote(timeline.expected[key], matcher.getResult(key)!, matcher.getStrays());
         },
