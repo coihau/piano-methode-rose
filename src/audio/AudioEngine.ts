@@ -1,0 +1,121 @@
+// Âm thanh bằng Web Audio: sampler piano (Salamander, đóng gói trong bản build) và tiếng click metronome.
+// AudioContext chỉ được tạo/resume sau một thao tác của người dùng (chính sách autoplay của Chrome).
+
+// Mẫu cách nhau quãng 3 thứ từ C2 đến C6; nốt ở giữa được dịch cao độ bằng playbackRate.
+const SAMPLE_NAMES = ['C', 'Ds', 'Fs', 'A'];
+const SAMPLE_MIDIS: number[] = [];
+for (let midi = 36; midi <= 84; midi += 3) SAMPLE_MIDIS.push(midi);
+
+function sampleFile(midi: number): string {
+  const name = SAMPLE_NAMES[((midi % 12) / 3) | 0];
+  return `${name}${Math.floor(midi / 12) - 1}.mp3`;
+}
+
+type Voice = { src: AudioBufferSourceNode; gain: GainNode };
+
+const RELEASE_S = 0.25;
+
+class AudioEngine {
+  private ctx: AudioContext | null = null;
+  private master: GainNode | null = null;
+  private buffers = new Map<number, AudioBuffer>();
+  private loading: Promise<void> | null = null;
+  private voices = new Map<number, Voice[]>();
+
+  /** Gọi trong handler của thao tác người dùng (click, keydown…). */
+  ensure(): AudioContext {
+    if (!this.ctx) {
+      this.ctx = new AudioContext({ latencyHint: 'interactive' });
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.8;
+      this.master.connect(this.ctx.destination);
+    }
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    return this.ctx;
+  }
+
+  get context(): AudioContext | null {
+    return this.ctx;
+  }
+
+  loadPiano(): Promise<void> {
+    const ctx = this.ensure();
+    this.loading ??= Promise.all(
+      SAMPLE_MIDIS.map(async (midi) => {
+        const res = await fetch(`${import.meta.env.BASE_URL}samples/piano/${sampleFile(midi)}`);
+        if (!res.ok) throw new Error(`Không tải được mẫu ${sampleFile(midi)}`);
+        this.buffers.set(midi, await ctx.decodeAudioData(await res.arrayBuffer()));
+      }),
+    ).then(
+      () => undefined,
+      (err) => {
+        this.loading = null;
+        throw err;
+      },
+    );
+    return this.loading;
+  }
+
+  isPianoReady(): boolean {
+    return this.buffers.size === SAMPLE_MIDIS.length;
+  }
+
+  /** Bắt đầu một nốt piano. `when` theo đồng hồ AudioContext (giây); bỏ trống = ngay. */
+  noteOn(midi: number, velocity = 90, when?: number): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.master || !this.isPianoReady()) return;
+    const t = when ?? ctx.currentTime;
+    const base = SAMPLE_MIDIS.reduce((best, m) => (Math.abs(m - midi) < Math.abs(best - midi) ? m : best));
+    const src = ctx.createBufferSource();
+    src.buffer = this.buffers.get(base)!;
+    src.playbackRate.value = 2 ** ((midi - base) / 12);
+    const gain = ctx.createGain();
+    const level = 0.15 + 0.85 * (velocity / 127) ** 1.5;
+    gain.gain.setValueAtTime(level, t);
+    src.connect(gain).connect(this.master);
+    src.start(t);
+    const voice = { src, gain };
+    const list = this.voices.get(midi) ?? [];
+    list.push(voice);
+    this.voices.set(midi, list);
+    src.onended = () => {
+      const l = this.voices.get(midi);
+      if (l) l.splice(l.indexOf(voice), 1);
+    };
+  }
+
+  /** Nhả nốt (tắt dần). */
+  noteOff(midi: number, when?: number): void {
+    const ctx = this.ctx;
+    if (!ctx) return;
+    const t = Math.max(when ?? ctx.currentTime, ctx.currentTime);
+    for (const { src, gain } of this.voices.get(midi) ?? []) {
+      gain.gain.cancelScheduledValues(t);
+      gain.gain.setTargetAtTime(0, t, RELEASE_S / 4);
+      src.stop(t + RELEASE_S * 2);
+    }
+    this.voices.set(midi, []);
+  }
+
+  allNotesOff(): void {
+    for (const midi of this.voices.keys()) this.noteOff(midi);
+  }
+
+  /** Tiếng click metronome; `accent` cho phách 1. */
+  click(when: number, accent: boolean): void {
+    const ctx = this.ctx;
+    if (!ctx || !this.master) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = accent ? 1760 : 1175;
+    gain.gain.setValueAtTime(0, when);
+    gain.gain.linearRampToValueAtTime(accent ? 0.35 : 0.22, when + 0.001);
+    gain.gain.exponentialRampToValueAtTime(0.0001, when + 0.05);
+    osc.connect(gain).connect(this.master);
+    osc.start(when);
+    osc.stop(when + 0.06);
+  }
+}
+
+export const audioEngine = new AudioEngine();

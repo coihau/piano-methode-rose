@@ -1,0 +1,86 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { audioEngine } from '../audio/AudioEngine.ts';
+import { inputHub } from '../midi/inputHub.ts';
+import { keyboardSim } from '../midi/keyboardSim.ts';
+import { midiService } from '../midi/MidiService.ts';
+import { getSettings, setSettings, type Settings } from '../storage/storage.ts';
+import { TopBar } from './components/TopBar.tsx';
+import { SettingsContext } from './hooks.ts';
+import { useRoute } from './router.ts';
+import { LessonSelect } from './screens/LessonSelect.tsx';
+import { LessonSetup } from './screens/LessonSetup.tsx';
+import { LevelSelect } from './screens/LevelSelect.tsx';
+import { MidiTest } from './screens/MidiTest.tsx';
+import { NotFound } from './screens/NotFound.tsx';
+import { PlayPlaceholder } from './screens/PlayPlaceholder.tsx';
+
+export function App() {
+  const route = useRoute();
+  const [settings, setState] = useState<Settings>(getSettings);
+
+  const update = useCallback((patch: Partial<Settings>) => {
+    setState((prev) => {
+      const next = { ...prev, ...patch };
+      setSettings(next);
+      return next;
+    });
+  }, []);
+  const settingsApi = useMemo(() => ({ settings, update }), [settings, update]);
+
+  // Kết nối lại đàn nếu trước đó đã cấp quyền; bật lại giả lập bàn phím nếu đang bật.
+  useEffect(() => {
+    void midiService.autoInit();
+  }, []);
+  useEffect(() => {
+    keyboardSim.setEnabled(settings.keyboardSim);
+  }, [settings.keyboardSim]);
+
+  // Phát tiếng cho nốt người chơi bấm (mặc định tắt vì đàn tự có tiếng).
+  useEffect(() => {
+    if (!settings.playOwnNotes) return;
+    const unsubscribe = inputHub.subscribe((ev) => {
+      if (ev.type === 'on') {
+        audioEngine.ensure();
+        if (audioEngine.isPianoReady()) audioEngine.noteOn(ev.midi, ev.velocity);
+        else void audioEngine.loadPiano().catch(() => undefined);
+      } else {
+        audioEngine.noteOff(ev.midi);
+      }
+    });
+    return () => {
+      unsubscribe();
+      audioEngine.allNotesOff();
+    };
+  }, [settings.playOwnNotes]);
+
+  let screen;
+  switch (route.name) {
+    case 'levels':
+      screen = <LevelSelect />;
+      break;
+    case 'level':
+      screen = <LessonSelect level={route.level} />;
+      break;
+    case 'setup':
+      screen = <LessonSetup key={route.lessonId} lessonId={route.lessonId} />;
+      break;
+    case 'play':
+      screen = <PlayPlaceholder lessonId={route.lessonId} />;
+      break;
+    case 'midi-test':
+      screen = <MidiTest />;
+      break;
+    default:
+      screen = <NotFound />;
+  }
+
+  return (
+    <SettingsContext.Provider value={settingsApi}>
+      <TopBar />
+      {screen}
+      <footer className="footer">
+        Bài tập theo sách Methode Rose. Tiếng piano: Salamander Grand Piano của Alexander Holm (CC BY 3.0).
+      </footer>
+    </SettingsContext.Provider>
+  );
+}

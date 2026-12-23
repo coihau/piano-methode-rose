@@ -1,0 +1,17 @@
+{
+  "id": "l3-p27-01",
+  "level": 3,
+  "page": 27,
+  "number": 1,
+  "title": "Petite valse (Bản valse ngắn)",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "expression": "Liền tiếng và duyên dáng",
+  "systemBreaks": [8, 8, 8],
+  "hardSections": [
+    [14, 16]
+  ],
+  "measures": []
+}

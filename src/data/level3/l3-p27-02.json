@@ -1,0 +1,18 @@
+{
+  "id": "l3-p27-02",
+  "level": 3,
+  "page": 27,
+  "number": 2,
+  "title": "Au clair de la lune (Dưới ánh trăng)",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "expression": "Rất đơn sơ, nhẹ nhàng",
+  "systemBreaks": [7, 9],
+  "hardSections": [
+    [8, 9]
+  ],
+  "measures": []
+}

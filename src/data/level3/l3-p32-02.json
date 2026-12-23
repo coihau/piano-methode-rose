@@ -1,0 +1,15 @@
+{
+  "id": "l3-p32-02",
+  "level": 3,
+  "page": 32,
+  "number": 2,
+  "title": "Dấu lặng, bài 2",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [8, 8],
+  "fine": 8,
+  "daCapo": 16,
+  "measures": []
+}

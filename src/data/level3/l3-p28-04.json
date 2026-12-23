@@ -1,0 +1,16 @@
+{
+  "id": "l3-p28-04",
+  "level": 3,
+  "page": 28,
+  "number": 4,
+  "title": "Chấm dôi, bài học 4",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [8, 8],
+  "fine": 8,
+  "daCapo": 16,
+  "measures": []
+}

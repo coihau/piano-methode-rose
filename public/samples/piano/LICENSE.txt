@@ -1,0 +1,4 @@
+Salamander Grand Piano V3
+Tác giả: Alexander Holm — https://archive.org/details/SalamanderGrandPianoV3
+Giấy phép: Creative Commons Attribution 3.0 (CC BY 3.0) — https://creativecommons.org/licenses/by/3.0/
+Bản mp3 lấy từ bộ mẫu của Tone.js (https://tonejs.github.io/audio/salamander/), không chỉnh sửa.

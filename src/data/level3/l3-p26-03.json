@@ -1,0 +1,17 @@
+{
+  "id": "l3-p26-03",
+  "level": 3,
+  "page": 26,
+  "number": 3,
+  "title": "Quãng 6, bài 3",
+  "time": "3/4",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [10],
+  "repeatEnd": [10],
+  "hardSections": [
+    [6, 8]
+  ],
+  "measures": []
+}

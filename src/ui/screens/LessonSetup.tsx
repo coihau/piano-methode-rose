@@ -1,0 +1,210 @@
+import { useState } from 'react';
+import { getLesson, hasNotes, writtenMeasureCount } from '../../data/index.ts';
+import type { Difficulty, Hand, PlayMode } from '../../data/types.ts';
+import { BPM_MAX, BPM_MIN, TIMING_WINDOW_MS } from '../../engine/config.ts';
+import { playedMeasureCount } from '../../engine/timeline.ts';
+import { getBestScore, getLastBpm, setLastBpm } from '../../storage/storage.ts';
+import { Segmented } from '../components/Segmented.tsx';
+import { useSettings } from '../hooks.ts';
+import { href, navigate } from '../router.ts';
+import { NotFound } from './NotFound.tsx';
+
+const HANDS: { value: Hand; label: string }[] = [
+  { value: 'both', label: 'Cả hai tay' },
+  { value: 'rh', label: 'Tay phải' },
+  { value: 'lh', label: 'Tay trái' },
+];
+
+const MODES: { value: PlayMode; label: string; hint: string }[] = [
+  { value: 'tempo', label: 'Theo tempo', hint: 'Sheet chạy đều theo tempo, đánh sai hay lỡ vẫn chạy tiếp. Có chấm điểm.' },
+  { value: 'wait', label: 'Chờ đúng nốt', hint: 'Con trỏ dừng ở mỗi nốt cho tới khi bạn bấm đúng. Chỉ đếm số lần bấm sai.' },
+  { value: 'loop', label: 'Lặp đoạn', hint: 'Chọn vài ô để tập đi tập lại. Có điểm từng vòng, không lưu điểm cao.' },
+  { value: 'listen', label: 'Nghe mẫu', hint: 'App đánh bài ở tempo đã chọn, nốt sáng theo con trỏ.' },
+];
+
+const DIFFICULTIES: { value: Difficulty; label: string }[] = [
+  { value: 'easy', label: 'Dễ' },
+  { value: 'medium', label: 'Vừa' },
+  { value: 'hard', label: 'Khó' },
+];
+
+const KEY_NAMES = { C: 'Đô trưởng', G: 'Sol trưởng' } as const;
+
+function clampBpm(n: number): number {
+  return Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(n)));
+}
+
+export function LessonSetup({ lessonId }: { lessonId: string }) {
+  const lesson = getLesson(lessonId);
+  const { settings, update } = useSettings();
+  const [bpm, setBpm] = useState(() => (lesson ? (getLastBpm(lesson.id) ?? lesson.defaultBpm) : 72));
+
+  if (!lesson) return <NotFound />;
+
+  const changeBpm = (n: number) => {
+    const v = clampBpm(n);
+    setBpm(v);
+    setLastBpm(lesson.id, v);
+  };
+  const ready = hasNotes(lesson);
+  const mode = MODES.find((m) => m.value === settings.mode) ?? MODES[0];
+  const written = writtenMeasureCount(lesson);
+  const played = playedMeasureCount(lesson);
+
+  return (
+    <main className="page setup-page">
+      <a className="back" href={href.level(lesson.level)}>
+        Trình độ {lesson.level}
+      </a>
+
+      <div className="setup-grid">
+        <section className="lesson-card" aria-labelledby="lesson-title">
+          <p className="lesson-source">
+            Trang {lesson.page}, bài {lesson.number}
+          </p>
+          <h1 id="lesson-title" className="page-title">
+            {lesson.title}
+          </h1>
+          {lesson.expression && <p className="expression">{lesson.expression}</p>}
+
+          <dl className="facts">
+            <div>
+              <dt>Nhịp</dt>
+              <dd>{lesson.time}</dd>
+            </div>
+            <div>
+              <dt>Giọng</dt>
+              <dd>{KEY_NAMES[lesson.key]}</dd>
+            </div>
+            <div>
+              <dt>Khuông</dt>
+              <dd>{lesson.staves === 'single' ? 'Khuông đơn, hai tay đọc chung' : 'Khuông đôi'}</dd>
+            </div>
+            <div>
+              <dt>Số ô</dt>
+              <dd>
+                {written} ô{lesson.pickupBeats ? ` và ô lấy đà ${lesson.pickupBeats} phách` : ''}
+                {played !== written && `, chơi ${played} ô kể cả phần lặp`}
+              </dd>
+            </div>
+            {lesson.hardSections && (
+              <div>
+                <dt>Đoạn khó</dt>
+                <dd>{lesson.hardSections.map(([a, b]) => `ô ${a}–${b}`).join(', ')}</dd>
+              </div>
+            )}
+          </dl>
+
+          <table className="best-table">
+            <caption>Điểm cao nhất</caption>
+            <tbody>
+              {HANDS.map((h) => (
+                <tr key={h.value}>
+                  <th scope="row">{h.label}</th>
+                  <td>{getBestScore(lesson.id, h.value) ?? '–'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section className="setup-form" aria-label="Thiết lập">
+          <div className="field tempo-field">
+            <label htmlFor="bpm-range" className="legend">
+              Tempo
+            </label>
+            <div className="tempo-row">
+              <button type="button" className="btn step" onClick={() => changeBpm(bpm - 4)} aria-label="Chậm hơn">
+                −
+              </button>
+              <output className="tempo-value" htmlFor="bpm-range">
+                {bpm}
+                <small>nốt đen mỗi phút</small>
+              </output>
+              <button type="button" className="btn step" onClick={() => changeBpm(bpm + 4)} aria-label="Nhanh hơn">
+                +
+              </button>
+            </div>
+            <input
+              id="bpm-range"
+              type="range"
+              min={BPM_MIN}
+              max={BPM_MAX}
+              value={bpm}
+              onChange={(e) => changeBpm(Number(e.target.value))}
+            />
+            {bpm !== lesson.defaultBpm && (
+              <button type="button" className="link" onClick={() => changeBpm(lesson.defaultBpm)}>
+                Về tempo gợi ý của bài ({lesson.defaultBpm})
+              </button>
+            )}
+          </div>
+
+          <Segmented
+            label="Chế độ"
+            value={settings.mode}
+            options={MODES}
+            onChange={(v) => update({ mode: v })}
+            hint={mode.hint}
+          />
+
+          <div className="form-pair">
+            <Segmented
+              label="Tay"
+              value={settings.hand}
+              options={HANDS}
+              onChange={(v) => update({ hand: v })}
+              hint={settings.hand === 'both' ? undefined : 'Tay còn lại tô xám, không chấm; app đánh thay.'}
+            />
+            <Segmented
+              label="Độ khó chấm"
+              value={settings.difficulty}
+              options={DIFFICULTIES}
+              onChange={(v) => update({ difficulty: v })}
+              hint={`Lệch tối đa ±${TIMING_WINDOW_MS[settings.difficulty]} ms vẫn là đúng nhịp.`}
+            />
+          </div>
+
+          {lesson.staves === 'single' && (
+            <Segmented
+              label="Khuông đơn: tay trái đánh thấp hơn tay phải"
+              value={String(settings.singleStaffLhOctaves) as '1' | '2'}
+              options={[
+                { value: '1', label: 'Một quãng tám' },
+                { value: '2', label: 'Hai quãng tám' },
+              ]}
+              onChange={(v) => update({ singleStaffLhOctaves: v === '2' ? 2 : 1 })}
+            />
+          )}
+
+          <div className="field switches">
+            <label className="switch">
+              <input type="checkbox" checked={settings.metronome} onChange={(e) => update({ metronome: e.target.checked })} />
+              <span>Metronome</span>
+            </label>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={settings.showFingering}
+                onChange={(e) => update({ showFingering: e.target.checked })}
+              />
+              <span>Hiện số ngón</span>
+            </label>
+          </div>
+
+          <div className="start-row">
+            <button
+              type="button"
+              className="btn primary big"
+              disabled={!ready}
+              onClick={() => navigate(href.play(lesson.id))}
+            >
+              Bắt đầu
+            </button>
+            {!ready && <p className="hint">Bài này đang được chép nốt từ sách, chưa chơi được.</p>}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
+}

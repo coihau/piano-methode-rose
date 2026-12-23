@@ -1,0 +1,16 @@
+{
+  "id": "l3-p30-04",
+  "level": 3,
+  "page": 30,
+  "number": 4,
+  "title": "Dấu thăng, bài tập 4",
+  "time": "3/4",
+  "key": "G",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "expression": "Tập tay trái nhiều lần. Chú ý nốt Fa#",
+  "systemBreaks": [8, 8],
+  "fine": 8,
+  "daCapo": 16,
+  "measures": []
+}

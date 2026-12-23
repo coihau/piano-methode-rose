@@ -1,0 +1,19 @@
+[
+  { "level": 1, "title": "Trình độ 1", "available": false },
+  { "level": 2, "title": "Trình độ 2", "available": false },
+  {
+    "level": 3,
+    "title": "Trình độ 3",
+    "pages": [26, 33],
+    "available": true,
+    "groups": [
+      { "id": "quang6", "title": "Quãng 6", "pages": [26, 27] },
+      { "id": "chamdoi", "title": "Dấu chấm dôi", "pages": [28, 29] },
+      { "id": "dauthang", "title": "Dấu thăng", "pages": [30, 31] },
+      { "id": "daulang", "title": "Dấu lặng", "pages": [32, 33] }
+    ]
+  },
+  { "level": 4, "title": "Trình độ 4", "available": false },
+  { "level": 5, "title": "Trình độ 5", "available": false },
+  { "level": 6, "title": "Trình độ 6", "available": false }
+]

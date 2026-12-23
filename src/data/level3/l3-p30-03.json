@@ -1,0 +1,15 @@
+{
+  "id": "l3-p30-03",
+  "level": 3,
+  "page": 30,
+  "number": 3,
+  "title": "Dấu thăng, bài tập 3",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": []
+}

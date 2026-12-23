@@ -1,0 +1,18 @@
+{
+  "id": "l3-p26-02",
+  "level": 3,
+  "page": 26,
+  "number": 2,
+  "title": "Quãng 6, bài 2",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "hardSections": [
+    [6, 8]
+  ],
+  "measures": []
+}

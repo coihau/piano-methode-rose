@@ -1,0 +1,19 @@
+{
+  "id": "l3-p31-01",
+  "level": 3,
+  "page": 31,
+  "number": 1,
+  "title": "Les petits soldats de bois (Lính gỗ)",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "G",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "expression": "Hiên ngang",
+  "systemBreaks": [5, 5, 8],
+  "hardSections": [
+    [3, 4],
+    [9, 10]
+  ],
+  "measures": []
+}

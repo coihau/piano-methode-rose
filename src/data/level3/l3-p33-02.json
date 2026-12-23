@@ -1,0 +1,16 @@
+{
+  "id": "l3-p33-02",
+  "level": 3,
+  "page": 33,
+  "number": 2,
+  "title": "Ainsi font les marionnettes (Múa rối)",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "pickupBeats": 2,
+  "defaultBpm": 72,
+  "expression": "Bình tĩnh, chậm rãi",
+  "systemBreaks": [5, 7, 7],
+  "measures": []
+}

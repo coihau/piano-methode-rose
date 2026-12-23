@@ -1,0 +1,15 @@
+# Phụ thuộc và bản build
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Sách gốc và mọi ảnh cắt từ sách (không đưa lên GitHub)
+source/
+**/crops/
+*.pdf
+
+# Linh tinh
+.DS_Store
+Thumbs.db
+*.log
+.vite/
