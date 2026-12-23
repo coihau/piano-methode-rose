@@ -21,6 +21,15 @@ Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần �
 - [ ] **33-2, dấu luyến tay phải:** ô 17 → ô 19, từ Mi5 (phách 4 của ô 17) tới Đô5. Luyến không ảnh hưởng chấm điểm.
 - [ ] **Tempo gợi ý:** 26-1: 72; 26-4: 80; 33-2: 66 (sách ghi "Bình tĩnh, chậm rãi").
 
+## Thay đổi so với đặc tả (theo yêu cầu của bạn)
+
+- [x] **Hiển thị nốt sai (24/12/2026):** đặc tả mục 8 ghi "chấm đỏ mờ đúng cao độ đã bấm… không đổi màu nốt trong bài". Nay đổi thành:
+  - Nốt trong bài bị bấm sai cao độ thì **đầu nốt chuyển đỏ** ngay lúc bấm, chuyển lại xanh nếu bấm lại đúng kịp.
+  - **Không vẽ vết** của nốt bấm sai/thừa ở cao độ đã bấm.
+  - Nốt thừa vẫn bị trừ điểm và vẫn có trong danh sách lỗi ở màn kết quả.
+  - Bỏ lỡ vẫn là màu cam.
+  - Khuông đơn: đầu nốt đỏ nếu có tay bấm sai; chấm nhỏ trên/dưới cho biết tay nào đúng (xanh), sai (đỏ), lỡ (cam).
+
 ## Các quy tắc chấm mình đã chọn (đặc tả chưa nói rõ)
 
 - [ ] **Bấm sai rồi bấm lại đúng (vẫn trong cửa sổ ±2W):** nốt đúng vẫn được tính điểm. Nốt sai lúc trước chuyển thành **nốt thừa** (trừ 0,5). Nếu không bấm lại đúng, nốt sai vẫn là "sai nốt", không trừ thêm.

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { hasNotes, nextLesson } from '../../data/index.ts';
 import type { Hand, Lesson } from '../../data/types.ts';
-import { errorList, maxPass, pickResults, strayPass } from '../../play/review.ts';
+import { errorList, maxPass, pickResults } from '../../play/review.ts';
 import type { SessionResult } from '../../play/session.ts';
 import type { SheetFeedback } from '../../render/feedback.ts';
 import { getBestScore } from '../../storage/storage.ts';
@@ -31,12 +31,7 @@ export function Results({ lesson, result, feedback, hand, onReplay, onShowMeasur
     if (!feedback) return;
     feedback.clearAll();
     for (const { e, r } of pickResults(tl, results, pass)) feedback.showNote(e, r, strays);
-    for (const s of strays) {
-      const beat = strayBeats.get(s.id) ?? 0;
-      if (pass !== 'worst' && strayPass(tl, beat) !== pass) continue;
-      feedback.showStray(s, beat, s.pairedKey !== undefined ? tl.expected[s.pairedKey] : undefined);
-    }
-  }, [feedback, tl, results, strays, strayBeats, pass]);
+  }, [feedback, tl, results, strays, pass]);
 
   return (
     <section className="results" aria-label="Kết quả">

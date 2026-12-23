@@ -865,6 +865,10 @@ a.level-link:hover .level-name {
 .sheet .vf-stavenote.fb-hit .vf-notehead text {
   fill: var(--ok);
 }
+.sheet .vf-stavenote.fb-wrong .vf-notehead path,
+.sheet .vf-stavenote.fb-wrong .vf-notehead text {
+  fill: #d32f2f;
+}
 .sheet .vf-stavenote.fb-missed .vf-notehead path,
 .sheet .vf-stavenote.fb-missed .vf-notehead text {
   fill: #e07b00;
@@ -875,22 +879,13 @@ a.level-link:hover .level-name {
   stroke-linecap: round;
   opacity: 0.75;
 }
-.sheet .stray-dot {
-  fill: rgb(211 47 47 / 0.45);
-}
-.sheet .stray-ledger {
-  stroke: rgb(211 47 47 / 0.55);
-  stroke-width: 1;
-}
-.sheet .stray-acc,
-.sheet .stray-hand {
-  font: 700 9px var(--font);
-  fill: rgb(211 47 47 / 0.8);
-}
-.sheet .side-ok {
+.sheet .side-hit {
   fill: var(--ok);
 }
-.sheet .side-bad {
+.sheet .side-wrong {
+  fill: #d32f2f;
+}
+.sheet .side-missed {
   fill: #e07b00;
 }
 .sheet .timing {
@@ -906,9 +901,6 @@ a.level-link:hover .level-name {
 }
 .sheet .hit-area {
   fill: transparent;
-  cursor: help;
-}
-.sheet .stray {
   cursor: help;
 }
 
