@@ -10,6 +10,8 @@
   --rose-soft: #f8e4e8;
   --ok: #1f8f55;
   --ok-soft: #e2f3ea;
+  /* Màu nốt đúng trên sheet, gần màu xanh Simpia dùng (đo từ video: khoảng #3ca541). */
+  --note-ok: #36a34a;
   --warn: #b86200;
   --warn-soft: #fbeedd;
   --err: #b3261e;
@@ -861,17 +863,21 @@ a.level-link:hover .level-name {
 .sheet .feedback text {
   stroke: none;
 }
-.sheet .vf-stavenote.fb-hit .vf-notehead path,
-.sheet .vf-stavenote.fb-hit .vf-notehead text {
-  fill: var(--ok);
+/* Cả nốt đổi màu (đầu nốt, thân, đuôi) như Simpia; dòng kẻ phụ giữ màu đen. */
+.sheet .fb-hit {
+  --fb: var(--note-ok);
 }
-.sheet .vf-stavenote.fb-wrong .vf-notehead path,
-.sheet .vf-stavenote.fb-wrong .vf-notehead text {
-  fill: #d32f2f;
+.sheet .fb-wrong {
+  --fb: #d32f2f;
 }
-.sheet .vf-stavenote.fb-missed .vf-notehead path,
-.sheet .vf-stavenote.fb-missed .vf-notehead text {
-  fill: #e07b00;
+.sheet .fb-missed {
+  --fb: #e07b00;
+}
+.sheet .vf-stavenote:is(.fb-hit, .fb-wrong, .fb-missed) :is(.vf-notehead, .vf-flag) :is(path, text) {
+  fill: var(--fb);
+}
+.sheet .vf-stavenote:is(.fb-hit, .fb-wrong, .fb-missed) .vf-stem path {
+  stroke: var(--fb);
 }
 .sheet .cursor {
   stroke: var(--rose);
@@ -880,7 +886,7 @@ a.level-link:hover .level-name {
   opacity: 0.75;
 }
 .sheet .side-hit {
-  fill: var(--ok);
+  fill: var(--note-ok);
 }
 .sheet .side-wrong {
   fill: #d32f2f;
@@ -888,45 +894,84 @@ a.level-link:hover .level-name {
 .sheet .side-missed {
   fill: #e07b00;
 }
-/* Bấm nhầm: sáng xanh dương nhạt rồi tắt */
-.sheet .press-flash {
-  animation: press-flash 0.7s ease-out forwards;
-  transform-box: fill-box;
-  transform-origin: center;
+/*
+ * Hiệu ứng lúc bấm phím, đo theo video Simpia (30 khung hình/giây):
+ * - Bấm nhầm: viền tròn hiện trước, lòng chấm loang từ tâm ra trong khoảng 170 ms, giữ khoảng 170 ms,
+ *   rồi mờ hẳn trong khoảng 100 ms. Chấm cùng màu xanh với nốt đúng, hơi trong.
+ * - Bấm đúng: quầng sáng xanh mờ loang ra quanh đầu nốt rồi tắt sau khoảng 0,3–0,4 giây.
+ */
+.sheet .press-dot {
+  animation: press-dot-fade 450ms linear forwards;
   pointer-events: none;
 }
-.sheet .flash-head {
-  fill: rgb(66 153 225 / 0.75);
+.sheet .feedback .dot-fill {
+  fill: rgb(54 163 74 / 0.82);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: press-dot-grow 170ms ease-out both;
 }
-.sheet .flash-glow {
-  fill: rgb(66 153 225 / 0.22);
+.sheet .feedback .dot-ring {
+  fill: none;
+  stroke: rgb(120 205 135 / 0.9);
+  stroke-width: 1.1;
 }
-.sheet .flash-ledger {
-  stroke: rgb(66 153 225 / 0.7);
+.sheet .dot-ledger {
+  stroke: rgb(54 163 74 / 0.75);
   stroke-width: 1.2;
 }
-.sheet .flash-acc {
+.sheet .feedback .dot-acc {
   font: 700 10px var(--font);
-  fill: rgb(66 153 225 / 0.9);
+  fill: rgb(54 163 74 / 0.95);
 }
-@keyframes press-flash {
-  0% {
-    opacity: 0;
-    transform: scale(0.85);
-  }
-  15% {
+@keyframes press-dot-fade {
+  0%,
+  75% {
     opacity: 1;
-    transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(1.15);
+  }
+}
+@keyframes press-dot-grow {
+  from {
+    transform: scale(0.12);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.sheet .hit-glow {
+  fill: var(--note-ok);
+  filter: blur(3px);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hit-glow 400ms ease-out forwards;
+  pointer-events: none;
+}
+@keyframes hit-glow {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.9);
+  }
+  35% {
+    opacity: 0.5;
+    transform: scale(1.5);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(2.1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet .feedback .dot-fill,
+  .sheet .hit-glow {
+    animation-duration: 1ms;
   }
 }
 
 .sheet .timing {
   font: 700 11px var(--font);
-  fill: var(--ok);
+  fill: var(--note-ok);
 }
 .sheet .dur-bar {
   fill: #e07b00;

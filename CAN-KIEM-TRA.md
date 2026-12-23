@@ -29,7 +29,12 @@ Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần �
   - Nốt thừa vẫn bị trừ điểm và vẫn có trong danh sách lỗi ở màn kết quả.
   - Bỏ lỡ vẫn là màu cam.
   - Khuông đơn: đầu nốt đỏ nếu có tay bấm sai; chấm nhỏ trên/dưới cho biết tay nào đúng (xanh), sai (đỏ), lỡ (cam).
-  - Khi đang chơi, phím bấm nhầm (sai nốt hoặc thừa) **sáng xanh dương nhạt** đúng cao độ đã bấm tại vị trí con trỏ (có dòng kẻ phụ, ♯ nếu phím đen) rồi mờ dần trong 0,7 giây. Màn kết quả không hiện các vết này.
+  - Hiệu ứng lúc bấm phím làm theo video Simpia bạn gửi (24/12/2026):
+    - **Bấm đúng:** cả nốt (đầu nốt, thân, đuôi) chuyển xanh, kèm quầng sáng xanh mờ loang ra quanh đầu nốt rồi tắt sau khoảng 0,4 giây. Dấu chấm dôi vẫn giữ màu đen.
+    - **Bấm nhầm** (sai nốt hoặc thừa): một **chấm tròn xanh** hơi trong, to khoảng 1,5 khe khuông, hiện đúng cao độ đã bấm (có dòng kẻ phụ, ♯ nếu phím đen). Chấm nằm ở cột của nốt đang cần bấm, hoặc ở con trỏ nếu gần đó không có nốt nào. Viền hiện trước, lòng chấm loang từ tâm ra, rồi chấm tắt hẳn sau khoảng 0,45 giây.
+    - Màu xanh của nốt đúng đổi sang #36a34a cho gần màu Simpia.
+    - Màn kết quả không hiện quầng sáng hay chấm bấm nhầm.
+    - Khác Simpia: trong video, nốt bị bấm nhầm vẫn giữ màu đen. App vẫn tô đỏ nốt đó theo yêu cầu trước của bạn.
 
 ## Các quy tắc chấm mình đã chọn (đặc tả chưa nói rõ)
 

@@ -86,10 +86,13 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         onMatch: (change, matcher, strayBeat) => {
           const fb = feedback.current;
           if (!fb) return;
-          // Bấm nhầm: sáng thoáng qua ở cao độ đã bấm; nốt trong bài đi cặp (nếu có) chuyển đỏ.
+          // Bấm nhầm: chấm xanh thoáng qua ở cao độ đã bấm; nốt trong bài đi cặp (nếu có) chuyển đỏ.
           if (change.type === 'stray') fb.flashPress(matcher.getStrays()[change.id], strayBeat ?? 0);
           const key = change.type === 'note' ? change.key : matcher.getStrays()[change.id].pairedKey;
-          if (key !== undefined) fb.showNote(timeline.expected[key], matcher.getResult(key)!, matcher.getStrays());
+          if (key === undefined) return;
+          const r = matcher.getResult(key)!;
+          fb.showNote(timeline.expected[key], r, matcher.getStrays());
+          if (r.status === 'hit') fb.glowHit(timeline.expected[key]);
         },
         onEnterMeasure: (playIndex) => feedback.current?.clearMeasure(timeline.played[playIndex].measure),
         onFrame: (beat) => {
