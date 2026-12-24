@@ -94,7 +94,7 @@ describe('Chọn đoạn', () => {
 
   it('đếm vào của đoạn chỉ có lấy đà khi đoạn bắt đầu ở ô lấy đà', () => {
     const p = { time: '4/4' as const, pickupBeats: 2 };
-    expect(countInLabels(loopMeter(p, { from: 0, to: 3 }))).toEqual([1, 2, 3, 4, 1, 2]);
+    expect(countInLabels(loopMeter(p, { from: 0, to: 3 }))).toEqual([3, 4, 1, 2]);
     expect(countInLabels(loopMeter(p, { from: 1, to: 3 }))).toEqual([1, 2, 3, 4]);
   });
 

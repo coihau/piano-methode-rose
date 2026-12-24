@@ -9,7 +9,7 @@ import { describeBeat, formatTrace } from '../engine/debugLog.ts';
 import { LoopPlan } from '../engine/loop.ts';
 import { Matcher, type NoteResult, type StrayPress } from '../engine/matcher.ts';
 import { computeScore, type ScoreSummary } from '../engine/score.ts';
-import { beatLabel, buildTimeline, countInLabels, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
+import { beatLabel, buildTimeline, COUNT_IN_BEATS, countInLabels, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
 import { inputHub } from '../midi/inputHub.ts';
 import { midiService } from '../midi/MidiService.ts';
 import type { NoteEvent } from '../midi/parse.ts';
@@ -36,8 +36,8 @@ export type SessionConfig = {
   loop?: { countInBetween: boolean; meter: Pick<Lesson, 'time' | 'pickupBeats'> };
   /** Chế độ gỡ lỗi: ghi lý do chấm từng phím vào nhật ký. */
   debug?: boolean;
-  /** Thời gian chuẩn bị (ms) trước khi đếm vào, để kịp đặt tay; phím bấm lúc này bị bỏ qua. */
-  prepMs?: number;
+  /** Chờ người chơi bấm một phím đàn rồi mới đếm vào (để kịp đặt tay); phím đó không tính. */
+  waitForKey?: boolean;
 };
 
 export type PauseReason = 'user' | 'hidden' | 'midi-lost';
@@ -47,7 +47,6 @@ export type SessionView = {
   /** Nhãn phách đang đếm vào (1, 2, 3…), chỉ có khi đếm vào. */
   countLabel: number | null;
   /** Số giây chuẩn bị còn lại, chỉ có khi đang chuẩn bị. */
-  prepLeft: number | null;
   pauseReason: PauseReason | null;
   /** Ô đang chơi và lượt. */
   measure: number;
@@ -104,7 +103,7 @@ const SOURCE_NAME: Record<NoteEvent['source'], string> = {
 };
 const HANDS_NAME = { both: 'cả hai tay', rh: 'tay phải', lh: 'tay trái' } as const;
 const DIFF_NAME = { easy: 'dễ', medium: 'vừa', hard: 'khó' } as const;
-const PHASE_NAME = { loading: 'tải', prep: 'chuẩn bị đặt tay', paused: 'tạm dừng', finished: 'đã xong' } as const;
+const PHASE_NAME = { loading: 'tải', prep: 'chờ bấm phím để bắt đầu', paused: 'tạm dừng', finished: 'đã xong' } as const;
 
 export class PlaySession {
   readonly timeline: Timeline;
@@ -131,8 +130,8 @@ export class PlaySession {
   /** Vị trí chơi (vòng × số ô của đoạn + chỉ số trong `played`) của lần nhảy về gần nhất; nốt trước đó không vẽ nữa. */
   private shownFrom = 0;
   private pausedAt = 0;
-  /** Hết thời gian chuẩn bị lúc này (ms theo đồng hồ bài); trước đó là đang chuẩn bị. */
-  private prepUntil = -Infinity;
+  /** Đang chờ bấm phím đàn để bắt đầu đếm vào (đồng hồ chưa chạy). */
+  private waitingKey = false;
   private strayBeats = new Map<number, number>();
   private unsubs: (() => void)[] = [];
   private disposed = false;
@@ -156,7 +155,6 @@ export class PlaySession {
     this.view = {
       phase: 'loading',
       countLabel: null,
-      prepLeft: null,
       pauseReason: null,
       measure: first?.measure ?? 1,
       pass: 1,
@@ -174,8 +172,15 @@ export class PlaySession {
     this.resetMatcher();
     this.ensureRounds(1);
     if (this.cfg.debug) this.logHeader();
+    const countStart = -this.countInBeats * this.beatMs;
     this.unsubs.push(
       inputHub.subscribe((ev) => {
+        if (this.waitingKey && ev.type === 'on') {
+          this.waitingKey = false;
+          if (this.cfg.debug) debugLog.log('info', `Phím vào ${solfegeName(ev.midi)}: bắt đầu đếm vào (phím này không tính).`);
+          this.runFrom(countStart, this.events);
+          return;
+        }
         const phase = this.view.phase;
         if (phase !== 'count-in' && phase !== 'playing') {
           if (this.cfg.debug && ev.type === 'on') {
@@ -193,31 +198,33 @@ export class PlaySession {
     const onVisibility = () => document.hidden && this.pause('hidden');
     document.addEventListener('visibilitychange', onVisibility);
     this.unsubs.push(() => document.removeEventListener('visibilitychange', onVisibility));
-    const countStart = -this.countInBeats * this.beatMs;
-    const prep = Math.max(0, this.cfg.prepMs ?? 0);
-    this.prepUntil = prep > 0 ? countStart : -Infinity;
-    this.runFrom(countStart - prep, this.events);
+    if (this.cfg.waitForKey) {
+      this.waitingKey = true;
+      this.setView({ phase: 'prep', countLabel: null });
+    } else {
+      this.runFrom(countStart, this.events);
+    }
   }
 
   pause(reason: PauseReason): void {
     const phase = this.view.phase;
     if (phase !== 'playing' && phase !== 'count-in' && phase !== 'prep') return;
-    this.pausedAt = Math.max(0, this.clock.nowMs());
-    this.prepUntil = -Infinity; // tiếp tục thì đếm vào 1 ô như thường, không chuẩn bị lại
+    // Đang chờ bấm phím thì đồng hồ chưa chạy: tiếp tục là đếm vào rồi chơi từ đầu, không chờ phím nữa.
+    this.pausedAt = this.waitingKey ? 0 : Math.max(0, this.clock.nowMs());
+    this.waitingKey = false;
     this.playback?.stop();
     cancelAnimationFrame(this.raf);
-    this.setView({ phase: 'paused', pauseReason: reason, countLabel: null, prepLeft: null });
+    this.setView({ phase: 'paused', pauseReason: reason, countLabel: null });
   }
 
-  /** Tiếp tục sau khi tạm dừng: đếm vào 1 ô rồi chạy tiếp từ chỗ dừng. */
+  /** Tiếp tục sau khi tạm dừng: đếm vào 4 phách rồi chạy tiếp từ chỗ dừng. */
   resume(): void {
     if (this.view.phase !== 'paused') return;
     audioEngine.ensure();
-    const bpm = this.timeline.beatsPerMeasure;
     const resumeAt = this.pausedAt;
     const firstBeat = Math.ceil(resumeAt / this.beatMs - 1e-6);
     const leadClicks: AudioEvent[] = [];
-    for (let i = bpm; i >= 1; i--) {
+    for (let i = COUNT_IN_BEATS; i >= 1; i--) {
       const b = firstBeat - i;
       leadClicks.push({ kind: 'click', ms: b * this.beatMs, accent: this.labelAt(b) === 1 });
     }
@@ -378,12 +385,6 @@ export class PlaySession {
     const loop = () => {
       const now = this.clock.nowMs();
       const beat = now / this.beatMs;
-      if (now < this.prepUntil) {
-        const left = Math.min(Math.ceil((this.cfg.prepMs ?? 0) / 1000), Math.ceil((this.prepUntil - now) / 1000));
-        if (this.view.phase !== 'prep' || this.view.prepLeft !== left) this.setView({ phase: 'prep', prepLeft: left, countLabel: null });
-        this.raf = requestAnimationFrame(loop);
-        return;
-      }
       // Đếm ngược số phách còn lại tới lúc vào bài. Lặp đoạn: phần đếm vào giữa hai vòng cũng hiện số đếm.
       const between = !!plan && now >= musicAt && plan.roundAt(beat) > 0 && plan.localBeat(beat) < 0;
       if (now < musicAt || between) {
@@ -396,10 +397,10 @@ export class PlaySession {
           label = last ? Math.ceil((musicAt - last.ms) / this.beatMs - 1e-6) : null;
         }
         if (this.view.phase !== 'count-in' || this.view.countLabel !== label) {
-          this.setView({ phase: 'count-in', countLabel: label, pauseReason: null, prepLeft: null });
+          this.setView({ phase: 'count-in', countLabel: label, pauseReason: null });
         }
       } else if (this.view.phase !== 'playing') {
-        this.setView({ phase: 'playing', countLabel: null, pauseReason: null, prepLeft: null });
+        this.setView({ phase: 'playing', countLabel: null, pauseReason: null });
       }
       const click = this.playback?.takeClick(now);
       if (click) this.listener.onBeat?.(click.accent);

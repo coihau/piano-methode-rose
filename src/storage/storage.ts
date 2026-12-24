@@ -120,7 +120,7 @@ export type Settings = {
   debug: boolean; // chế độ gỡ lỗi: nhật ký giải thích vì sao mỗi phím bấm được tính đúng hay sai
   muted: boolean; // màn chơi: tắt âm thanh của app
   staffGap: number; // khoảng cách giữa khuông Sol và khuông Fa (xem STAFF_GAP trong render/sheet.ts)
-  prepSeconds: number; // theo tempo, lặp đoạn: thời gian chuẩn bị đặt tay trước khi đếm vào (giây)
+  startOnKey: boolean; // theo tempo, lặp đoạn: chờ bấm một phím đàn rồi mới đếm vào
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -141,7 +141,7 @@ export const DEFAULT_SETTINGS: Settings = {
   midiOutId: null,
   midiOutLocal: false,
   debug: false,
-  prepSeconds: 7,
+  startOnKey: true,
   staffGap: 24,
   muted: false,
 };

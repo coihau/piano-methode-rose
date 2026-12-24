@@ -239,9 +239,9 @@ describe('Matcher và điểm', () => {
     const ctx = setup(pickup);
     expect(ctx.tl.played.map((p) => [p.measure, p.startBeat])).toEqual([[0, 0], [1, 2]]);
     expect(ctx.tl.expected.map((e) => e.startBeat)).toEqual([0, 1, 2, 4]);
-    expect(countInLabels(pickup)).toEqual([1, 2, 3, 4, 1, 2]);
+    expect(countInLabels(pickup)).toEqual([3, 4, 1, 2]);
     expect(countInLabels({ time: '2/4' })).toEqual([1, 2, 1, 2]);
-    expect(countInLabels({ time: '3/4' })).toEqual([1, 2, 3]);
+    expect(countInLabels({ time: '3/4' })).toEqual([3, 1, 2, 3]);
     playPerfect(ctx);
     expect(computeScore(ctx.m.getResults(), ctx.m.getStrays()).score).toBe(100);
   });

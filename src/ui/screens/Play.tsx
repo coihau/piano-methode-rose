@@ -256,7 +256,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         latencyOffsetMs: getLatencyOffsetMs(),
         autoHandAudible: settings.autoHandAudible,
         debug: settings.debug,
-        prepMs: settings.prepSeconds * 1000,
+        waitForKey: settings.startOnKey,
         ...(loopMode ? { loop: { countInBetween: settings.loopCountIn, meter: loopMeter(lesson, loopRange) } } : {}),
       },
       {
@@ -605,10 +605,9 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           />
         </div>
         <div className="beat-frame" ref={beatFrame} aria-hidden="true" />
-        {timed && phase === 'prep' && view?.prepLeft != null && (
+        {timed && phase === 'prep' && (
           <div className="prep-overlay" aria-live="polite">
-            <span className="prep-num">{view.prepLeft}</span>
-            <span className="prep-text">Đặt tay vào vị trí. Phím bấm lúc này không tính.</span>
+            <span className="prep-text">Đặt tay vào vị trí rồi bấm một phím đàn bất kỳ để bắt đầu đếm 4-3-2-1 (phím này không tính).</span>
           </div>
         )}
         {!waitMode && phase === 'count-in' && countLabel != null && (

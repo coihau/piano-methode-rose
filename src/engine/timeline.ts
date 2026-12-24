@@ -164,12 +164,12 @@ export function buildTimeline(lesson: Lesson, opts: TimelineOptions, order?: rea
  * Nhãn các phách đếm vào (đặc tả mục 6): 1 ô (nhịp 2/4 đếm 2 ô); bài có lấy đà đếm thêm
  * cho đủ ô, ví dụ 4/4 lấy đà 2 phách: 1 2 3 4, 1 2, rồi vào ở phách 3.
  */
+/** Số phách đếm vào trước khi vào bài (và khi tiếp tục sau tạm dừng): đếm ngược 4-3-2-1 với mọi nhịp. */
+export const COUNT_IN_BEATS = 4;
+
+/** Nhãn phách (1…n) của các phách đếm vào, khớp với phách của nốt đầu bài (có xét ô lấy đà). */
 export function countInLabels(lesson: Pick<Lesson, 'time' | 'pickupBeats'>): number[] {
-  const bpm = beatsPerMeasure(lesson.time);
-  const bars = lesson.time === '2/4' ? 2 : 1;
-  const labels = Array.from({ length: bars * bpm }, (_, i) => (i % bpm) + 1);
-  if (lesson.pickupBeats) for (let i = 1; i <= bpm - lesson.pickupBeats; i++) labels.push(i);
-  return labels;
+  return Array.from({ length: COUNT_IN_BEATS }, (_, i) => beatLabel(lesson, i - COUNT_IN_BEATS));
 }
 
 /** Nhãn phách (1…n) của phách thứ `beat` tính từ đầu bài, có xét ô lấy đà. */

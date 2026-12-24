@@ -10,7 +10,7 @@ import { getBestScore, getLoopRange, setLastBpm, setLoopRange } from '../../stor
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { LoopRangeField } from '../components/LoopRangeField.tsx';
 import { MidiOutField } from '../components/MidiOutField.tsx';
-import { PREP_CHOICES } from '../components/PlaySettings.tsx';
+import { START_CHOICES } from '../components/PlaySettings.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { StaffGapField } from '../components/StaffGapField.tsx';
 import { useSettings } from '../hooks.ts';
@@ -249,11 +249,11 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
 
           {scored && (
             <Segmented
-              label="Chuẩn bị đặt tay trước khi đếm vào"
-              value={String(settings.prepSeconds)}
-              options={PREP_CHOICES}
-              onChange={(v) => update({ prepSeconds: Number(v) })}
-              hint="Có đếm ngược trên sheet; phím bấm lúc này không tính."
+              label="Bắt đầu đếm vào (4-3-2-1)"
+              value={settings.startOnKey ? 'key' : 'now'}
+              options={START_CHOICES}
+              onChange={(v) => update({ startOnKey: v === 'key' })}
+              hint="Khi bấm phím đàn: đặt tay xong bấm một phím bất kỳ để bắt đầu đếm; phím đó không tính."
             />
           )}
 

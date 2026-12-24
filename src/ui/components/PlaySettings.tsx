@@ -21,13 +21,13 @@ const DIFFICULTIES: { value: Difficulty; label: string }[] = [
 /** Các thiết lập đổi thì phải bắt đầu lại lượt chơi. */
 export type RunSettings = Pick<
   Settings,
-  'mode' | 'difficulty' | 'metronome' | 'strictWrong' | 'singleStaffLhOctaves' | 'autoHandAudible' | 'debug' | 'prepSeconds'
+  'mode' | 'difficulty' | 'metronome' | 'strictWrong' | 'singleStaffLhOctaves' | 'autoHandAudible' | 'debug' | 'startOnKey'
 >;
 
-export const PREP_CHOICES: { value: string; label: string }[] = [0, 3, 5, 7, 10].map((n) => ({
-  value: String(n),
-  label: n === 0 ? 'Không' : `${n} giây`,
-}));
+export const START_CHOICES: { value: 'key' | 'now'; label: string }[] = [
+  { value: 'key', label: 'Khi bấm phím đàn' },
+  { value: 'now', label: 'Ngay' },
+];
 
 type Props = {
   lesson: Lesson;
@@ -53,7 +53,7 @@ export function PlaySettings({ lesson, settings, bpm, onApply, onInstant, onClos
     singleStaffLhOctaves: settings.singleStaffLhOctaves,
     autoHandAudible: settings.autoHandAudible,
     debug: settings.debug,
-    prepSeconds: settings.prepSeconds,
+    startOnKey: settings.startOnKey,
   }));
   const set = (patch: Partial<RunSettings>) => setDraft((d) => ({ ...d, ...patch }));
 
@@ -118,10 +118,10 @@ export function PlaySettings({ lesson, settings, bpm, onApply, onInstant, onClos
           )}
           {scored && (
             <Segmented
-              label="Chuẩn bị đặt tay trước khi đếm vào"
-              value={String(draft.prepSeconds)}
-              options={PREP_CHOICES}
-              onChange={(v) => set({ prepSeconds: Number(v) })}
+              label="Bắt đầu đếm vào (4-3-2-1)"
+              value={draft.startOnKey ? 'key' : 'now'}
+              options={START_CHOICES}
+              onChange={(v) => set({ startOnKey: v === 'key' })}
             />
           )}
           {lesson.staves === 'single' && (

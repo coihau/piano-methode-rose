@@ -2112,7 +2112,7 @@ a.drawer-row.current:hover {
   }
 }
 
-/* ---------- Chuẩn bị đặt tay ---------- */
+/* ---------- Chờ bấm phím để bắt đầu ---------- */
 
 .prep-overlay {
   position: absolute;
@@ -2124,12 +2124,6 @@ a.drawer-row.current:hover {
   align-items: center;
   gap: 10px;
   pointer-events: none;
-}
-.prep-num {
-  font-size: 140px;
-  font-weight: 800;
-  line-height: 1;
-  color: rgb(35 38 74 / 0.18);
 }
 .prep-text {
   padding: 6px 14px;
