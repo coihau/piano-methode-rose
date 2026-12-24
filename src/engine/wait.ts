@@ -4,8 +4,11 @@
 
 import type { ExpectedNote, HandId } from './timeline.ts';
 
-/** Một thời điểm có nốt mới của các tay được chấm. */
-export type WaitStep = { beat: number; playIndex: number; notes: ExpectedNote[] };
+/**
+ * Một thời điểm có nốt mới của các tay được chấm. `others`: nốt của tay không chấm quanh thời điểm này
+ * (từ thời điểm trước tới thời điểm sau), để người chơi vẫn đánh cả hai tay mà phím tay kia không bị tính sai.
+ */
+export type WaitStep = { beat: number; playIndex: number; notes: ExpectedNote[]; others: ExpectedNote[] };
 
 export function buildWaitSteps(expected: readonly ExpectedNote[], hands: ReadonlySet<HandId>): WaitStep[] {
   const steps: WaitStep[] = [];
@@ -13,8 +16,14 @@ export function buildWaitSteps(expected: readonly ExpectedNote[], hands: Readonl
     if (!hands.has(e.hand)) continue;
     const last = steps[steps.length - 1];
     if (last && Math.abs(last.beat - e.startBeat) < 1e-6) last.notes.push(e);
-    else steps.push({ beat: e.startBeat, playIndex: e.playIndex, notes: [e] });
+    else steps.push({ beat: e.startBeat, playIndex: e.playIndex, notes: [e], others: [] });
   }
+  const unscored = expected.filter((e) => !hands.has(e.hand));
+  steps.forEach((step, i) => {
+    const from = i > 0 ? steps[i - 1].beat : -Infinity;
+    const to = i + 1 < steps.length ? steps[i + 1].beat : Infinity;
+    step.others = unscored.filter((e) => e.startBeat >= from - 1e-6 && e.startBeat <= to + 1e-6);
+  });
   return steps;
 }
 
@@ -23,8 +32,11 @@ export type WaitPress =
   | { type: 'hit'; note: ExpectedNote; stepDone: boolean }
   /** Bấm phím không thuộc thời điểm đang chờ; `paired` là nốt đang chờ gần cao độ nhất. */
   | { type: 'wrong'; midi: number; paired: ExpectedNote }
-  /** Bấm lại nốt đã bấm của thời điểm này, hoặc bấm khi đã hết bài: bỏ qua. */
-  | { type: 'ignored' };
+  /**
+   * Bỏ qua: bấm lại nốt đã bấm của thời điểm này, bấm khi đã hết bài, hoặc bấm nốt của tay không chấm
+   * (`otherHand` là nốt đó).
+   */
+  | { type: 'ignored'; otherHand?: ExpectedNote };
 
 export class WaitTracker {
   private index = 0;
@@ -74,6 +86,8 @@ export class WaitTracker {
       return { type: 'hit', note, stepDone };
     }
     if (step.notes.some((e) => e.midi === midi)) return { type: 'ignored' };
+    const other = step.others.find((e) => e.midi === midi);
+    if (other) return { type: 'ignored', otherHand: other };
     const pending = this.pending();
     const paired = pending.reduce((a, b) => (Math.abs(b.midi - midi) < Math.abs(a.midi - midi) ? b : a));
     this.wrong++;

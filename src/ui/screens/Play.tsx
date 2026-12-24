@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { audioEngine } from '../../audio/AudioEngine.ts';
 import { getLesson, hasNotes } from '../../data/index.ts';
-import type { Lesson } from '../../data/types.ts';
+import type { Hand, Lesson } from '../../data/types.ts';
 import { upcomingNotes } from '../../engine/hints.ts';
 import { buildLoopTimeline, clampRange, defaultLoopRange, loopMeter, type LoopRange } from '../../engine/loop.ts';
 import type { NoteResult, StrayPress } from '../../engine/matcher.ts';
@@ -14,12 +14,13 @@ import { applyTempoRamp, initialBpm, type RampOutcome } from '../../play/tempo.t
 import { WaitSession, type WaitResult, type WaitView } from '../../play/waitSession.ts';
 import { SheetFeedback } from '../../render/feedback.ts';
 import type { SheetLayout } from '../../render/sheet.ts';
-import { getLatencyOffsetMs, getLoopRange, recordScore, setLoopRange } from '../../storage/storage.ts';
+import { getLatencyOffsetMs, getLoopRange, recordScore, setLastBpm, setLoopRange } from '../../storage/storage.ts';
 import { DebugPanel } from '../components/DebugPanel.tsx';
 import { HintKeyboard, hintMap, hintSignature } from '../components/HintKeyboard.tsx';
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { LoopRounds } from '../components/LoopRounds.tsx';
 import type { KeyHint } from '../components/PianoKeyboard.tsx';
+import { PlaySettings, type RunSettings } from '../components/PlaySettings.tsx';
 import { SheetView } from '../components/SheetView.tsx';
 import { useMidi, useSettings } from '../hooks.ts';
 import { href, navigate } from '../router.ts';
@@ -35,6 +36,11 @@ const PAUSE_TEXT = {
   'midi-lost': 'Đã tạm dừng vì mất kết nối với đàn. Cắm lại cáp rồi bấm Tiếp tục.',
 } as const;
 const NO_HINTS: ReadonlyMap<number, KeyHint> = new Map();
+const HAND_CHOICES: { value: Hand; label: string }[] = [
+  { value: 'both', label: 'Hai tay' },
+  { value: 'rh', label: 'Tay phải' },
+  { value: 'lh', label: 'Tay trái' },
+];
 
 const measureName = (m: number) => (m === 0 ? 'ô lấy đà' : `ô ${m}`);
 const rangeName = ({ from, to }: LoopRange) => (from === to ? measureName(from) : `${measureName(from)}–${to}`);
@@ -60,6 +66,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const [hints, setHints] = useState<ReadonlyMap<number, KeyHint>>(NO_HINTS);
   const [needsGesture, setNeedsGesture] = useState(() => audioEngine.context?.state !== 'running');
   const [layoutReady, setLayoutReady] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
   const [loopRange, setLoopRangeState] = useState<LoopRange>(() =>
     clampRange(lesson, getLoopRange(lesson.id) ?? defaultLoopRange(lesson)),
   );
@@ -287,6 +294,13 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     restart();
   };
 
+  // Đổi tay được chấm ngay trên màn chơi: lượt đang chơi dừng, bắt đầu lại với tay mới.
+  const switchHand = (h: Hand) => {
+    if (h === settings.hand) return;
+    update({ hand: h });
+    restart();
+  };
+
   const practiceErrors = (range: LoopRange) => {
     const r = clampRange(lesson, range);
     setLoopRange(lesson.id, r);
@@ -321,6 +335,19 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
       : `${loopMode ? `Lặp ${rangeName(loopRange)}, ` : ''}${bpm} nốt đen mỗi phút, ${handText}, độ khó ${DIFF_LABEL[settings.difficulty]}`;
 
   const pause = () => (listenMode ? listen.current?.pause() : session.current?.pause('user'));
+
+  // Mở bảng tùy chỉnh thì tạm dừng lượt đang chơi.
+  const openSettings = () => {
+    pause();
+    setShowSettings(true);
+  };
+
+  const applySettings = (newBpm: number, patch: Partial<RunSettings>) => {
+    setLastBpm(lesson.id, newBpm);
+    if (Object.keys(patch).length) update(patch);
+    setShowSettings(false);
+    restart();
+  };
   const resume = () => (listenMode ? listen.current?.resume() : session.current?.resume());
 
   return (
@@ -343,6 +370,21 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           </p>
         </div>
         <div className="play-controls">
+          <div className="segmented small" role="radiogroup" aria-label={listenMode ? 'Tay app đánh' : 'Tay được chấm'}>
+            {HAND_CHOICES.map((h) => (
+              <button
+                key={h.value}
+                type="button"
+                role="radio"
+                aria-checked={settings.hand === h.value}
+                className={settings.hand === h.value ? 'checked' : undefined}
+                title={listenMode ? undefined : 'Chỉ chấm tay này; bạn vẫn đánh cả hai tay được, phím tay kia được bỏ qua.'}
+                onClick={() => switchHand(h.value)}
+              >
+                {h.label}
+              </button>
+            ))}
+          </div>
           {!waitMode && (phase === 'playing' || phase === 'count-in') && (
             <button type="button" className="btn" onClick={pause}>
               Tạm dừng
@@ -358,6 +400,14 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
               Dừng
             </button>
           )}
+          <button
+            type="button"
+            className={`btn${showSettings ? ' active' : ''}`}
+            aria-expanded={showSettings}
+            onClick={() => (showSettings ? setShowSettings(false) : openSettings())}
+          >
+            Tùy chỉnh
+          </button>
           {!finished && (
             <button type="button" className="btn" onClick={restart}>
               {listenMode ? 'Nghe lại' : 'Chơi lại'}
@@ -365,6 +415,17 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           )}
         </div>
       </header>
+
+      {showSettings && (
+        <PlaySettings
+          lesson={lesson}
+          settings={settings}
+          bpm={bpm}
+          onApply={applySettings}
+          onInstant={update}
+          onClose={() => setShowSettings(false)}
+        />
+      )}
 
       {!midiOk && !finished && !listenMode && (
         <p className="play-warning">

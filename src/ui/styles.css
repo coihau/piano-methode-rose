@@ -2048,3 +2048,70 @@ a.drawer-row.current:hover {
 .debug-panel .debug-empty {
   color: var(--ink-3);
 }
+
+/* ---------- Tùy chỉnh trên màn chơi ---------- */
+
+.btn.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.play-head .segmented.small {
+  align-self: center;
+}
+.play-settings {
+  flex: 0 0 auto;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--sheet);
+  box-shadow: 0 6px 18px rgb(35 38 74 / 0.08);
+}
+.play-settings-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.3fr) minmax(220px, 1fr);
+  gap: 18px 28px;
+}
+.ps-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ps-switches {
+  gap: 8px;
+}
+.ps-tempo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.ps-tempo input[type='number'] {
+  width: 80px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  font: inherit;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--ink);
+}
+.ps-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.ps-actions .hint {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .play-settings-grid {
+    grid-template-columns: 1fr;
+  }
+}

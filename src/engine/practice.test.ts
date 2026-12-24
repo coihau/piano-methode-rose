@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
+import l26 from '../data/level3/l3-p26-01.json';
 import type { Lesson } from '../data/types.ts';
 import { nextRampBpm, rampStartBpm } from './config.ts';
 import { upcomingNotes } from './hints.ts';
+import { Matcher } from './matcher.ts';
 import { buildTimeline, type HandId } from './timeline.ts';
 import { buildWaitSteps, WaitTracker } from './wait.ts';
 
@@ -56,6 +58,30 @@ describe('Chờ đúng nốt', () => {
     expect(w.wrongCount).toBe(2);
     expect(w.notesWithErrors()).toBe(2);
     expect(w.wrongByMeasure()).toEqual([{ measure: 1, count: 2 }]);
+  });
+
+  it('chấm một tay nhưng đánh cả hai tay: phím tay kia được bỏ qua, không tính sai', () => {
+    const single = buildTimeline(l26 as Lesson, { singleStaffLhOctaves: 1 });
+    const w = new WaitTracker(buildWaitSteps(single.expected, new Set<HandId>(['rh'])));
+    // Ô 1: Đô Rê Mi Fa, tay trái thấp hơn 1 quãng tám; tay trái có lúc bấm trước, có lúc bấm sau tay phải.
+    expect(w.press(60)).toMatchObject({ type: 'ignored', otherHand: { midi: 60, hand: 'lh' } });
+    expect(w.press(72)).toMatchObject({ type: 'hit', stepDone: true });
+    expect(w.press(74)).toMatchObject({ type: 'hit', stepDone: true });
+    expect(w.press(62)).toMatchObject({ type: 'ignored' });
+    expect(w.press(76)).toMatchObject({ type: 'hit' });
+    expect(w.press(64)).toMatchObject({ type: 'ignored' });
+    // Phím không thuộc tay nào ở đây vẫn là sai.
+    expect(w.press(53)).toMatchObject({ type: 'wrong' });
+    expect(w.wrongCount).toBe(1);
+  });
+
+  it('theo tempo, chấm một tay nhưng đánh cả hai tay: phím tay kia không thành sai hay thừa', () => {
+    const single = buildTimeline(l26 as Lesson, { singleStaffLhOctaves: 1 });
+    const m = new Matcher(single.expected, { bpm: 60, difficulty: 'medium', hands: new Set<HandId>(['rh']) });
+    for (const e of single.expected) m.noteOn(e.midi, e.startBeat * 1000 + (e.hand === 'lh' ? 25 : 0));
+    m.finish(single.totalBeats * 1000 + 1000);
+    expect(m.getResults().every((r) => r.status === 'hit')).toBe(true);
+    expect(m.getStrays()).toHaveLength(0);
   });
 
   it('nốt chờ mang số ngón trong sách', () => {

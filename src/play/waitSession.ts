@@ -146,6 +146,9 @@ export class WaitSession {
         'bad',
         `${key}: SAI, đang chờ ${waitingList(waiting)}; tính lỗi cho ${solfegeName(r.paired.midi)} (gần cao độ nhất).${octaveHint(midi, waiting)}`,
       );
+    } else if (r.otherHand) {
+      const hand = r.otherHand.hand === 'rh' ? 'tay phải' : 'tay trái';
+      debugLog.log('info', `${key}: bỏ qua, là nốt ${hand} ô ${r.otherHand.measure} (tay này đang không chấm).`);
     } else {
       debugLog.log('info', `${key}: bỏ qua (đã bấm nốt này ở thời điểm đang chờ, hoặc đã hết bài).`);
     }
