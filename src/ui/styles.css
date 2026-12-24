@@ -1053,7 +1053,6 @@ a.drawer-row.current:hover {
 .sheet-frame {
   width: 100%;
   min-width: 0;
-  margin: auto 0;
 }
 .sheet {
   width: 100%;
@@ -1289,8 +1288,6 @@ a.drawer-row.current:hover {
 .sheet-scroller {
   flex: 1;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
   overflow: auto;
   background: var(--sheet);
   border: 1px solid var(--line);
