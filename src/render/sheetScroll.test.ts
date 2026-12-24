@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { systemScrollTop } from './sheetScroll.ts';
+import { centeredScrollLeft, systemScrollTop } from './sheetScroll.ts';
 
 const systems = [
   { top: 0, bottom: 204 },
@@ -29,5 +29,16 @@ describe('systemScrollTop', () => {
     expect(systemScrollTop(systems, 0, 1, 100)).toBeGreaterThanOrEqual(0);
     expect(systemScrollTop(systems, 9, 1, 500)).toBeNull();
     expect(systemScrollTop(systems, 0, 1, 0)).toBeNull();
+  });
+});
+
+describe('centeredScrollLeft', () => {
+  it('căn giữa phần tràn ngang', () => {
+    expect(centeredScrollLeft(1671, 1130)).toBe(270.5);
+  });
+
+  it('không tràn thì về đầu, không âm', () => {
+    expect(centeredScrollLeft(1130, 1130)).toBe(0);
+    expect(centeredScrollLeft(900, 1130)).toBe(0);
   });
 });

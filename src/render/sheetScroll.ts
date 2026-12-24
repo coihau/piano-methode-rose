@@ -28,3 +28,8 @@ export function systemScrollTop(
   }
   return Math.max(0, top);
 }
+
+/** Vị trí cuộn ngang để sheet rộng hơn khung vẫn nằm giữa khung nhìn. */
+export function centeredScrollLeft(scrollWidth: number, clientWidth: number): number {
+  return Math.max(0, (scrollWidth - clientWidth) / 2);
+}

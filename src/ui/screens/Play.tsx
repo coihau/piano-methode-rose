@@ -16,7 +16,7 @@ import { applyTempoRamp, initialBpm, type RampOutcome } from '../../play/tempo.t
 import { WaitSession, type WaitResult, type WaitView } from '../../play/waitSession.ts';
 import { SheetFeedback } from '../../render/feedback.ts';
 import type { SheetLayout } from '../../render/sheet.ts';
-import { systemScrollTop } from '../../render/sheetScroll.ts';
+import { centeredScrollLeft, systemScrollTop } from '../../render/sheetScroll.ts';
 import { getLatencyOffsetMs, getLoopRange, recordScore, setLastBpm, setLoopRange } from '../../storage/storage.ts';
 import { DebugPanel } from '../components/DebugPanel.tsx';
 import { HintKeyboard, hintMap, hintSignature } from '../components/HintKeyboard.tsx';
@@ -152,6 +152,12 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         singleStaffLhOctaves: lhOctaves,
         strictWrong: settings.strictWrong,
       });
+      const box = scroller.current;
+      if (box) {
+        requestAnimationFrame(() => {
+          box.scrollLeft = centeredScrollLeft(box.scrollWidth, box.clientWidth);
+        });
+      }
       setLayoutReady(true);
     },
     [lesson, timeline, hands, lhOctaves, settings.strictWrong],
