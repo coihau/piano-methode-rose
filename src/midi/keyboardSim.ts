@@ -99,7 +99,8 @@ class KeyboardSim {
 
 const TEXT_INPUT_TYPES = new Set(['text', 'number', 'search', 'email', 'password', 'url', 'tel']);
 
-function isTyping(target: EventTarget | null): boolean {
+/** Đang gõ chữ trong ô nhập: phím tắt không được bắt. */
+export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false;
   if (target instanceof HTMLInputElement) return TEXT_INPUT_TYPES.has(target.type);
   return target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable;

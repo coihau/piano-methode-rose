@@ -6,6 +6,7 @@ import { upcomingNotes } from '../../engine/hints.ts';
 import { buildLoopTimeline, clampRange, defaultLoopRange, loopMeter, type LoopRange } from '../../engine/loop.ts';
 import type { NoteResult, StrayPress } from '../../engine/matcher.ts';
 import { buildTimeline, type ExpectedNote, type HandId } from '../../engine/timeline.ts';
+import { isTyping } from '../../midi/keyboardSim.ts';
 import { pickOutputId } from '../../midi/midiOut.ts';
 import { debugLog } from '../../play/debugLog.ts';
 import { ListenSession, type ListenView } from '../../play/listenSession.ts';
@@ -294,6 +295,26 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     setRun((r) => r + 1);
   };
 
+  // Phím cách: chơi lại từ đầu (lúc chưa bắt đầu thì như bấm "Bắt đầu").
+  const spaceAction = useRef<() => void>(() => {});
+  spaceAction.current = needsGesture
+    ? () => {
+        audioEngine.ensure();
+        setNeedsGesture(false);
+      }
+    : restart;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== 'Space' || e.repeat || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
+      e.preventDefault();
+      // Bỏ focus khỏi nút đang chọn để lúc nhả phím cách trình duyệt không bấm luôn nút đó.
+      if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+      spaceAction.current();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const switchMode = (m: typeof mode) => {
     setListenOverride(false);
     update({ mode: m });
@@ -442,7 +463,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             Tùy chỉnh
           </button>
           {!finished && (
-            <button type="button" className="btn" onClick={restart}>
+            <button type="button" className="btn" onClick={restart} title="Phím tắt: phím cách" aria-keyshortcuts="Space">
               {listenMode ? 'Nghe lại' : 'Chơi lại'}
             </button>
           )}
