@@ -15,6 +15,8 @@ type Voice = { src: AudioBufferSourceNode; gain: GainNode };
 
 const RELEASE_S = 0.25;
 
+const MASTER_LEVEL = 0.8;
+
 class AudioEngine {
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
@@ -24,17 +26,24 @@ class AudioEngine {
   private fetching: Promise<ArrayBuffer[]> | null = null;
   private voices = new Map<number, Voice[]>();
   private scheduled = new Set<AudioScheduledSourceNode>();
+  private muted = false;
 
   /** Gọi trong handler của thao tác người dùng (click, keydown…). */
   ensure(): AudioContext {
     if (!this.ctx) {
       this.ctx = new AudioContext({ latencyHint: 'interactive' });
       this.master = this.ctx.createGain();
-      this.master.gain.value = 0.8;
+      this.master.gain.value = this.muted ? 0 : MASTER_LEVEL;
       this.master.connect(this.ctx.destination);
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
     return this.ctx;
+  }
+
+  /** Tắt hoặc bật mọi âm thanh của app (tiếng piano, metronome); không ảnh hưởng MIDI Out. */
+  setMuted(muted: boolean): void {
+    this.muted = muted;
+    if (this.ctx && this.master) this.master.gain.setTargetAtTime(muted ? 0 : MASTER_LEVEL, this.ctx.currentTime, 0.01);
   }
 
   get context(): AudioContext | null {

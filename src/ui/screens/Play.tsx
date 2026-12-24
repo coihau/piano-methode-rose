@@ -295,6 +295,12 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     setRun((r) => r + 1);
   };
 
+  // Tắt âm chỉ áp dụng trên màn chơi; rời màn chơi thì bật lại.
+  useEffect(() => {
+    audioEngine.setMuted(settings.muted);
+  }, [settings.muted]);
+  useEffect(() => () => audioEngine.setMuted(false), []);
+
   // Phím cách: chơi lại từ đầu (lúc chưa bắt đầu thì như bấm "Bắt đầu").
   const spaceAction = useRef<() => void>(() => {});
   spaceAction.current = needsGesture
@@ -454,6 +460,15 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
               Nghe mẫu
             </button>
           )}
+          <button
+            type="button"
+            className={`btn${settings.muted ? ' active' : ''}`}
+            aria-pressed={settings.muted}
+            title={settings.muted ? 'Đang tắt tiếng của app (piano, metronome)' : 'Tắt tiếng của app (piano, metronome)'}
+            onClick={() => update({ muted: !settings.muted })}
+          >
+            {settings.muted ? 'Bật âm' : 'Tắt âm'}
+          </button>
           <button
             type="button"
             className={`btn${showSettings ? ' active' : ''}`}
