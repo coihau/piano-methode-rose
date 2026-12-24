@@ -45,33 +45,51 @@ describe('Chọn đoạn', () => {
     expect(defaultLoopRange({ systemBreaks: [8], pickupBeats: 2 })).toEqual({ from: 0, to: 3 });
   });
 
-  it('chơi thẳng các ô theo thứ tự in, bỏ qua dấu lặp trong đoạn', () => {
-    expect(loopOrder({ from: 3, to: 5 })).toEqual([
+  it('đoạn chơi các ô theo đường chơi của bài, kể cả lượt lặp', () => {
+    expect(loopOrder(L, { from: 3, to: 4 })).toEqual([
       { measure: 3, pass: 1 },
       { measure: 4, pass: 1 },
-      { measure: 5, pass: 1 },
+      { measure: 3, pass: 2 },
+      { measure: 4, pass: 2 },
     ]);
-    const tl = buildLoopTimeline(L, { singleStaffLhOctaves: 1 }, { from: 3, to: 4 });
+    const tl = buildLoopTimeline(L, { singleStaffLhOctaves: 1 }, { from: 2, to: 3 });
     expect(tl.played.map((p) => [p.measure, p.startBeat])).toEqual([
-      [3, 0],
-      [4, 4],
+      [2, 0],
+      [3, 4],
     ]);
     expect(tl.totalBeats).toBe(8);
     expect(tl.expected.map((e) => [e.midi, e.startBeat, e.isLast])).toEqual([
-      [76, 0, false],
-      [77, 4, true],
+      [74, 0, false],
+      [76, 4, true],
     ]);
   });
 
-  it('D.C. ở giữa đoạn cũng chơi thẳng', () => {
+  it('đoạn đi theo đường chơi của bài: D.C. quay lại, tới FIN là hết vòng', () => {
     const dc = lesson({
       systemBreaks: [4],
       fine: 2,
       daCapo: 4,
       measures: ['C5/w', 'D5/w', 'E5/w', 'F5/w'].map((rh) => ({ rh, lh: 'R/m' })),
     });
-    const tl = buildLoopTimeline(dc, { singleStaffLhOctaves: 1 }, { from: 2, to: 4 });
-    expect(tl.played.map((p) => p.measure)).toEqual([2, 3, 4]);
+    const order = (from: number, to: number) =>
+      buildLoopTimeline(dc, { singleStaffLhOctaves: 1 }, { from, to }).played.map((p) => `${p.measure}.${p.pass}`);
+    expect(order(1, 4)).toEqual(['1.1', '2.1', '3.1', '4.1', '1.2', '2.2']);
+    // Quay về ô 1 (trước đầu đoạn) thì bỏ qua tới khi vào lại đoạn.
+    expect(order(2, 4)).toEqual(['2.1', '3.1', '4.1', '2.2']);
+    // Đi tiếp qua ô cuối đoạn là hết vòng, không chờ D.C.
+    expect(order(1, 3)).toEqual(['1.1', '2.1', '3.1']);
+  });
+
+  it('đoạn có dấu lặp thì chơi cả lượt lặp', () => {
+    const rep = lesson({
+      systemBreaks: [6],
+      repeatEnd: [4],
+      measures: ['C5/w', 'D5/w', 'E5/w', 'F5/w', 'G5/w', 'A5/w'].map((rh) => ({ rh, lh: 'R/m' })),
+    });
+    const order = (from: number, to: number) =>
+      buildLoopTimeline(rep, { singleStaffLhOctaves: 1 }, { from, to }).played.map((p) => p.measure);
+    expect(order(3, 6)).toEqual([3, 4, 3, 4, 5, 6]);
+    expect(order(5, 6)).toEqual([5, 6]);
   });
 
   it('đếm vào của đoạn chỉ có lấy đà khi đoạn bắt đầu ở ô lấy đà', () => {

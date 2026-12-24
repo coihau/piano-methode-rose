@@ -1,14 +1,14 @@
 // Chế độ "Lặp đoạn" (đặc tả mục 7d): chọn đoạn theo ô viết, dựng dòng thời gian của đoạn, nốt phải bấm
 // và điểm của từng vòng. Thuần TS.
 //
-// Đoạn tính theo ô viết trong sách và chơi thẳng các ô từ ô đầu tới ô cuối theo thứ tự in, một lượt:
-// dấu lặp, D.C. và FIN nằm trong đoạn bỏ qua (đoạn vốn đã được lặp). Mọi lượt của một ô có cùng nốt,
-// nên cách này giống hệt lượt đầu tiên đi qua liền các ô đó, kể cả khi đường chơi của bài không đi liền qua chúng.
+// Đoạn tính theo ô viết trong sách và chơi theo đúng đường chơi của bài: dấu lặp và D.C. trong đoạn vẫn
+// quay lại, tới FIN (sau D.C.) là hết vòng. Quay về ô trước đầu đoạn thì bỏ qua tới khi vào lại đoạn;
+// đi tiếp qua ô cuối đoạn là hết vòng.
 
 import type { Lesson } from '../data/types.ts';
 import type { NoteResult, StrayPress } from './matcher.ts';
 import { computeScore, type ScoreSummary } from './score.ts';
-import { buildTimeline, type ExpectedNote, type PlayedMeasure, type Timeline, type TimelineOptions } from './timeline.ts';
+import { buildTimeline, measurePlayOrder, type ExpectedNote, type PlayedMeasure, type Timeline, type TimelineOptions } from './timeline.ts';
 
 /** Ô đầu và ô cuối của đoạn (số ô viết, ô lấy đà là 0). */
 export type LoopRange = { from: number; to: number };
@@ -37,16 +37,28 @@ export function defaultLoopRange(lesson: RangeInfo): LoopRange {
   return { from: first, to: Math.min(last, first + 3) };
 }
 
-/** Thứ tự chơi của đoạn: các ô từ `from` tới `to` theo thứ tự in, mỗi ô một lượt. */
-export function loopOrder(range: LoopRange): PlayedMeasure[] {
+/**
+ * Thứ tự chơi của đoạn `from`–`to`, lấy từ đường chơi của cả bài (dấu lặp, D.C., FIN), bắt đầu từ lần đầu
+ * gặp ô `from`. Các ô trước đầu đoạn (sau khi quay lại) bị bỏ qua; gặp ô sau cuối đoạn thì dừng.
+ */
+export function loopOrder(lesson: Parameters<typeof measurePlayOrder>[0], range: LoopRange): PlayedMeasure[] {
+  const full = measurePlayOrder(lesson);
   const order: PlayedMeasure[] = [];
-  for (let m = range.from; m <= range.to; m++) order.push({ measure: m, pass: 1 });
+  const passes = new Map<number, number>();
+  for (let i = full.findIndex((p) => p.measure === range.from); i >= 0 && i < full.length; i++) {
+    const m = full[i].measure;
+    if (m > range.to) break;
+    if (m < range.from) continue;
+    const pass = (passes.get(m) ?? 0) + 1;
+    passes.set(m, pass);
+    order.push({ measure: m, pass });
+  }
   return order;
 }
 
 /** Dòng thời gian của một vòng: phách 0 là đầu đoạn; nốt kết thúc đúng lúc hết đoạn không xét "dài". */
 export function buildLoopTimeline(lesson: Lesson, opts: TimelineOptions, range: LoopRange): Timeline {
-  return buildTimeline(lesson, opts, loopOrder(clampRange(lesson, range)));
+  return buildTimeline(lesson, opts, loopOrder(lesson, clampRange(lesson, range)));
 }
 
 /** Nhịp và ô lấy đà dùng cho đếm vào và nhãn phách của đoạn: chỉ có lấy đà khi đoạn bắt đầu ở ô lấy đà. */
