@@ -20,8 +20,13 @@ const DIFFICULTIES: { value: Difficulty; label: string }[] = [
 /** Các thiết lập đổi thì phải bắt đầu lại lượt chơi. */
 export type RunSettings = Pick<
   Settings,
-  'mode' | 'difficulty' | 'metronome' | 'strictWrong' | 'singleStaffLhOctaves' | 'autoHandAudible' | 'debug'
+  'mode' | 'difficulty' | 'metronome' | 'strictWrong' | 'singleStaffLhOctaves' | 'autoHandAudible' | 'debug' | 'prepSeconds'
 >;
+
+export const PREP_CHOICES: { value: string; label: string }[] = [0, 3, 5, 7, 10].map((n) => ({
+  value: String(n),
+  label: n === 0 ? 'Không' : `${n} giây`,
+}));
 
 type Props = {
   lesson: Lesson;
@@ -47,6 +52,7 @@ export function PlaySettings({ lesson, settings, bpm, onApply, onInstant, onClos
     singleStaffLhOctaves: settings.singleStaffLhOctaves,
     autoHandAudible: settings.autoHandAudible,
     debug: settings.debug,
+    prepSeconds: settings.prepSeconds,
   }));
   const set = (patch: Partial<RunSettings>) => setDraft((d) => ({ ...d, ...patch }));
 
@@ -107,6 +113,14 @@ export function PlaySettings({ lesson, settings, bpm, onApply, onInstant, onClos
               value={draft.difficulty}
               options={DIFFICULTIES}
               onChange={(v) => set({ difficulty: v })}
+            />
+          )}
+          {scored && (
+            <Segmented
+              label="Chuẩn bị đặt tay trước khi đếm vào"
+              value={String(draft.prepSeconds)}
+              options={PREP_CHOICES}
+              onChange={(v) => set({ prepSeconds: Number(v) })}
             />
           )}
           {lesson.staves === 'single' && (

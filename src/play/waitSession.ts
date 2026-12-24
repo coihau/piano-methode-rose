@@ -13,6 +13,8 @@ import { debugLog } from './debugLog.ts';
 
 /** Con trỏ trượt tới thời điểm kế tiếp trong chừng này (ms). */
 const CURSOR_GLIDE_MS = 180;
+/** Tập riêng một tay (app đánh tay kia): chờ tải tiếng piano tối đa chừng này rồi vẫn bắt đầu. */
+const PIANO_WAIT_MS = 1500;
 
 export type WaitConfig = {
   bpm: number;
@@ -80,11 +82,9 @@ export class WaitSession {
   /** Gọi trong thao tác của người dùng (để AudioContext được phép chạy). */
   async start(): Promise<void> {
     audioEngine.ensure();
-    try {
-      await audioEngine.loadPiano();
-    } catch {
-      // không tải được tiếng piano: vẫn tập được, chỉ thiếu tiếng tay app đánh thay
-    }
+    // Chỉ cần tiếng piano cho tay app đánh thay; không có thì bắt đầu ngay, mẫu tải tiếp ở nền.
+    if (this.autoNotes.length) await audioEngine.waitPiano(PIANO_WAIT_MS);
+    else void audioEngine.loadPiano().catch(() => undefined);
     if (this.disposed) return;
     if (this.cfg.debug) {
       const hand = { both: 'cả hai tay', rh: 'tay phải', lh: 'tay trái' }[this.cfg.hand];

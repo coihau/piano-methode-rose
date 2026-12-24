@@ -235,6 +235,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         latencyOffsetMs: getLatencyOffsetMs(),
         autoHandAudible: settings.autoHandAudible,
         debug: settings.debug,
+        prepMs: settings.prepSeconds * 1000,
         ...(loopMode ? { loop: { countInBetween: settings.loopCountIn, meter: loopMeter(lesson, loopRange) } } : {}),
       },
       {
@@ -385,7 +386,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
               </button>
             ))}
           </div>
-          {!waitMode && (phase === 'playing' || phase === 'count-in') && (
+          {!waitMode && (phase === 'playing' || phase === 'count-in' || phase === 'prep') && (
             <button type="button" className="btn" onClick={pause}>
               Tạm dừng
             </button>
@@ -497,6 +498,12 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             onLayout={onLayout}
           />
         </div>
+        {timed && phase === 'prep' && view?.prepLeft != null && (
+          <div className="prep-overlay" aria-live="polite">
+            <span className="prep-num">{view.prepLeft}</span>
+            <span className="prep-text">Đặt tay vào vị trí. Phím bấm lúc này không tính.</span>
+          </div>
+        )}
         {!waitMode && phase === 'count-in' && countLabel != null && (
           <div className="count-in" aria-live="assertive">
             {countLabel}
@@ -518,7 +525,13 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         )}
       </div>
 
-      {settings.keyboardHint && !finished && <HintKeyboard hints={hints} expected={timeline.expected} />}
+      {settings.keyboardHint && !finished && (
+        <HintKeyboard
+          hints={hints}
+          expected={timeline.expected}
+          idle={timed && (phase === 'paused' || phase === 'prep' || phase === 'loading')}
+        />
+      )}
       {settings.debug && !listenMode && <DebugPanel />}
     </main>
   );

@@ -37,6 +37,8 @@ export function App() {
   // Kết nối lại đàn nếu trước đó đã cấp quyền; bật lại giả lập bàn phím nếu đang bật.
   useEffect(() => {
     void midiService.autoInit();
+    // Tải trước tiếng piano ở nền (chưa cần AudioContext), để lúc vào bài không phải chờ mạng.
+    void audioEngine.prefetchPiano().catch(() => undefined);
   }, []);
   useEffect(() => {
     keyboardSim.setEnabled(settings.keyboardSim);

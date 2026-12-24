@@ -20,6 +20,8 @@ class AudioEngine {
   private master: GainNode | null = null;
   private buffers = new Map<number, AudioBuffer>();
   private loading: Promise<void> | null = null;
+  /** Tệp mẫu đã tải về (chưa giải mã): tải trước được mà chưa cần AudioContext. */
+  private fetching: Promise<ArrayBuffer[]> | null = null;
   private voices = new Map<number, Voice[]>();
   private scheduled = new Set<AudioScheduledSourceNode>();
 
@@ -39,22 +41,51 @@ class AudioEngine {
     return this.ctx;
   }
 
-  loadPiano(): Promise<void> {
-    const ctx = this.ensure();
-    this.loading ??= Promise.all(
+  /** Tải trước các tệp mẫu piano (không tạo AudioContext), để lúc bắt đầu bài không phải chờ mạng. */
+  prefetchPiano(): Promise<ArrayBuffer[]> {
+    this.fetching ??= Promise.all(
       SAMPLE_MIDIS.map(async (midi) => {
         const res = await fetch(`${import.meta.env.BASE_URL}samples/piano/${sampleFile(midi)}`);
         if (!res.ok) throw new Error(`Không tải được mẫu ${sampleFile(midi)}`);
-        this.buffers.set(midi, await ctx.decodeAudioData(await res.arrayBuffer()));
+        return res.arrayBuffer();
       }),
-    ).then(
-      () => undefined,
-      (err) => {
-        this.loading = null;
-        throw err;
-      },
-    );
+    ).catch((err) => {
+      this.fetching = null;
+      throw err;
+    });
+    return this.fetching;
+  }
+
+  loadPiano(): Promise<void> {
+    const ctx = this.ensure();
+    this.loading ??= this.prefetchPiano()
+      .then((data) =>
+        Promise.all(
+          // decodeAudioData lấy mất ArrayBuffer, nên giải mã bản sao để tệp tải trước còn dùng lại được.
+          data.map(async (buf, i) => this.buffers.set(SAMPLE_MIDIS[i], await ctx.decodeAudioData(buf.slice(0)))),
+        ),
+      )
+      .then(
+        () => undefined,
+        (err) => {
+          this.loading = null;
+          throw err;
+        },
+      );
     return this.loading;
+  }
+
+  /**
+   * Chờ tải tiếng piano nhưng không quá `maxMs`: quá thì cứ chạy tiếp, mẫu tải xong lúc nào thì có tiếng từ lúc đó
+   * (bộ lên lịch âm thanh bỏ qua nốt khi mẫu chưa sẵn sàng). Lỗi tải cũng không chặn.
+   */
+  async waitPiano(maxMs: number): Promise<void> {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    await Promise.race([
+      this.loadPiano().catch(() => undefined),
+      new Promise<void>((resolve) => (timer = setTimeout(resolve, maxMs))),
+    ]);
+    clearTimeout(timer);
   }
 
   isPianoReady(): boolean {

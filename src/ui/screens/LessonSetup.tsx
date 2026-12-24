@@ -10,6 +10,7 @@ import { getBestScore, getLoopRange, setLastBpm, setLoopRange } from '../../stor
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { LoopRangeField } from '../components/LoopRangeField.tsx';
 import { MidiOutField } from '../components/MidiOutField.tsx';
+import { PREP_CHOICES } from '../components/PlaySettings.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { useSettings } from '../hooks.ts';
 import { href, navigate } from '../router.ts';
@@ -244,6 +245,16 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               />
             )}
           </div>
+
+          {scored && (
+            <Segmented
+              label="Chuẩn bị đặt tay trước khi đếm vào"
+              value={String(settings.prepSeconds)}
+              options={PREP_CHOICES}
+              onChange={(v) => update({ prepSeconds: Number(v) })}
+              hint="Có đếm ngược trên sheet; phím bấm lúc này không tính."
+            />
+          )}
 
           {lesson.staves === 'single' && (
             <Segmented

@@ -3,8 +3,19 @@ import type { ExpectedNote } from '../../engine/timeline.ts';
 import { useHeldNotes } from '../hooks.ts';
 import { PianoKeyboard, type KeyHint } from './PianoKeyboard.tsx';
 
-/** Bàn phím gợi ý dưới sheet: phím sắp bấm tô màu theo tay (kèm số ngón), phím đang giữ tô xám. */
-export function HintKeyboard({ hints, expected }: { hints: ReadonlyMap<number, KeyHint>; expected: readonly ExpectedNote[] }) {
+/**
+ * Bàn phím gợi ý dưới sheet: phím sắp bấm tô màu theo tay (kèm số ngón), phím đang giữ tô xám.
+ * `idle`: không chấm (tạm dừng, đang chuẩn bị): bấm trúng phím gợi ý cũng chỉ tô xám, không xanh như bấm đúng.
+ */
+export function HintKeyboard({
+  hints,
+  expected,
+  idle = false,
+}: {
+  hints: ReadonlyMap<number, KeyHint>;
+  expected: readonly ExpectedNote[];
+  idle?: boolean;
+}) {
   const { held } = useHeldNotes();
   // Đủ rộng cho mọi nốt của bài, tròn tới phím Đô; ít nhất Đô2–Đô6.
   const [from, to] = useMemo(() => {
@@ -18,7 +29,7 @@ export function HintKeyboard({ hints, expected }: { hints: ReadonlyMap<number, K
   }, [expected]);
   return (
     <div className="play-keys">
-      <PianoKeyboard from={from} to={to} held={held} hints={hints} className="hinting" />
+      <PianoKeyboard from={from} to={to} held={held} hints={hints} className={idle ? 'hinting idle' : 'hinting'} />
     </div>
   );
 }

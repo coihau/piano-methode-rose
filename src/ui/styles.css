@@ -2115,3 +2115,35 @@ a.drawer-row.current:hover {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Chuẩn bị đặt tay ---------- */
+
+.prep-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.prep-num {
+  font-size: 140px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgb(35 38 74 / 0.18);
+}
+.prep-text {
+  padding: 6px 14px;
+  border-radius: var(--radius-s);
+  background: rgb(255 255 255 / 0.9);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+}
+/* Không chấm (tạm dừng, chuẩn bị): bấm trúng phím gợi ý chỉ tô xám, không xanh như bấm đúng. */
+.piano.hinting.idle .piano-key.white.hint.on {
+  background: #cfd2de;
+}
