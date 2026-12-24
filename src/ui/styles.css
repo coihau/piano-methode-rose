@@ -1898,9 +1898,10 @@ a.drawer-row.current:hover {
   gap: 10px 24px;
 }
 /* Nền các ô của đoạn lặp trên sheet. */
+/* Không viền, không trong suốt: các ô liền nhau thành một dải, không lộ vạch ở chỗ giáp nhau. */
 .sheet .loop-zone {
-  fill: var(--rose-soft);
-  opacity: 0.55;
+  fill: color-mix(in srgb, var(--rose-soft) 55%, var(--sheet));
+  stroke: none;
 }
 /* Nghe mẫu: nốt đang vang sáng xanh như nốt bấm đúng. */
 .sheet .fb-sound {
