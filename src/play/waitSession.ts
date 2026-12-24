@@ -3,10 +3,13 @@
 
 import { audioEngine } from '../audio/AudioEngine.ts';
 import type { Hand } from '../data/types.ts';
+import { describeBeat, octaveHint, waitingList } from '../engine/debugLog.ts';
 import type { StrayPress } from '../engine/matcher.ts';
 import type { ExpectedNote, HandId, Timeline } from '../engine/timeline.ts';
 import { buildWaitSteps, WaitTracker, type WaitStep } from '../engine/wait.ts';
 import { inputHub } from '../midi/inputHub.ts';
+import { solfegeName } from '../music/notes.ts';
+import { debugLog } from './debugLog.ts';
 
 /** Con trỏ trượt tới thời điểm kế tiếp trong chừng này (ms). */
 const CURSOR_GLIDE_MS = 180;
@@ -16,6 +19,8 @@ export type WaitConfig = {
   hand: Hand;
   /** Phát tiếng tay app đánh thay (khi tập riêng một tay). */
   autoHandAudible: boolean;
+  /** Chế độ gỡ lỗi: ghi lý do chấm từng phím vào nhật ký. */
+  debug?: boolean;
 };
 
 export type WaitView = {
@@ -61,7 +66,7 @@ export class WaitSession {
 
   constructor(
     private readonly timeline: Timeline,
-    cfg: WaitConfig,
+    private readonly cfg: WaitConfig,
     private readonly listener: Listener,
   ) {
     const hands = new Set<HandId>(cfg.hand === 'both' ? ['rh', 'lh'] : [cfg.hand]);
@@ -81,6 +86,13 @@ export class WaitSession {
       // không tải được tiếng piano: vẫn tập được, chỉ thiếu tiếng tay app đánh thay
     }
     if (this.disposed) return;
+    if (this.cfg.debug) {
+      const hand = { both: 'cả hai tay', rh: 'tay phải', lh: 'tay trái' }[this.cfg.hand];
+      debugLog.log(
+        'info',
+        `Bắt đầu chờ đúng nốt, ${hand}: ${this.tracker.steps.length} thời điểm phải bấm. Chế độ này không chấm nhịp và trường độ, chỉ xét cao độ.`,
+      );
+    }
     this.unsub = inputHub.subscribe((ev) => {
       if (ev.type === 'on') this.onPress(ev.midi, ev.time);
     });
@@ -104,7 +116,9 @@ export class WaitSession {
     const step = this.tracker.current;
     if (!step) return;
     this.startedAt ??= time;
+    const waiting = this.tracker.pending();
     const r = this.tracker.press(midi);
+    if (this.cfg.debug) this.logPress(midi, r, waiting);
     if (r.type === 'hit') {
       this.listener.onHit(r.note, this.tracker.wrongFor(r.note.key));
       if (!r.stepDone) {
@@ -122,6 +136,21 @@ export class WaitSession {
     }
   }
 
+  private logPress(midi: number, r: ReturnType<WaitTracker['press']>, waiting: readonly ExpectedNote[]): void {
+    const key = `Bấm ${solfegeName(midi)} (MIDI ${midi})`;
+    if (r.type === 'hit') {
+      const more = r.stepDone ? 'đủ nốt, sang thời điểm sau' : `còn chờ ${waitingList(this.tracker.pending())}`;
+      debugLog.log('ok', `${key}: ĐÚNG ${solfegeName(r.note.midi)} ô ${r.note.measure}; ${more}.`);
+    } else if (r.type === 'wrong') {
+      debugLog.log(
+        'bad',
+        `${key}: SAI, đang chờ ${waitingList(waiting)}; tính lỗi cho ${solfegeName(r.paired.midi)} (gần cao độ nhất).${octaveHint(midi, waiting)}`,
+      );
+    } else {
+      debugLog.log('info', `${key}: bỏ qua (đã bấm nốt này ở thời điểm đang chờ, hoặc đã hết bài).`);
+    }
+  }
+
   /** Tới thời điểm đang chờ: báo các ô vừa vào, trượt con trỏ, gợi ý phím. */
   private arrive(): void {
     const step = this.tracker.current;
@@ -134,6 +163,9 @@ export class WaitSession {
     if (p) this.setView({ measure: p.measure, pass: p.pass });
     this.glideTo(step.beat);
     this.listener.onStep(step, this.tracker.pending());
+    if (this.cfg.debug) {
+      debugLog.log('info', `Chờ ${describeBeat(step.beat, this.timeline.played)}: ${waitingList(this.tracker.pending())}.`);
+    }
   }
 
   private glideTo(beat: number): void {
@@ -174,6 +206,7 @@ export class WaitSession {
     this.unsub = null;
     this.setView({ finished: true });
     this.listener.onStep(undefined, []);
+    if (this.cfg.debug) debugLog.log('info', `Hết bài: bấm sai ${this.tracker.wrongCount} lần.`);
     this.listener.onFinish({
       wrong: this.tracker.wrongCount,
       notesWithErrors: this.tracker.notesWithErrors(),

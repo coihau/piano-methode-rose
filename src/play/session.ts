@@ -5,12 +5,17 @@
 import { audioEngine } from '../audio/AudioEngine.ts';
 import { Playback, SongClock, type AudioEvent } from '../audio/playback.ts';
 import type { Difficulty, Hand, Lesson } from '../data/types.ts';
+import { describeBeat, formatTrace } from '../engine/debugLog.ts';
 import { LoopPlan } from '../engine/loop.ts';
 import { Matcher, type NoteResult, type StrayPress } from '../engine/matcher.ts';
 import { computeScore, type ScoreSummary } from '../engine/score.ts';
 import { beatLabel, buildTimeline, countInLabels, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
 import { inputHub } from '../midi/inputHub.ts';
 import { midiService } from '../midi/MidiService.ts';
+import type { NoteEvent } from '../midi/parse.ts';
+import { solfegeName } from '../music/notes.ts';
+import { describeNote, isPerfect } from '../render/feedback.ts';
+import { debugLog } from './debugLog.ts';
 import { buildAudioEvents } from './events.ts';
 
 export type SessionConfig = {
@@ -29,6 +34,8 @@ export type SessionConfig = {
    * `meter`: nhịp và ô lấy đà của đoạn (cho đếm vào và nhãn phách).
    */
   loop?: { countInBetween: boolean; meter: Pick<Lesson, 'time' | 'pickupBeats'> };
+  /** Chế độ gỡ lỗi: ghi lý do chấm từng phím vào nhật ký. */
+  debug?: boolean;
 };
 
 export type PauseReason = 'user' | 'hidden' | 'midi-lost';
@@ -77,6 +84,14 @@ type Meter = Pick<Lesson, 'time' | 'pickupBeats'>;
 
 const START_LEAD_MS = 150;
 const END_MARGIN_MS = 400;
+const SOURCE_NAME: Record<NoteEvent['source'], string> = {
+  midi: 'đàn MIDI',
+  keyboard: 'bàn phím máy tính',
+  screen: 'bàn phím trên màn hình',
+};
+const HANDS_NAME = { both: 'cả hai tay', rh: 'tay phải', lh: 'tay trái' } as const;
+const DIFF_NAME = { easy: 'dễ', medium: 'vừa', hard: 'khó' } as const;
+const PHASE_NAME = { loading: 'chuẩn bị', paused: 'tạm dừng', finished: 'đã xong' } as const;
 
 export class PlaySession {
   readonly timeline: Timeline;
@@ -106,7 +121,7 @@ export class PlaySession {
   private disposed = false;
 
   constructor(
-    lesson: Lesson,
+    private readonly lesson: Lesson,
     private readonly cfg: SessionConfig,
     private readonly listener: Listener,
     timeline?: Timeline,
@@ -135,10 +150,18 @@ export class PlaySession {
     if (this.disposed) return;
     this.resetMatcher();
     this.ensureRounds(1);
+    if (this.cfg.debug) this.logHeader();
     this.unsubs.push(
       inputHub.subscribe((ev) => {
-        if (this.view.phase !== 'count-in' && this.view.phase !== 'playing') return;
+        const phase = this.view.phase;
+        if (phase !== 'count-in' && phase !== 'playing') {
+          if (this.cfg.debug && ev.type === 'on') {
+            debugLog.log('info', `Phím vào ${solfegeName(ev.midi)} (MIDI ${ev.midi}): bỏ qua vì lượt chơi đang ${PHASE_NAME[phase]}.`);
+          }
+          return;
+        }
         const t = this.clock.perfToSongMs(ev.time) - this.cfg.latencyOffsetMs;
+        if (this.cfg.debug && ev.type === 'on') this.logInput(ev, t);
         if (ev.type === 'on') this.matcher.noteOn(ev.midi, t);
         else this.matcher.noteOff(ev.midi, t);
       }),
@@ -240,6 +263,38 @@ export class PlaySession {
     return this.plan ? this.plan.localNote(key) : this.timeline.expected[key];
   }
 
+  /** Gỡ lỗi: vị trí trong bài của thời điểm `ms` (đồng hồ bài); lặp đoạn thì kèm vòng. */
+  private where(ms: number): string {
+    const beat = ms / this.beatMs;
+    if (!this.plan) return describeBeat(beat, this.timeline.played);
+    const round = this.plan.roundAt(beat);
+    return `vòng ${round + 1} ${describeBeat(this.plan.localBeat(beat), this.timeline.played)}`;
+  }
+
+  private logHeader(): void {
+    const { cfg, lesson } = this;
+    const W = Math.round(this.matcher.windowMs);
+    const parts = [
+      `Bắt đầu ${lesson.title} (${lesson.id})${this.plan ? ', lặp đoạn' : ''}: ${cfg.bpm} nốt đen mỗi phút (1 phách = ${Math.round(this.beatMs)} ms)`,
+      `chấm ${HANDS_NAME[cfg.hand]}, độ khó ${DIFF_NAME[cfg.difficulty]}: lệch trong ±${W} ms là đúng nhịp, tới ±${2 * W} ms là sớm/muộn, xa hơn thì không ghép`,
+      `độ trễ cân chỉnh ${cfg.latencyOffsetMs} ms (trừ vào lúc bấm)`,
+      ...(lesson.staves === 'single'
+        ? [`khuông đơn: tay phải đánh đúng cao độ viết, tay trái thấp hơn ${cfg.singleStaffLhOctaves} quãng tám`]
+        : []),
+      `bấm sai là tính sai luôn: ${cfg.strictWrong ? 'bật' : 'tắt'}`,
+      `${this.timeline.expected.filter((e) => this.hands.has(e.hand)).length} nốt phải bấm${this.plan ? ' mỗi vòng' : ''}`,
+    ];
+    debugLog.log('info', `${parts.join('; ')}.`);
+  }
+
+  private logInput(ev: NoteEvent, t: number): void {
+    const offset = this.cfg.latencyOffsetMs ? `, đã trừ độ trễ ${this.cfg.latencyOffsetMs} ms` : '';
+    debugLog.log(
+      'info',
+      `Phím vào: ${solfegeName(ev.midi)} (MIDI ${ev.midi}), lực ${ev.velocity}, kênh ${ev.channel + 1}, từ ${SOURCE_NAME[ev.source]}; giờ bài ${Math.round(t)} ms = ${this.where(t)}${offset}.`,
+    );
+  }
+
   private resetMatcher(): void {
     this.strayBeats = new Map();
     const plan = this.plan;
@@ -248,6 +303,12 @@ export class PlaySession {
       difficulty: this.cfg.difficulty,
       hands: this.hands,
       strictWrong: this.cfg.strictWrong,
+      ...(this.cfg.debug
+        ? {
+            onTrace: (tr) =>
+              debugLog.push(formatTrace(tr, { windowMs: this.matcher.windowMs, where: (ms) => this.where(ms) })),
+          }
+        : {}),
       onChange: (change) => {
         let key: number | undefined;
         if (change.type === 'stray') {
@@ -359,6 +420,7 @@ export class PlaySession {
       if (t <= end) return;
       this.matcher.settle((k) => plan.roundOfKey(k) === r, t);
       this.rounds.push({ round: r + 1, summary: plan.roundScore(r, this.matcher.getResults(), this.matcher.getStrays(), this.beatMs) });
+      if (this.cfg.debug) debugLog.log('info', `Chấm xong vòng ${r + 1}: ${this.rounds[r].summary.score} điểm.`);
       this.listener.onRound?.([...this.rounds]);
     }
   }
@@ -371,14 +433,30 @@ export class PlaySession {
     this.unsubs = [];
     const results = this.matcher.getResults();
     const strays = [...this.matcher.getStrays()];
+    const summary = computeScore(results, strays);
+    if (this.cfg.debug) this.logSummary(summary, results, strays);
     this.listener.onFinish({
-      summary: computeScore(results, strays),
+      summary,
       results,
       strays,
       strayBeats: this.strayBeats,
       timeline: this.timeline,
       hands: this.hands,
     });
+  }
+
+  private logSummary(s: ScoreSummary, results: readonly NoteResult[], strays: readonly StrayPress[]): void {
+    debugLog.log(
+      'info',
+      `Hết bài: ${s.score} điểm. ${s.total} nốt: ${s.hits} bấm đúng (${s.onTime} đúng nhịp, ${s.durationOk} đủ trường độ), ${s.wrong} sai nốt, ${s.missed} bỏ lỡ; ${s.extras} nốt thừa.`,
+    );
+    const bad = results.filter((r) => !isPerfect(r));
+    if (!bad.length) return;
+    debugLog.log('info', `Các nốt chưa hoàn hảo (${bad.length}):`);
+    for (const r of bad) {
+      const e = this.timeline.expected[r.key];
+      debugLog.log(r.status === 'hit' ? 'warn' : 'bad', `${describeNote(e, r, strays)} (${this.where(e.startBeat * this.beatMs)}).`);
+    }
   }
 
   private setView(patch: Partial<SessionView>): void {

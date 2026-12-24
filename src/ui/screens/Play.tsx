@@ -7,6 +7,7 @@ import { buildLoopTimeline, clampRange, defaultLoopRange, loopMeter, type LoopRa
 import type { NoteResult, StrayPress } from '../../engine/matcher.ts';
 import { buildTimeline, type ExpectedNote, type HandId } from '../../engine/timeline.ts';
 import { pickOutputId } from '../../midi/midiOut.ts';
+import { debugLog } from '../../play/debugLog.ts';
 import { ListenSession, type ListenView } from '../../play/listenSession.ts';
 import { PlaySession, type RoundScore, type SessionResult, type SessionView } from '../../play/session.ts';
 import { applyTempoRamp, initialBpm, type RampOutcome } from '../../play/tempo.ts';
@@ -14,6 +15,7 @@ import { WaitSession, type WaitResult, type WaitView } from '../../play/waitSess
 import { SheetFeedback } from '../../render/feedback.ts';
 import type { SheetLayout } from '../../render/sheet.ts';
 import { getLatencyOffsetMs, getLoopRange, recordScore, setLoopRange } from '../../storage/storage.ts';
+import { DebugPanel } from '../components/DebugPanel.tsx';
 import { HintKeyboard, hintMap, hintSignature } from '../components/HintKeyboard.tsx';
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { LoopRounds } from '../components/LoopRounds.tsx';
@@ -135,6 +137,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     feedback.current?.clearAll();
     hintSig.current = '';
     setHints(NO_HINTS);
+    if (settings.debug) debugLog.clear();
 
     if (listenMode) {
       const inputName = status.kind === 'connected' ? status.device.name : undefined;
@@ -176,7 +179,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
       const lastWrong = new Map<number, number>();
       const w = new WaitSession(
         timeline,
-        { bpm, hand: settings.hand, autoHandAudible: settings.autoHandAudible },
+        { bpm, hand: settings.hand, autoHandAudible: settings.autoHandAudible, debug: settings.debug },
         {
           onView: setWaitView,
           onStep: (_, pending) => showHints(pending),
@@ -224,6 +227,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         singleStaffLhOctaves: lhOctaves,
         latencyOffsetMs: getLatencyOffsetMs(),
         autoHandAudible: settings.autoHandAudible,
+        debug: settings.debug,
         ...(loopMode ? { loop: { countInBetween: settings.loopCountIn, meter: loopMeter(lesson, loopRange) } } : {}),
       },
       {
@@ -454,6 +458,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
       </div>
 
       {settings.keyboardHint && !finished && <HintKeyboard hints={hints} expected={timeline.expected} />}
+      {settings.debug && !listenMode && <DebugPanel />}
     </main>
   );
 }

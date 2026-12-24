@@ -311,6 +311,17 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
                 </small>
               </label>
             )}
+            {!listenMode && (
+              <label className="switch">
+                <input type="checkbox" checked={settings.debug} onChange={(e) => update({ debug: e.target.checked })} />
+                <span>Chế độ gỡ lỗi</span>
+                <small>
+                  {settings.debug
+                    ? 'Hiện nhật ký dưới sheet: mỗi phím bấm được tính đúng hay sai và vì sao.'
+                    : 'Tắt: không hiện nhật ký chấm nốt.'}
+                </small>
+              </label>
+            )}
           </div>
 
           <div className="start-row">

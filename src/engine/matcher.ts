@@ -43,6 +43,22 @@ export type StrayPress = {
 
 export type MatchChange = { type: 'note'; key: number } | { type: 'stray'; id: number };
 
+/** Nốt phải bấm kèm thời điểm (ms). */
+export type TimedNote = ExpectedNote & { startMs: number; endMs: number };
+
+/** Một nốt gần lúc bấm, để giải thích vì sao phím bấm không ghép được với nó. */
+export type NearNote = { note: TimedNote; scored: boolean; result?: NoteResult };
+
+/** Dấu vết từng quyết định của bộ ghép nốt (chế độ gỡ lỗi). Các kết quả là bản chụp lúc đó. */
+export type MatchTrace =
+  | { type: 'hit'; midi: number; t: number; note: TimedNote; result: NoteResult; replacedStray?: StrayPress }
+  | { type: 'locked'; midi: number; t: number; note: TimedNote }
+  | { type: 'stray'; midi: number; t: number; stray: StrayPress; paired?: TimedNote; near: NearNote[] }
+  | { type: 'unscored-hand'; midi: number; t: number; hand: HandId; near: NearNote[] }
+  | { type: 'close'; note: TimedNote; result: NoteResult; stray?: StrayPress }
+  | { type: 'long'; t: number; note: TimedNote; longMs: number }
+  | { type: 'release'; midi: number; t: number; note: TimedNote; release: Release; shortMs: number; longMs: number; atEnd: boolean };
+
 export type MatcherOptions = {
   bpm: number;
   difficulty: Difficulty;
@@ -51,9 +67,11 @@ export type MatcherOptions = {
   /** Bấm sai là chốt sai: nốt đã có phím sai đi cặp không nhận lần bấm đúng sau đó nữa. */
   strictWrong?: boolean;
   onChange?: (change: MatchChange) => void;
+  /** Chế độ gỡ lỗi: nhận giải thích của từng quyết định. */
+  onTrace?: (trace: MatchTrace) => void;
 };
 
-type Timed = ExpectedNote & { startMs: number; endMs: number };
+type Timed = TimedNote;
 
 export class Matcher {
   readonly beatMs: number;
@@ -69,6 +87,7 @@ export class Matcher {
   /** Chỉ số nốt chấm đầu tiên có thể còn đang chờ. */
   private lo = 0;
   private readonly onChange?: (change: MatchChange) => void;
+  private readonly onTrace?: (trace: MatchTrace) => void;
   private readonly strictWrong: boolean;
   private readonly hands: ReadonlySet<HandId>;
 
@@ -76,6 +95,7 @@ export class Matcher {
     this.beatMs = 60000 / opts.bpm;
     this.windowMs = timingWindowMs(opts.difficulty, opts.bpm);
     this.onChange = opts.onChange;
+    this.onTrace = opts.onTrace;
     this.strictWrong = opts.strictWrong ?? false;
     this.hands = opts.hands;
     this.all = [];
@@ -115,6 +135,7 @@ export class Matcher {
     if (best && this.strictWrong && this.results.get(best.key)!.wrongPressId !== undefined) {
       // Đã chốt sai: lần bấm đúng này không tính gì, cũng không thành nốt thừa.
       this.held.set(midi, null);
+      this.onTrace?.({ type: 'locked', midi, t, note: best });
       return;
     }
     if (best) {
@@ -126,13 +147,16 @@ export class Matcher {
       r.pressTime = t;
       this.held.set(midi, best.key);
       // Đã bấm lại đúng: nốt sai đi cặp trước đó thành nốt thừa.
+      let replaced: StrayPress | undefined;
       if (r.wrongPressId !== undefined) {
         const stray = this.strays[r.wrongPressId];
         stray.kind = 'extra';
         delete stray.pairedKey;
         delete r.wrongPressId;
+        replaced = stray;
         this.onChange?.({ type: 'stray', id: stray.id });
       }
+      this.onTrace?.({ type: 'hit', midi, t, note: best, result: { ...r }, ...(replaced ? { replacedStray: { ...replaced } } : {}) });
       this.onChange?.({ type: 'note', key: best.key });
       return;
     }
@@ -140,7 +164,11 @@ export class Matcher {
     // 2. Không ghép được: đoán tay, rồi xét sai nốt hay nốt thừa.
     this.held.set(midi, null);
     const hand = this.guessHand(midi, t);
-    if (!this.scored.some((e) => e.hand === hand)) return; // tay không được chấm: bỏ qua
+    if (!this.scored.some((e) => e.hand === hand)) {
+      // tay không được chấm: bỏ qua
+      if (this.onTrace) this.onTrace({ type: 'unscored-hand', midi, t, hand, near: this.nearNotes(t) });
+      return;
+    }
     let pair: Timed | null = null;
     for (let i = this.lo; i < this.scored.length; i++) {
       const e = this.scored[i];
@@ -157,6 +185,9 @@ export class Matcher {
     }
     this.strays.push(stray);
     this.onChange?.({ type: 'stray', id: stray.id });
+    if (this.onTrace) {
+      this.onTrace({ type: 'stray', midi, t, stray: { ...stray }, ...(pair ? { paired: pair } : {}), near: this.nearNotes(t) });
+    }
   }
 
   noteOff(midi: number, t: number): void {
@@ -170,6 +201,7 @@ export class Matcher {
     if (r.release === 'long') return; // đã chốt "dài" khi đang giữ
     r.release = this.judgeRelease(e, t);
     this.onChange?.({ type: 'note', key });
+    this.traceRelease(midi, t, e, r.release, false);
   }
 
   /** Chốt các nốt đã quá cửa sổ và các nốt giữ quá lâu, tính tới thời điểm t. */
@@ -181,6 +213,10 @@ export class Matcher {
       if (r.status === 'pending') {
         r.status = r.wrongPressId !== undefined ? 'wrong' : 'missed';
         this.onChange?.({ type: 'note', key: e.key });
+        if (this.onTrace) {
+          const stray = r.wrongPressId !== undefined ? { ...this.strays[r.wrongPressId] } : undefined;
+          this.onTrace({ type: 'close', note: e, result: { ...r }, ...(stray ? { stray } : {}) });
+        }
       }
     }
     for (const key of this.held.values()) {
@@ -190,6 +226,7 @@ export class Matcher {
       if (!r.release && !e.isLast && t > e.endMs + this.longThreshold()) {
         r.release = 'long';
         this.onChange?.({ type: 'note', key });
+        this.onTrace?.({ type: 'long', t, note: e, longMs: this.longThreshold() });
       }
     }
   }
@@ -202,8 +239,10 @@ export class Matcher {
       if (key === null) continue;
       const r = this.results.get(key)!;
       if (r.release) continue;
-      r.release = this.byKey.get(key)!.isLast ? 'ok' : this.judgeRelease(this.byKey.get(key)!, t);
+      const e = this.byKey.get(key)!;
+      r.release = e.isLast ? 'ok' : this.judgeRelease(e, t);
       this.onChange?.({ type: 'note', key });
+      this.traceRelease(midi, t, e, r.release, true);
     }
   }
 
@@ -220,6 +259,7 @@ export class Matcher {
       if (r.release) continue;
       r.release = e.isLast ? 'ok' : this.judgeRelease(e, t);
       this.onChange?.({ type: 'note', key });
+      this.traceRelease(midi, t, e, r.release, true);
     }
   }
 
@@ -243,11 +283,31 @@ export class Matcher {
     return Math.max(LONG_MIN_MS, LONG_BEAT_FRACTION * this.beatMs);
   }
 
+  private shortThreshold(e: Timed): number {
+    return Math.max(SHORT_MIN_MS, SHORT_DURATION_FRACTION * (e.endMs - e.startMs));
+  }
+
   private judgeRelease(e: Timed, t: number): Release {
-    const shortThr = Math.max(SHORT_MIN_MS, SHORT_DURATION_FRACTION * (e.endMs - e.startMs));
-    if (t < e.endMs - shortThr) return 'short';
+    if (t < e.endMs - this.shortThreshold(e)) return 'short';
     if (!e.isLast && t > e.endMs + this.longThreshold()) return 'long';
     return 'ok';
+  }
+
+  private traceRelease(midi: number, t: number, e: Timed, release: Release, atEnd: boolean): void {
+    this.onTrace?.({ type: 'release', midi, t, note: e, release, shortMs: this.shortThreshold(e), longMs: this.longThreshold(), atEnd });
+  }
+
+  /** Gỡ lỗi: các nốt (cả tay không chấm) bắt đầu trong khoảng max(2W, 1 phách) quanh t, gần nhất trước. */
+  private nearNotes(t: number): NearNote[] {
+    const span = Math.max(2 * this.windowMs, this.beatMs);
+    return this.all
+      .filter((e) => Math.abs(e.startMs - t) <= span)
+      .sort((a, b) => Math.abs(a.startMs - t) - Math.abs(b.startMs - t))
+      .slice(0, 6)
+      .map((note) => {
+        const r = this.results.get(note.key);
+        return r ? { note, scored: true, result: { ...r } } : { note, scored: false };
+      });
   }
 
   /**

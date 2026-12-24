@@ -117,6 +117,7 @@ export type Settings = {
   midiOut: boolean; // nghe mẫu: gửi nốt ra MIDI Out để đàn phát tiếng
   midiOutId: string | null; // cổng MIDI Out đã chọn
   midiOutLocal: boolean; // khi gửi MIDI Out vẫn phát tiếng trên máy (mặc định tắt, tránh hai tiếng)
+  debug: boolean; // chế độ gỡ lỗi: nhật ký giải thích vì sao mỗi phím bấm được tính đúng hay sai
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -136,6 +137,7 @@ export const DEFAULT_SETTINGS: Settings = {
   midiOut: false,
   midiOutId: null,
   midiOutLocal: false,
+  debug: false,
 };
 
 export function getSettings(): Settings {
