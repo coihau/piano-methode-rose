@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { isBlackKey, midiToPitch, parsePitch, scientificName, solfegeName } from './notes.ts';
+import {
+  isBlackKey,
+  KEY_FIFTHS,
+  keyName,
+  keyPitchClasses,
+  keySignatureAlters,
+  midiToPitch,
+  parsePitch,
+  scientificName,
+  solfegeName,
+} from './notes.ts';
+import type { Key } from '../data/types.ts';
 
 describe('tên nốt', () => {
   it('Đô giữa là C4 = 60', () => {
@@ -41,5 +52,30 @@ describe('tên nốt', () => {
   it('quãng tám âm và dấu giáng', () => {
     expect(midiToPitch(11)).toEqual({ step: 'B', alter: 0, octave: -1 });
     expect(parsePitch('Bb3')).toBe(58);
+  });
+
+  it('tên giọng và hóa biểu giọng thứ dùng chung giọng trưởng tương ứng', () => {
+    expect(keyName('C')).toBe('Đô trưởng');
+    expect(keyName('Bb')).toBe('Si giáng trưởng');
+    expect(keyName('F#m')).toBe('Fa thăng thứ');
+    expect(keyName('Gm')).toBe('Sol thứ');
+    expect(keyName('Dm')).toBe('Rê thứ');
+    expect(keySignatureAlters('D')).toEqual({ F: 1, C: 1 });
+    expect(keySignatureAlters('Bb')).toEqual({ B: -1, E: -1 });
+    const pairs: [Key, Key][] = [
+      ['C', 'Am'],
+      ['G', 'Em'],
+      ['D', 'Bm'],
+      ['F', 'Dm'],
+      ['Bb', 'Gm'],
+      ['Eb', 'Cm'],
+    ];
+    for (const [major, minor] of pairs) {
+      expect(KEY_FIFTHS[minor], minor).toBe(KEY_FIFTHS[major]);
+      expect([...keyPitchClasses(minor)].sort(), minor).toEqual([...keyPitchClasses(major)].sort());
+    }
+    expect(keyPitchClasses('D')).toEqual(new Set([2, 4, 6, 7, 9, 11, 1]));
+    expect(keyPitchClasses('F#m')).toEqual(new Set([9, 11, 1, 2, 4, 6, 8]));
+    expect(keyPitchClasses('Gm')).toEqual(new Set([10, 0, 2, 3, 5, 7, 9]));
   });
 });

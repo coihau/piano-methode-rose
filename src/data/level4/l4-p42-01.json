@@ -1,0 +1,33 @@
+{
+  "id": "l4-p42-01",
+  "level": 4,
+  "page": 42,
+  "number": 1,
+  "title": "Nhịp 3/8 và 6/8, bài tập 1",
+  "section": "Bài tập tiết tấu",
+  "kind": "exercise",
+  "time": "3/8",
+  "key": "C",
+  "staves": "single",
+  "pulse": "8",
+  "defaultBpm": 96,
+  "systemBreaks": [7, 9],
+  "measures": [
+    {"rh":"C5/8@1|5 D5/8@2|4 E5/8@3|3","text":{"lh":"Đếm: 1-2-3"}},
+    {"rh":"F5/8@4|2 E5/8@3|3 D5/8@2|4","text":{"lh":"1-2-3"}},
+    {"rh":"C5/q@1|5 D5/8","text":{"lh":"1-2-3"}},
+    {"rh":"E5/q.","text":{"lh":"1-2-3"}},
+    {"rh":"D5/8@2|4 E5/8 F5/8"},
+    {"rh":"G5/8 F5/8 E5/8"},
+    {"rh":"D5/q E5/8"},
+    {"rh":"F5/q.@4|2"},
+    {"rh":"E5/8@3|3 F5/8 G5/8"},
+    {"rh":"F5/8 E5/8 D5/8"},
+    {"rh":"C5/q D5/8"},
+    {"rh":"E5/q."},
+    {"rh":"D5/8@2|4 E5/8 F5/8"},
+    {"rh":"E5/8 D5/8 C5/8"},
+    {"rh":"D5/q E5/8"},
+    {"rh":"C5/q."}
+  ]
+}

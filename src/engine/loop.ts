@@ -8,7 +8,16 @@
 import type { Lesson } from '../data/types.ts';
 import type { NoteResult, StrayPress } from './matcher.ts';
 import { computeScore, type ScoreSummary } from './score.ts';
-import { buildTimeline, measurePlayOrder, type ExpectedNote, type PlayedMeasure, type Timeline, type TimelineOptions } from './timeline.ts';
+import {
+  buildTimeline,
+  measurePlayOrder,
+  pulseOf,
+  type ExpectedNote,
+  type Meter,
+  type PlayedMeasure,
+  type Timeline,
+  type TimelineOptions,
+} from './timeline.ts';
 
 /** Ô đầu và ô cuối của đoạn (số ô viết, ô lấy đà là 0). */
 export type LoopRange = { from: number; to: number };
@@ -61,9 +70,18 @@ export function buildLoopTimeline(lesson: Lesson, opts: TimelineOptions, range: 
   return buildTimeline(lesson, opts, loopOrder(lesson, clampRange(lesson, range)));
 }
 
-/** Nhịp và ô lấy đà dùng cho đếm vào và nhãn phách của đoạn: chỉ có lấy đà khi đoạn bắt đầu ở ô lấy đà. */
-export function loopMeter(lesson: Pick<Lesson, 'time' | 'pickupBeats'>, range: LoopRange): Pick<Lesson, 'time' | 'pickupBeats'> {
-  return range.from === 0 && lesson.pickupBeats ? { time: lesson.time, pickupBeats: lesson.pickupBeats } : { time: lesson.time };
+/**
+ * Nhịp, đơn vị phách và ô lấy đà dùng cho đếm vào và nhãn phách của đoạn: nhịp có hiệu lực tại ô đầu đoạn
+ * (bài đổi nhịp giữa chừng), chỉ có lấy đà khi đoạn bắt đầu ở ô lấy đà.
+ */
+export function loopMeter(lesson: Pick<Lesson, 'time' | 'pickupBeats' | 'pulse'> & { measures?: Lesson['measures'] }, range: LoopRange): Meter {
+  let time = lesson.time;
+  const offset = lesson.pickupBeats ? 0 : 1;
+  (lesson.measures ?? []).slice(0, Math.max(0, range.from - offset + 1)).forEach((m) => {
+    if (m.time) time = m.time;
+  });
+  const pulse = pulseOf(lesson);
+  return range.from === 0 && lesson.pickupBeats ? { time, pickupBeats: lesson.pickupBeats, pulse } : { time, pulse };
 }
 
 /**

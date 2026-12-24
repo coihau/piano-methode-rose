@@ -1,0 +1,24 @@
+{
+  "id": "l4-p40-05",
+  "level": 4,
+  "page": 40,
+  "number": 5,
+  "title": "Dấu giáng, bài học 5",
+  "section": "Bài học về dấu giáng (Si♭)",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "F",
+  "staves": "single",
+  "defaultBpm": 80,
+  "systemBreaks": [6],
+  "repeatEnd": [4],
+  "measures": [
+    {"rh":"F4/q@1|5 G4/q@2|4 A4/q@3|3 Bb4/q!@4|2"},
+    {"rh":"C5/q@5|1 Bb4/q@4|2 A4/q@3|3 G4/q@2|4"},
+    {"rh":"F4/q@1|5 C5/q@5|1 F4/q@1|5 C5/q@5|1"},
+    {"rh":"E4/q C5/q@5|1 E4/q C5/q@5|1"},
+    {"rh":"F4/q@1|5 A4/q@3|3 C5/q@5|1 A4/q@3|3"},
+    {"rh":"F4/q@1|5 A4/q@3|3 F4/h@1|5"}
+  ]
+}

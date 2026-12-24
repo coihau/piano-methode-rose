@@ -1,0 +1,25 @@
+{
+  "id": "l5-p46-07",
+  "level": 5,
+  "page": 46,
+  "number": 7,
+  "title": "Giãn ngón và đệm hợp âm, bài 7",
+  "kind": "exercise",
+  "section": "Giãn ngón và đệm hợp âm",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 63,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(C5/8@4 G4/8@1 A4/8@2 G4/8@1 C5/8@3 D5/8@4)","lh":"R/q E3+G3/q E3+G3/q","lh2":"C3/h."},
+    {"rh":"(E5/q@5 C5/q E5/q)","lh":"R/q E3+G3/q E3+G3/q","lh2":"C3/h."},
+    {"rh":"(D5/8@4 E5/8 D5/8 C5/8 D5/8 E5/8)","lh":"R/q F3+G3/q F3+G3/q","lh2":"C3/h."},
+    {"rh":"C5/q@3 G4/q@1 G4/q@1","lh":"R/q E3+G3/q R/q","lh2":"C3/h S/q"},
+    {"rh":"(C5/8@4 G4/8@1 A4/8@2 G4/8@1 C5/8@3 D5/8@4)","lh":"R/q E3+G3/q E3+G3/q","lh2":"C3/h."},
+    {"rh":"(E5/q@5 C5/q E5/q)","lh":"R/q E3+G3/q E3+G3/q","lh2":"C3/h."},
+    {"rh":"(D5/8@4 E5/8 D5/8 C5/8 D5/8 E5/8)","lh":"R/q F3+G3/q F3+G3/q","lh2":"C3/h."},
+    {"rh":"C5/h.@3","lh":"R/q E3+G3/h","lh2":"C3/h."}
+  ]
+}

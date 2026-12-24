@@ -1,0 +1,27 @@
+{
+  "id": "l1-p17-09",
+  "level": 1,
+  "page": 17,
+  "number": 9,
+  "title": "Bài tập giải trí, bài 9",
+  "section": "Bài tập giải trí",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "single": {"rh":0,"lh":null},
+  "defaultBpm": 66,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"E4/q@3 G4/q@5 E4/q G4/q","single":{"rh":0,"lh":null},"text":{"rh":"Tay phải"}},
+    {"rh":"F4/q@4 F4/q F4/h"},
+    {"rh":"D4/q@2 F4/q@4 D4/q F4/q"},
+    {"rh":"E4/q E4/q E4/h"},
+    {"rh":"E3/q@|3 G3/q@|1 E3/q G3/q","clef":{"rh":"bass"},"single":{"rh":null,"lh":0},"text":{"rh":"Tay trái","lh":"Mi"}},
+    {"rh":"F3/q@|2 F3/q F3/h"},
+    {"rh":"D3/q@|4 F3/q@|2 D3/q F3/q"},
+    {"rh":"E3/q@|3 D3/q C3/h","text":{"lh":"Trở lại từ đầu với 2 tay"}}
+  ]
+}

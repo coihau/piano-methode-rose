@@ -1,0 +1,26 @@
+{
+  "id": "l5-p52-01",
+  "level": 5,
+  "page": 52,
+  "number": 1,
+  "title": "Dấu luyến, bài 1",
+  "section": "Bài tập – Bài học",
+  "kind": "exercise",
+  "tip": "Hãy tiếp tục luyện tập các dấu luyến (kỹ thuật legato), nó sẽ khiến cho bài nhạc có sức biểu cảm hơn.",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "F",
+  "staves": "single",
+  "defaultBpm": 66,
+  "systemBreaks": [4, 4],
+  "measures": [
+    {"rh":"(F4/q@1|5 G4/q@2|4 A4/q@3|3 Bb4/q@4|2"},
+    {"rh":"A4/8@3|3 Bb4/8@4|2 A4/8@3|3 G4/8@2|4 F4/h@1|5)"},
+    {"rh":"(G4/q@2|4 A4/q Bb4/q C5/q"},
+    {"rh":"Bb4/8@4|2 C5/8@5|1 Bb4/8@4|2 A4/8@3|3 G4/h@2|4)"},
+    {"rh":"(A4/q@3|3 Bb4/q C5/q Bb4/q"},
+    {"rh":"A4/8 Bb4/8 A4/8 Bb4/8 C5/h)"},
+    {"rh":"(Bb4/q@4|2 A4/q G4/q F4/q"},
+    {"rh":"G4/8@2|4 A4/8 G4/8 A4/8 F4/h)"}
+  ]
+}

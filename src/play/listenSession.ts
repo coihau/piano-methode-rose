@@ -4,7 +4,7 @@
 import { audioEngine } from '../audio/AudioEngine.ts';
 import { Playback, SongClock, type AudioEvent } from '../audio/playback.ts';
 import type { Hand, Lesson } from '../data/types.ts';
-import { countInLabels, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
+import { countInLabels, PULSE_BEATS, pulseOf, quarterMs, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
 import { openMidiOut, type MidiOutSink } from '../midi/midiOut.ts';
 import { buildAudioEvents } from './events.ts';
 
@@ -48,7 +48,10 @@ export class ListenSession {
   private readonly clock: SongClock;
   private readonly events: AudioEvent[];
   private readonly notes: ExpectedNote[];
+  /** Số ms mỗi nốt đen. */
   private readonly beatMs: number;
+  /** Số nốt đen mỗi đơn vị phách (pulse). */
+  private readonly pulseBeats: number;
   private readonly countLabels: number[];
   private playback: Playback | null = null;
   private midiOut: MidiOutSink | null = null;
@@ -66,7 +69,8 @@ export class ListenSession {
     private readonly listener: Listener,
   ) {
     const hands = new Set<HandId>(cfg.hand === 'both' ? ['rh', 'lh'] : [cfg.hand]);
-    this.beatMs = 60000 / cfg.bpm;
+    this.beatMs = quarterMs(cfg.bpm, pulseOf(lesson));
+    this.pulseBeats = PULSE_BEATS[pulseOf(lesson)];
     this.notes = timeline.expected.filter((e) => hands.has(e.hand));
     this.events = buildAudioEvents(lesson, timeline, { bpm: cfg.bpm, autoHands: hands, metronome: cfg.metronome, countIn: true });
     this.countLabels = countInLabels(lesson);
@@ -88,7 +92,7 @@ export class ListenSession {
     const onVisibility = () => document.hidden && this.pause();
     document.addEventListener('visibilitychange', onVisibility);
     this.unsubs.push(() => document.removeEventListener('visibilitychange', onVisibility));
-    this.runFrom(-this.countLabels.length * this.beatMs, START_LEAD_MS, this.events);
+    this.runFrom(-this.countLabels.length * this.pulseBeats * this.beatMs, START_LEAD_MS, this.events);
   }
 
   pause(): void {
@@ -135,7 +139,7 @@ export class ListenSession {
       const beat = now / this.beatMs;
       if (now < 0) {
         // Đếm ngược số phách còn lại tới lúc vào bài.
-        const left = -Math.floor(beat + 1e-6);
+        const left = -Math.floor(beat / this.pulseBeats + 1e-6);
         const label = left >= 1 && left <= this.countLabels.length ? left : null;
         if (this.view.phase !== 'count-in' || this.view.countLabel !== label) this.setView({ phase: 'count-in', countLabel: label });
       } else if (this.view.phase !== 'playing') {

@@ -1,0 +1,25 @@
+{
+  "id": "l6-p60-04",
+  "level": 6,
+  "page": 60,
+  "number": 4,
+  "title": "Hợp âm 3 nốt, bài 4",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "expression": "Đàn chậm rãi và nhấn sâu các phím đàn",
+  "systemBreaks": [6],
+  "repeatEnd": [6],
+  "measures": [
+    {"rh":"C4+E4+G4/q@1+3+5 C4+E4+G4/q B3+D4+G4/q@1+2+5 B3+D4+G4/q","lh":"C3+E3+G3/q@5+3+1 C3+E3+G3/q B2+D3+G3/q@5+3+1 B2+D3+G3/q","text":{"rh":"Tập riêng từng tay, sau đó mới kết hợp hai tay"},"marks":[{"staff":"rh","beat":0,"text":"f"}]},
+    {"rh":"C4+E4+G4/q@1+3+5 C4+E4+G4/q C4+F4+A4/q@1+3+5 C4+F4+A4/q","lh":"C3+E3+G3/q@5+3+1 C3+E3+G3/q C3+F3+A3/q@5+2+1 C3+F3+A3/q"},
+    {"rh":"C4+E4+G4/q@1+3+5 C4+E4+G4/q D4+F4+G4/q@2+4+5 D4+F4+G4/q","lh":"C3+E3+G3/q@5+3+1 C3+E3+G3/q D3+F3+G3/q@4+2+1 D3+F3+G3/q"},
+    {"rh":"C4+E4+G4/q@1+3+5 C4+E4+G4/q C4+F4+A4/q@1+3+5 C4+F4+A4/q","lh":"C3+E3+G3/q@5+3+1 C3+E3+G3/q C3+F3+A3/q@5+2+1 C3+F3+A3/q"},
+    {"rh":"C4+E4+G4/q@1+3+5 C4+E4+G4/q B3+F4+G4/q@1+4+5 B3+F4+G4/q","lh":"C3+E3+G3/q@5+3+1 C3+E3+G3/q B2+F3+G3/q@5+2+1 B2+F3+G3/q"},
+    {"rh":"B3+D4+G4/q@1+2+5 B3+D4+G4/q C4+E4+G4/h@1+3+5","lh":"B2+D3+G3/q@5+3+1 B2+D3+G3/q C3+E3+G3/h@5+3+1"}
+  ]
+}

@@ -5,7 +5,7 @@ import { audioEngine } from '../audio/AudioEngine.ts';
 import type { Hand } from '../data/types.ts';
 import { describeBeat, octaveHint, waitingList } from '../engine/debugLog.ts';
 import type { StrayPress } from '../engine/matcher.ts';
-import type { ExpectedNote, HandId, Timeline } from '../engine/timeline.ts';
+import { quarterMs, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
 import { buildWaitSteps, WaitTracker, type WaitStep } from '../engine/wait.ts';
 import { inputHub } from '../midi/inputHub.ts';
 import { solfegeName } from '../music/notes.ts';
@@ -17,6 +17,7 @@ const CURSOR_GLIDE_MS = 180;
 const PIANO_WAIT_MS = 1500;
 
 export type WaitConfig = {
+  /** Tempo theo đơn vị phách của bài (pulse), cho tay app đánh thay. */
   bpm: number;
   hand: Hand;
   /** Phát tiếng tay app đánh thay (khi tập riêng một tay). */
@@ -55,9 +56,11 @@ type Listener = {
   onFinish: (r: WaitResult) => void;
 };
 
+type AutoNote = { startBeat: number; endBeat: number; midi: number };
+
 export class WaitSession {
   readonly tracker: WaitTracker;
-  private readonly autoNotes: ExpectedNote[];
+  private readonly autoNotes: AutoNote[];
   private readonly beatMs: number;
   private unsub: (() => void) | null = null;
   private raf = 0;
@@ -75,9 +78,9 @@ export class WaitSession {
   ) {
     const hands = new Set<HandId>(cfg.hand === 'both' ? ['rh', 'lh'] : [cfg.hand]);
     this.tracker = new WaitTracker(buildWaitSteps(timeline.expected, hands));
-    this.autoNotes =
-      cfg.hand === 'both' || !cfg.autoHandAudible ? [] : timeline.expected.filter((e) => !hands.has(e.hand));
-    this.beatMs = 60000 / cfg.bpm;
+    const otherHand = cfg.hand === 'both' || !cfg.autoHandAudible ? [] : timeline.expected.filter((e) => !hands.has(e.hand));
+    this.autoNotes = [...otherHand, ...timeline.accompaniment];
+    this.beatMs = quarterMs(cfg.bpm, timeline.pulse);
     this.view = { measure: timeline.played[0]?.measure ?? 1, pass: 1, wrong: 0, finished: false };
   }
 

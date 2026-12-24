@@ -1,0 +1,25 @@
+{
+  "id": "l1-p11-04",
+  "level": 1,
+  "page": 11,
+  "number": 4,
+  "title": "Bài tập với 5 ngón tay, bài 4",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "C",
+  "staves": "single",
+  "section": "Bài tập với 5 ngón tay – Các quãng liền ngón và các nốt liền bậc",
+  "kind": "exercise",
+  "defaultBpm": 60,
+  "tip": "Trước tiên hãy tập chơi từng tay một, sau đó mới kết hợp cả hai tay cùng lúc. Tay trái chơi thấp hơn tay phải một hoặc hai quãng tám.",
+  "systemBreaks": [5],
+  "repeatEnd": [5],
+  "measures": [
+    {"rh":"F5/q@4|2 G5/q@5|1 F5/q@4|2 E5/q@3|3","text":{"rh":"Fa"}},
+    {"rh":"D5/q@2|4 C5/q@1|5 D5/q@2|4 E5/q@3|3"},
+    {"rh":"F5/q@4|2 G5/q@5|1 F5/q@4|2 E5/q@3|3"},
+    {"rh":"D5/q@2|4 C5/q@1|5 D5/q@2|4 E5/q@3|3"},
+    {"rh":"F5/w@4|2"}
+  ]
+}

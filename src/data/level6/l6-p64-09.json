@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-09",
+  "level": 6,
+  "page": 64,
+  "number": 9,
+  "title": "Si♭ trưởng",
+  "subtitle": "2♭",
+  "section": "Âm giai trưởng có dấu ♭",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "Bb",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"Bb3/h@2 C4/q@1 D4/q","lh":"Bb2/h@3 C3/q D3/q@1"},
+    {"rh":"Eb4/q@3 F4/q@1 G4/q A4/q","lh":"Eb3/q@4 F3/q G3/q A3/q@1"},
+    {"rh":"Bb4/h@4 C5/q@1 D5/q","lh":"Bb3/h@3 C4/q D4/q@1"},
+    {"rh":"Eb5/q@3 F5/q@1 G5/q A5/q","lh":"Eb4/q@4 F4/q G4/q A4/q@1"},
+    {"rh":"Bb5/h@4 A5/q@3 G5/q","lh":"Bb4/h@3 A4/q@1 G4/q"},
+    {"rh":"F5/q@1 Eb5/q@3 D5/q C5/q@1","lh":"F4/q Eb4/q@4 D4/q@1 C4/q"},
+    {"rh":"Bb4/h@4 A4/q G4/q","lh":"Bb3/h@3 A3/q@1 G3/q"},
+    {"rh":"F4/q@1 Eb4/q@3 D4/q C4/q@1","lh":"F3/q Eb3/q@4 D3/q@1 C3/q"},
+    {"rh":"Bb3/w@2","lh":"Bb2/w@3"}
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "l4-p34-01",
+  "level": 4,
+  "page": 34,
+  "number": 1,
+  "label": "A",
+  "title": "Nốt móc đơn, ví dụ A",
+  "section": "Bài học về nốt móc đơn",
+  "kind": "exercise",
+  "time": "2/4",
+  "key": "C",
+  "staves": "single",
+  "single": {"rh": 0, "lh": null},
+  "pulse": "8",
+  "defaultBpm": 96,
+  "expression": "Đếm theo nốt móc đơn (mỗi móc đơn gõ 1 phách): 1 2 3 4",
+  "systemBreaks": [2],
+  "measures": [
+    {"rh":"G4/8 G4/8 G4/q"},
+    {"rh":"G4/8 G4/8 G4/q","bar":"double"}
+  ]
+}

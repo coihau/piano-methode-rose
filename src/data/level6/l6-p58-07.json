@@ -1,0 +1,29 @@
+{
+  "id": "l6-p58-07",
+  "level": 6,
+  "page": 58,
+  "number": 7,
+  "title": "Thế ngón tay, bài 7",
+  "section": "Các bài tập về cách thế ngón tay",
+  "kind": "exercise",
+  "tip": "Thế ngón là bấm một ngón tay xuống phím đàn, rồi thay thế bằng một ngón khác mà vẫn giữ cho phím đàn đó không trổi lên, nốt nhạc tiếp tục ngân vang.",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 60,
+  "systemBreaks": [10],
+  "repeatEnd": [10],
+  "measures": [
+    {"rh":"G3/h B3/h"},
+    {"rh":"D4/h F4/h"},
+    {"rh":"G4/h B4/h"},
+    {"rh":"D5/h F5/h"},
+    {"rh":"G5/w"},
+    {"rh":"G5/h F5/h"},
+    {"rh":"D5/h B4/h"},
+    {"rh":"G4/h F4/h"},
+    {"rh":"D4/h B3/h"},
+    {"rh":"G3/w"}
+  ]
+}

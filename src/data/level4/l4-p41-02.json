@@ -1,0 +1,31 @@
+{
+  "id": "l4-p41-02",
+  "level": 4,
+  "page": 41,
+  "number": 2,
+  "title": "Dodo, l'enfant do! (Ngủ đi, bé ngủ ngon nhé)",
+  "kind": "piece",
+  "tip": "Hãy đọc tên nốt và xướng âm trước khi đàn",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "F",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "expression": "Thong thả và thật liền tiếng",
+  "systemBreaks": [5, 8],
+  "measures": [
+    {"rh":"(A5/h@3 F5/h@1","lh":"(F3/q@5 C4/q@1 A3/q@3 C4/q@1"},
+    {"rh":"G5/q@2 A5/q@3 F5/h@1)","lh":"Bb3/q!@2 C4/q@1 A3/q@3 C4/q@1)"},
+    {"rh":"(G5/q@2 A5/q@3 Bb5/q!@4 A5/q@3","lh":"(E3/h@5 C4/h@1"},
+    {"rh":"G5/q@2 C6/q@5 A5/q@3 F5/q@1)","lh":"E3/h C4/h)"},
+    {"rh":"(A5/h@3 F5/h@1","lh":"(F3/q@5 C4/q@1 A3/q@3 C4/q@1"},
+    {"rh":"G5/q@2 A5/q@3 F5/h@1)","lh":"Bb3/q@2 C4/q@1 A3/q@3 C4/q@1)"},
+    {"rh":"(G5/q@2 A5/q@3 Bb5/q@4 A5/q@3","lh":"(E3/h@5 C4/h@1"},
+    {"rh":"G5/q@2 A5/q@3 F5/h@1)","lh":"Bb3/q@2 C4/q@1 A3/q@3 C4/q@1)"},
+    {"rh":"(G5/q@2 A5/q F5/h)","lh":"(Bb3/q@2 C4/q A3/h)","text":{"rh":"Giảm nhẹ thật nhiều"}},
+    {"rh":"(G5/h@2 A5/h@3)","lh":"(Bb3/h@2 C4/h@1)"},
+    {"rh":"(F5/h@1 G5/h@2","lh":"(A3/h@3 C4/h@1"},
+    {"rh":"F5/h G5/h","lh":"A3/h C4/h"},
+    {"rh":"F5/w)","lh":"A3/w)"}
+  ]
+}

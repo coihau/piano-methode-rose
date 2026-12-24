@@ -1,0 +1,27 @@
+{
+  "id": "l1-p12-08",
+  "level": 1,
+  "page": 12,
+  "number": 8,
+  "title": "5 ngón tay, bài 8",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "C",
+  "staves": "single",
+  "section": "5 ngón tay – Các quãng liền ngón và các nốt liền bậc (tiếp theo)",
+  "kind": "exercise",
+  "defaultBpm": 66,
+  "tip": "Luyện các bài tập một cách chậm rãi và mạnh. Các ngón tay nhấn sâu xuống phím đàn.",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"E5/q@3|3 F5/q@4|2 G5/q@5|1 F5/q@4|2"},
+    {"rh":"E5/q@3|3 D5/q@2|4 E5/q@3|3 F5/q"},
+    {"rh":"G5/q@5|1 F5/q E5/q D5/q"},
+    {"rh":"C5/q@1|5 D5/q E5/q D5/q"},
+    {"rh":"E5/q@3|3 F5/q G5/q F5/q"},
+    {"rh":"E5/q@3|3 D5/q E5/q F5/q"},
+    {"rh":"G5/q@5|1 F5/q E5/q D5/q"},
+    {"rh":"C5/w@1|5"}
+  ]
+}

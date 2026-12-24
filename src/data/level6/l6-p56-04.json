@@ -1,0 +1,35 @@
+{
+  "id": "l6-p56-04",
+  "level": 6,
+  "page": 56,
+  "number": 4,
+  "title": "Dấu biến cường, bài 4",
+  "section": "Bài tập – Bài học về các dấu biến cường (nuance)",
+  "kind": "exercise",
+  "tip": "Hãy thường xuyên tập luyện với các nốt khác nhau trong số ngón được ghi trong bài. Quy tắc chung: khi các nốt tăng cao độ lên thì cường độ tăng theo; ngược lại khi các nốt giảm cao độ thì cường độ giảm theo.",
+  "time": "2/4",
+  "key": "C",
+  "staves": "single",
+  "single": {"rh": 0, "lh": null},
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "hairpins": [
+    {"staff":"rh","type":"cresc","from":[1,0],"to":[1,2]},
+    {"staff":"rh","type":"dim","from":[2,0],"to":[2,2]},
+    {"staff":"rh","type":"cresc","from":[3,0],"to":[3,2]},
+    {"staff":"rh","type":"dim","from":[4,0],"to":[4,2]},
+    {"staff":"rh","type":"cresc","from":[5,0],"to":[5,2]},
+    {"staff":"rh","type":"dim","from":[6,0],"to":[6,2]}
+  ],
+  "measures": [
+    {"rh":"(G4/q@1 A4/q","marks":[{"beat":0,"text":"p"}]},
+    {"rh":"B4/q G4/q)","marks":[{"beat":0,"text":"f"}]},
+    {"rh":"(A4/q B4/q","marks":[{"beat":0,"text":"p"}]},
+    {"rh":"C5/q A4/q)","marks":[{"beat":0,"text":"f"}]},
+    {"rh":"(B4/q C5/q","marks":[{"beat":0,"text":"p"}]},
+    {"rh":"D5/q B4/q)","marks":[{"beat":0,"text":"f"}]},
+    {"rh":"(A4/q B4/q","marks":[{"beat":0,"text":"p"},{"beat":1,"text":"mf"}]},
+    {"rh":"G4/h)","marks":[{"beat":0,"text":"p"}]}
+  ]
+}

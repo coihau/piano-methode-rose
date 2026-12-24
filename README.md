@@ -1,6 +1,6 @@
 # Học piano theo Methode Rose
 
-Web app tĩnh để tập đàn theo sách Methode Rose (bản THAIKEYBOARD). Bạn nối đàn với máy tính qua cáp USB (MIDI), chọn bài rồi đàn theo sheet nhạc. App chấm điểm và đánh dấu lỗi ngay trên sheet. Hiện app có đủ 29 bài của trình độ 3 (trang 26–33).
+Web app tĩnh để tập đàn theo sách Methode Rose (bản THAIKEYBOARD). Bạn nối đàn với máy tính qua cáp USB (MIDI), chọn bài rồi đàn theo sheet nhạc. App chấm điểm và đánh dấu lỗi ngay trên sheet. Hiện app có đủ toàn bộ sách: 2 bài trình diễn (trang 6–9), 6 trình độ (trang 11–65) và các âm giai trưởng/thứ (trang 62, 64, 65), tổng 264 bài.
 
 App chỉ hỗ trợ Chrome và Edge trên máy tính Windows.
 
@@ -41,6 +41,8 @@ Các chế độ ở màn Thiết lập:
 
 Khi tập riêng một tay, app đánh thay tay kia; công tắc "Phát tiếng tay app đánh thay" cho tắt tiếng tay đó. Bàn phím gợi ý dưới sheet tô phím sắp bấm theo tay (xanh dương: tay phải, cam: tay trái) kèm số ngón. Công tắc "Tempo tăng dần" cho bắt đầu ở 60% tempo gợi ý và tự tăng 5% mỗi lần đạt từ 90 điểm.
 
+Với bài hai người đàn (trình độ 1), app đánh phần "Thầy" làm đệm còn bạn đánh phần "Trò" và chỉ phần Trò được chấm. Các bài âm giai (trang 62, 64, 65) hiển thị ở trình độ 6. Sheet vẽ được các ký hiệu của sách: hợp âm, hai bè, đổi khóa/giọng/nhịp giữa bài, dấu nối, liên ba, nốt hoa mỹ, cường độ, hairpin, khung volta, segno/coda, lặp nhiều lần.
+
 Màn "Cân chỉnh độ trễ" (`#/can-chinh`, mở từ màn Kiểm tra đàn) phát 16 tiếng click, bạn bấm phím bất kỳ theo click. App bỏ 4 click đầu và các lần lệch hẳn, lấy trung vị làm độ lệch rồi trừ vào khi chấm. Nên cân chỉnh bằng đúng thiết bị bạn dùng để chơi.
 
 Trang "Luyện đọc nốt" (`#/doc-not`) hiện từng nốt trên khuông Sol hoặc Fa trong tầm trình độ 3; bấm đúng phím đó (đúng cả quãng tám) trên đàn, bàn phím máy tính hoặc bàn phím ảo. Mỗi lượt 20 nốt, có tính thời gian và lưu kỷ lục.
@@ -59,9 +61,9 @@ Trang `#/proof` hiện ảnh cắt từ sách ở trên và sheet do app vẽ �
 
 ## Thêm bài hoặc trình độ mới
 
-- **Thêm bài:** tạo file JSON trong `src/data/level<N>/` theo kiểu `Lesson` ở `src/data/types.ts`. Cú pháp nốt ghi ở đầu `src/engine/notation.ts`, ví dụ `C5/q@1`, `(D5/q … E5/q)`, `R/m`. Luôn ghi cao độ thực sự vang lên: bài có Fa# ở hóa biểu vẫn ghi `F#4`.
+- **Thêm bài:** tạo file JSON trong `src/data/level<N>/` theo kiểu `Lesson` ở `src/data/types.ts`. Cú pháp nốt ghi ở đầu `src/engine/notation.ts`, đặc tả dữ liệu v2 ở `docs/DU-LIEU-V2.md`, ví dụ `C5/q@1`, `(D5/q … E5/q)`, `R/m`, `C4+E4+G4/q@1+3+5`, `3{C5/8 D5/8 E5/8}`. Luôn ghi cao độ thực sự vang lên: bài có Fa# ở hóa biểu vẫn ghi `F#4`.
 - **Thêm trình độ:** thêm mục vào `src/data/levels.json` với `available: true` và các nhóm trang, rồi thêm thư mục `level<N>/`.
-- Chạy `npm test`: test kiểm tra mỗi ô đủ số phách, cao độ trong tầm, dấu luyến khớp. Test không bắt được nốt sai cao độ, nên soát bằng trang `#/proof`. Bảng đối chiếu trong `src/data/catalog.test.ts` hiện chỉ có trình độ 3; trình độ mới nên có bảng tương tự.
+- Chạy `npm test`: `src/data/lessons.test.ts` kiểm tra mọi bài theo hợp đồng dữ liệu v2 (mỗi ô đủ số phách từng bè, cao độ trong tầm A0–C8, số ngón 1–5, hợp âm không trùng nốt, dấu nối/luyến khớp, id đúng quy ước), còn `src/data/catalog.test.ts` đối chiếu bảng 29 bài trình độ 3 và các bảng danh mục trong `.work/notes/T*.md` nếu có. Test không bắt được nốt sai cao độ, nên soát bằng trang `#/proof`.
 
 ## Deploy
 

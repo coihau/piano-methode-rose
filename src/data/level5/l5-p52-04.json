@@ -1,0 +1,26 @@
+{
+  "id": "l5-p52-04",
+  "level": 5,
+  "page": 52,
+  "number": 4,
+  "title": "Hợp âm tay trái, bài học 4",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "3/4",
+  "key": "F",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "expression": "Đều đặn",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(F5/8@1 G5/8 F5/8 G5/8 F5/8 G5/8)","lh":"F3+A3/h@5+3 C4/q@1","text":{"rh":"1 - 2 - 3"}},
+    {"rh":"(A5/8@3 Bb5/8@4 A5/8 Bb5/8 A5/8 Bb5/8)","lh":"F3+A3/h C4/q","text":{"rh":"1 - 2 - 3"}},
+    {"rh":"(C6/8@5 Bb5/8@4 C6/8 Bb5/8 C6/8 Bb5/8)","lh":"F3+Bb3/h@5+2 C4/q"},
+    {"rh":"(A5/8@3 G5/8@2 A5/8 G5/8 F5/8@1 E5/8@2)","lh":"F3+A3/h@5+3 C4/q"},
+    {"rh":"(F5/8@1 G5/8 F5/8 G5/8 F5/8 G5/8)","lh":"F3+A3/h C4/q"},
+    {"rh":"(A5/8@3 Bb5/8@4 A5/8 Bb5/8 A5/8 Bb5/8)","lh":"F3+A3/h C4/q"},
+    {"rh":"(C6/8@5 Bb5/8@4 C6/8 Bb5/8 A5/8 G5/8)","lh":"F3+Bb3/h@5+2 C4/q"},
+    {"rh":"F5/h.","lh":"F3+A3/h.@5+3"}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "l5-p52-07",
+  "level": 5,
+  "page": 52,
+  "number": 7,
+  "title": "Canon (luân khúc), bài học 7",
+  "section": "Bài học về thể loại Canon (luân khúc)",
+  "kind": "exercise",
+  "time": "6/8",
+  "key": "Dm",
+  "staves": "grand",
+  "defaultBpm": 108,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"D5/q@1 E5/8 F5/q G5/8","lh":"R/q R/8 D3/q@5 E3/8"},
+    {"rh":"A5/q G5/8 F5/q E5/8","lh":"F3/q G3/8 A3/q G3/8"},
+    {"rh":"D5/q.@1 F5/q.@3","lh":"F3/q@3 E3/8 D3/q.@5"},
+    {"rh":"A5/q.@5 F5/q.@3","lh":"F3/q.@3 A3/q.@1"},
+    {"rh":"A5/q@5 G5/8 F5/q E5/8","lh":"F3/q.@3 A3/q@1 G3/8"},
+    {"rh":"D5/q E5/8 F5/q G5/8","lh":"F3/q E3/8 D3/q E3/8"},
+    {"rh":"A5/q G5/8 F5/q E5/8","lh":"F3/q G3/8 A3/q."},
+    {"rh":"D5/h.","lh":"D3/h."}
+  ]
+}

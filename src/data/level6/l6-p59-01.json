@@ -1,0 +1,37 @@
+{
+  "id": "l6-p59-01",
+  "level": 6,
+  "page": 59,
+  "number": 1,
+  "title": "Il était une bergère (Chuyện cô gái chăn cừu)",
+  "kind": "piece",
+  "tip": "Xử lý tốt các dấu biến cường. Ngân đủ độ dài các nốt trắng chấm dôi.",
+  "time": "6/8",
+  "key": "F",
+  "staves": "grand",
+  "pickupBeats": 0.5,
+  "defaultBpm": 112,
+  "expression": "Lướt nhẹ trên các phím đàn",
+  "systemBreaks": [6, 8],
+  "hairpins": [
+    {"staff":"rh","type":"dim","from":[4,0],"to":[4,2.25]},
+    {"staff":"rh","type":"dim","from":[8,0],"to":[8,2]}
+  ],
+  "measures": [
+    {"rh":"(C4/8@1","lh":"(C3/8@5","marks":[{"staff":"rh","beat":0,"text":"p"}]},
+    {"rh":"F4/q@3) (C4/8 F4/q) (C4/8","lh":"F3/q@2) (C3/8 F3/q) (C3/8"},
+    {"rh":"F4/q.)~ F4/8 R/8 (C5/8@1","lh":"F3/q.)~ F3/8 R/8 R/8","marks":[{"staff":"rh","beat":2.5,"text":"mf"}]},
+    {"rh":"F5/q>@3 G5/8@4 A5/q@5 G5/8)","lh":"(A4/q@3 Bb4/8@2 C5/q@1 Bb4/8@2","lh2":"F4/h.@5","clef":{"lh":"treble"}},
+    {"rh":"(F5/q. C5/q) C5/8","lh":"F4+A4/h.@5+3)"},
+    {"rh":"D5/q> D5/8 C5/8 C5/8 C5/8","lh":"(Bb4/q.@2 A4/q.@3)","lh2":"F4/h.@5"},
+    {"rh":"D5/q> D5/8 C5/q (C5/8@1","lh":"(Bb4/q. A4/q.)","lh2":"F4/h."},
+    {"rh":"F5/q>@3 G5/8 A5/q G5/8)","lh":"(A4/q@3 Bb4/8 C5/q Bb4/8)","lh2":"F4/h."},
+    {"rh":"(F5/q. C5/q) (C6/8@5","lh":"F4+A4/h.@5+3","marks":[{"staff":"rh","beat":2.5,"text":"f"}]},
+    {"rh":"A5/q>@3 F5/8@1 G5/q>@3 E5/8@1)","lh":"(C5/q.@1 Bb4/q.@2","lh2":"F4/h.@5"},
+    {"rh":"F5/q>@3 F5/8@2 F5/q@1 (C6/8@5","lh":"F4+A4/h.)","marks":[{"staff":"rh","beat":2.5,"text":"mf"}]},
+    {"rh":"A5/q>@3 F5/8@1 G5/q>@3 E5/8@1)","lh":"(C5/q.@1 Bb4/q.@2","lh2":"F4/h.@5"},
+    {"rh":"F5/q.>@2~ F5/8 R/8 %bass (C4/8@5","lh":"F4+A4/q.~ F4+A4/8) R/8 R/8","marks":[{"staff":"rh","beat":2.5,"text":"p"}]},
+    {"rh":"A3/q@3 F3/8@1 G3/q@2 C4/8@5","lh":"F2+C3/h.","clef":{"rh":"bass","lh":"bass"}},
+    {"rh":"F3/h.@1)","lh":"F2+C3/h."}
+  ]
+}

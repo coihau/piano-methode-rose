@@ -1,0 +1,35 @@
+{
+  "id": "l6-p56-05",
+  "level": 6,
+  "page": 56,
+  "number": 5,
+  "title": "Dấu biến cường, bài 5",
+  "section": "Bài tập – Bài học về các dấu biến cường (nuance)",
+  "kind": "exercise",
+  "tip": "Hãy thường xuyên tập luyện với các nốt khác nhau trong số ngón được ghi trong bài. Quy tắc chung: khi các nốt tăng cao độ lên thì cường độ tăng theo; ngược lại khi các nốt giảm cao độ thì cường độ giảm theo.",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "systemBreaks": [5],
+  "repeatEnd": [5],
+  "hairpins": [
+    {"staff":"rh","type":"cresc","from":[1,0.5],"to":[1,2]},
+    {"staff":"rh","type":"cresc","from":[2,0.5],"to":[2,2]},
+    {"staff":"rh","type":"cresc","from":[3,0.5],"to":[3,2]},
+    {"staff":"rh","type":"cresc","from":[4,0.5],"to":[4,2]},
+    {"staff":"rh","type":"cresc","from":[5,0.5],"to":[5,2]},
+    {"staff":"lh","type":"cresc","from":[1,2.5],"to":[1,4]},
+    {"staff":"lh","type":"cresc","from":[2,2.5],"to":[2,4]},
+    {"staff":"lh","type":"cresc","from":[3,2.5],"to":[3,4]},
+    {"staff":"lh","type":"cresc","from":[4,2.5],"to":[4,4]}
+  ],
+  "measures": [
+    {"rh":"R/8 E4/8@1 F4/8@2 G4/8@3 A4/h@4~","lh":"C3/h@1~ C3/8 A2/8@4 B2/8@3 C3/8@2","marks":[{"staff":"rh","beat":0.5,"text":"p"},{"staff":"rh","beat":2,"text":"f"},{"staff":"lh","beat":0,"text":"mf"},{"staff":"lh","beat":2.5,"text":"p"}]},
+    {"rh":"A4/8 F4/8@1 G4/8@2 A4/8 B4/h~","lh":"D3/h@1~ D3/8 B2/8@4 C3/8 D3/8","marks":[{"staff":"rh","beat":0.5,"text":"p"},{"staff":"rh","beat":2,"text":"f"},{"staff":"lh","beat":0,"text":"f"},{"staff":"lh","beat":2.5,"text":"p"}]},
+    {"rh":"B4/8 G4/8@1 A4/8@2 B4/8 C5/h~","lh":"E3/h~ E3/8 C3/8@4 D3/8 E3/8","marks":[{"staff":"rh","beat":0.5,"text":"p"},{"staff":"rh","beat":2,"text":"f"},{"staff":"lh","beat":0,"text":"f"},{"staff":"lh","beat":2.5,"text":"p"}]},
+    {"rh":"C5/8 A4/8@1 B4/8@2 C5/8 D5/h~","lh":"F3/h~ F3/8 D3/8@4 E3/8 F3/8","marks":[{"staff":"rh","beat":0.5,"text":"p"},{"staff":"rh","beat":2,"text":"f"},{"staff":"lh","beat":0,"text":"f"},{"staff":"lh","beat":2.5,"text":"p"}]},
+    {"rh":"D5/8 B4/8@1 C5/8@2 D5/8@3 C5+E5/h@2+4","lh":"G3/h C3+G3/h","marks":[{"staff":"rh","beat":0.5,"text":"p"},{"staff":"rh","beat":2,"text":"f"},{"staff":"lh","beat":0,"text":"f"}]}
+  ]
+}

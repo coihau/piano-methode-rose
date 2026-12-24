@@ -1,0 +1,31 @@
+{
+  "id": "l2-p20-03",
+  "level": 2,
+  "page": 20,
+  "number": 3,
+  "title": "Dấu luyến, bài 3",
+  "section": "Bài tập – Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [6, 6],
+  "repeatStart": [5],
+  "repeatEnd": [12],
+  "measures": [
+    {"rh":"C5/q@1 G5/q@5 E5/q@3 G5/q@5","lh":"C3/q@5 G3/q@1 E3/q@3 G3/q@1"},
+    {"rh":"C5/q@1 G5/q E5/q G5/q","lh":"C3/q@5 G3/q E3/q G3/q"},
+    {"rh":"D5/q@2 G5/q F5/q G5/q","lh":"D3/q G3/q F3/q G3/q"},
+    {"rh":"D5/q@2 G5/q F5/q G5/q","lh":"D3/q G3/q F3/q G3/q"},
+    {"rh":"(E5/h@3 C5/h@1)","lh":"C3/q@5 G3/q@1 E3/q@3 G3/q@1"},
+    {"rh":"(E5/h@3 C5/h)","lh":"C3/q@5 G3/q@1 E3/q@3 G3/q@1"},
+    {"rh":"(F5/h@4 D5/h@2)","lh":"D3/q@4 G3/q@1 F3/q@2 G3/q@1"},
+    {"rh":"(F5/h@4 D5/h@2)","lh":"D3/q@4 G3/q@1 F3/q@2 G3/q@1"},
+    {"rh":"(E5/h@3 C5/h@1)","lh":"C3/q@5 G3/q@1 E3/q@3 G3/q@1"},
+    {"rh":"(E5/h C5/h)","lh":"C3/q G3/q E3/q G3/q"},
+    {"rh":"(F5/h@4 D5/h@2)","lh":"D3/q@4 G3/q@1 F3/q@2 G3/q@1"},
+    {"rh":"(C5/q@1 E5/q C5/h)","lh":"C3/q@5 G3/q@1 C3/h@5"}
+  ]
+}

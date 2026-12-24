@@ -1,0 +1,27 @@
+{
+  "id": "l4-p38-07",
+  "level": 4,
+  "page": 38,
+  "number": 7,
+  "title": "Nốt ngân dài, bài 7",
+  "section": "Nốt ngân dài",
+  "kind": "exercise",
+  "tip": "Hãy nhấn mạnh nốt có chấm và giữ thật đúng nhịp",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 66,
+  "systemBreaks": [9],
+  "measures": [
+    {"rh":"S/w","rh2":"C4/w@1|5~","text":{"rh":"Giữ nốt Do suốt từ đầu tới cuối bằng ngón cái của tay phải","lh":"Giữ nốt Do bằng ngón út của tay trái"}},
+    {"rh":"G4/q@5|1 F4/q@4|2 G4/q F4/q","rh2":"C4/w~"},
+    {"rh":"G4/8 F4/8 G4/8 F4/8 G4/h","rh2":"C4/w~"},
+    {"rh":"F4/q E4/q F4/q E4/q","rh2":"C4/w~"},
+    {"rh":"F4/8 E4/8 F4/8 E4/8 F4/h","rh2":"C4/w~"},
+    {"rh":"E4/q@3 D4/q E4/q D4/q","rh2":"C4/w~"},
+    {"rh":"E4/8 D4/8 E4/8 D4/8 E4/h","rh2":"C4/w~"},
+    {"rh":"E4/q F4/q G4/q F4/q","rh2":"C4/w~"},
+    {"rh":"E4/8 F4/8 G4/8 F4/8 E4/h","rh2":"C4/w"}
+  ]
+}

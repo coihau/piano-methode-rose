@@ -1,0 +1,26 @@
+{
+  "id": "l5-p54-06",
+  "level": 5,
+  "page": 54,
+  "number": 6,
+  "title": "Giãn ngón – Nốt lặp lại, bài học 6",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 80,
+  "expression": "Đàn mạnh",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(G4/q@1 E5/q@5 C5/q@3","lh":"C3/8@5 G3/8@1 C3/8 G3/8 E3/8@3 G3/8"},
+    {"rh":"G4/8@1 A4/8@2 B4/8 C5/8 D5/q)","lh":"B2/q@5 G3/h"},
+    {"rh":"(G4/q@1 F5/q@5 D5/q@3","lh":"B2/8@5 G3/8@1 D3/8@4 G3/8 F3/8 G3/8"},
+    {"rh":"C5/8@1 D5/8@2 E5/8 F5/8 G5/q)","lh":"C3/q@5 G3/h"},
+    {"rh":"(G4/q@1 E5/q@5 C5/q@3","lh":"C3/8@5 G3/8 C3/8 G3/8 E3/8 G3/8"},
+    {"rh":"G4/8@1 A4/8@2 B4/8 C5/8 D5/q)","lh":"B2/q@5 G3/h"},
+    {"rh":"(G4/8@1 B4/8@2 D5/8@3 F5/8@5 E5/8 D5/8","lh":"B2/q G3/h"},
+    {"rh":"C5/h.)","lh":"C3+E3/h."}
+  ]
+}

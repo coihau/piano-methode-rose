@@ -1,0 +1,26 @@
+{
+  "id": "l5-p54-04",
+  "level": 5,
+  "page": 54,
+  "number": 4,
+  "title": "Giãn ngón – Nốt lặp lại, bài tập 4",
+  "section": "Bài tập",
+  "kind": "exercise",
+  "time": "6/8",
+  "key": "C",
+  "staves": "single",
+  "pulse": "8",
+  "defaultBpm": 96,
+  "tip": "Với các bài tập diễn tấu, các bạn hãy bắt đầu chơi thật chậm sau đó nhanh dần lên cho đến khi đạt được sự chuyển động nhịp nhàng, linh hoạt, sinh động hơn. Đừng ngại việc tập đi tập lại một đoạn nhạc tới 10 hay 20 lần. Các bạn sẽ không bỏ phí thời gian đâu!",
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"C4/8@3|3 C4/8@2|2 C4/8@1|1 D4/8@3|3 D4/8@2|2 D4/8@1|1","text":{"rh":"2 cách ngón: 3 2 1 · 4 3 2","lh":"2 cách ngón: 3 2 1 · 4 3 2"}},
+    {"rh":"E4/8 E4/8 E4/8 F4/8 F4/8 F4/8"},
+    {"rh":"G4/8 G4/8 G4/8 A4/8 A4/8 A4/8"},
+    {"rh":"B4/8 B4/8 B4/8 C5/q."},
+    {"rh":"C5/8@3|3 C5/8@2|2 C5/8@1|1 B4/8@3|3 B4/8@2|2 B4/8@1|1","text":{"rh":"2 cách ngón: 3 2 1 · 4 3 2","lh":"2 cách ngón: 3 2 1 · 4 3 2"}},
+    {"rh":"A4/8 A4/8 A4/8 G4/8 G4/8 G4/8"},
+    {"rh":"F4/8 F4/8 F4/8 E4/8 E4/8 E4/8"},
+    {"rh":"D4/8 D4/8 D4/8 C4/q."}
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "l5-p50-05",
+  "level": 5,
+  "page": 50,
+  "number": 5,
+  "title": "Vị trí Sol thứ, bài tập 5",
+  "kind": "exercise",
+  "section": "Vị trí Sol thứ (chỉ dùng nốt Si♭)",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "Gm",
+  "staves": "single",
+  "defaultBpm": 66,
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"G4/8@1|5 A4/8@2|4 Bb4/8@3|3 A4/8@2|4 G4/8@1|5 A4/8 Bb4/8 A4/8"},
+    {"rh":"G4/8@1|5 A4/8 Bb4/8 C5/8 D5/8 C5/8 Bb4/q"},
+    {"rh":"A4/8@2|4 Bb4/8 C5/8 Bb4/8 A4/8 Bb4/8 C5/8 Bb4/8"},
+    {"rh":"A4/8@2|4 Bb4/8 C5/8 A4/8 G4/h@1|5"},
+    {"rh":"D5/8@5|1 C5/8@4|2 Bb4/8@3|3 C5/8@4|2 D5/8@5|1 C5/8 Bb4/8 C5/8"},
+    {"rh":"D5/8 C5/8 Bb4/8 A4/8 Bb4/8 C5/8 A4/q"},
+    {"rh":"C5/8@4|2 Bb4/8 A4/8 Bb4/8 C5/8 Bb4/8 A4/8 Bb4/8"},
+    {"rh":"C5/8@4|2 D5/8@5|1 Bb4/8@3|3 A4/8@2|4 G4/h@1|5"}
+  ]
+}

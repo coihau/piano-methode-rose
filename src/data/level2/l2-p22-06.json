@@ -1,0 +1,26 @@
+{
+  "id": "l2-p22-06",
+  "level": 2,
+  "page": 22,
+  "number": 6,
+  "title": "Vị trí Sol, bài 6",
+  "subtitle": "Nốt trắng và nốt trắng",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"B4/h@3 A4/h@2","lh":"G2/h@5 A2/h@4"},
+    {"rh":"G4/h@1 A4/h","lh":"B2/h@3 A2/h"},
+    {"rh":"B4/h G4/h","lh":"G2/h B2/h"},
+    {"rh":"B4/h@3 D5/h@5","lh":"D3/h@1 B2/h@3"},
+    {"rh":"B4/h@3 A4/h","lh":"G2/h@5 A2/h"},
+    {"rh":"G4/h A4/h","lh":"B2/h C3/h"},
+    {"rh":"B4/h A4/q B4/q","lh":"D3/h C3/h"},
+    {"rh":"G4/w","lh":"B2/q@3 D3/q@1 G2/h@5"}
+  ]
+}

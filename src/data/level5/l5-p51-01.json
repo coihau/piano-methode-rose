@@ -1,0 +1,33 @@
+{
+  "id": "l5-p51-01",
+  "level": 5,
+  "page": 51,
+  "number": 1,
+  "title": "Bon voyage! (Chúc thượng lộ bình an)",
+  "kind": "piece",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 88,
+  "expression": "Vừa phải, hăng say",
+  "systemBreaks": [5, 6, 5],
+  "measures": [
+    {"rh":"(E5/h@3 G5/q@5) G5/q","lh":"C3/q@5 G3/8@1 F3/8@2 E3/q@3 G3/q"},
+    {"rh":"(E5/h G5/q) G5/q","lh":"C3/q@5 G3/8@1 F3/8@2 E3/q@3 G3/q"},
+    {"rh":"(F5/q@4 G5/q F5/q E5/q)","lh":"D3/q@4 G3/q@1 D3/q@3 C3/q@4"},
+    {"rh":"(D5/q E5/8 F5/8 G5/h)","lh":"(B2/q@5 G3/q@1 F3/8@2 G3/8 D3/8@4 G3/8)"},
+    {"rh":"(E5/h@3 G5/q@5) G5/q","lh":"C3/q@5 G3/8@1 F3/8@2 E3/q@3 G3/q@1"},
+    {"rh":"(E5/h G5/q) G5/q","lh":"C3/q@5 G3/8 F3/8 E3/q G3/q"},
+    {"rh":"(G5/q@5 F5/8 E5/8 D5/q E5/q)","lh":"D3/q@4 G3/q@1 F3/q@2 G3/q@1"},
+    {"rh":"C5/q E5/8@3 D5/8 C5/q R/q","lh":"E3/q@3 G3/8 F3/8@2 E3/q@3 R/q"},
+    {"rh":"D5/q@2 D5/8 E5/8 F5/q F5/q","lh":"B2/q@5 G3/q@1 D3/q@3 G3/q@1"},
+    {"rh":"D5/q D5/8 E5/8 F5/q F5/q","lh":"B2/q@5 G3/q@1 D3/q@3 G3/q@1"},
+    {"rh":"E5/q@3 C5/8@1 D5/8@2 E5/q@3 C5/q","lh":"C3/q@5 G3/q@1 C3/q@5 E3/q@3"},
+    {"rh":"(D5/8@2 E5/8 D5/8 E5/8 D5/h)","lh":"G3/q@1 G2/q@5 (G3/8@1 F3/8@2 E3/8 D3/8)"},
+    {"rh":"(E5/h G5/q@5) G5/q","lh":"C3/q@5 G3/8@1 F3/8@2 E3/q@3 G3/q@1"},
+    {"rh":"(E5/h G5/q) G5/q","lh":"C3/q@5 G3/8 F3/8 E3/q G3/q"},
+    {"rh":"(G5/q@5 F5/8 E5/8 D5/q E5/q)","lh":"B2/q@5 G3/q@1 F3/q@2 G3/q@1"},
+    {"rh":"C5/h R/h","lh":"R/8 (E3/8@3 F3/8 G3/8 C3/h)"}
+  ]
+}

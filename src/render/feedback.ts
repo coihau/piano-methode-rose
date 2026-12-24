@@ -163,8 +163,8 @@ export class SheetFeedback {
     const pos = this.pressPosition(s, beat);
     if (!pos) return;
     const { staff, x } = pos;
-    // Khuông đơn: nốt tay trái hiện ở cao độ đã cộng lại quãng tám (đúng chỗ của nốt viết).
-    const shown = this.single && s.hand === 'lh' ? s.midi + this.lhShift : s.midi;
+    // Khuông đơn: đổi cao độ thực đã bấm về cao độ viết trên sheet theo bảng dịch của ô.
+    const shown = this.writtenMidi(pos.measure, s.hand, s.midi);
     const y = this.yFor(staff, shown);
     const g = el('g', { class: 'press-dot' });
     for (const ly of this.ledgerYs(staff, shown)) {
@@ -192,7 +192,8 @@ export class SheetFeedback {
     this.glowed.add(e.key);
     const note = this.layout.notes.get(e.noteId);
     if (!note) return;
-    const g = el('circle', { cx: note.x, cy: note.y, r: note.headWidth * 0.7, class: 'hit-glow' });
+    const head = note.heads?.[e.head] ?? note;
+    const g = el('circle', { cx: head.x, cy: head.y, r: head.headWidth * 0.7, class: 'hit-glow' });
     this.under.appendChild(g);
     setTimeout(() => g.remove(), HIT_GLOW_MS);
   }
@@ -232,7 +233,7 @@ export class SheetFeedback {
    * Chỗ hiện chấm bấm nhầm: cột của nốt đi cặp (sai nốt); nếu là nốt thừa thì cột của nốt cùng tay
    * gần nhất trong vòng nửa phách; không có thì tại con trỏ.
    */
-  private pressPosition(s: StrayPress, beat: number): { staff: StaffGeom; x: number } | null {
+  private pressPosition(s: StrayPress, beat: number): { staff: StaffGeom; x: number; measure: number } | null {
     let target: ExpectedNote | undefined = s.pairedKey !== undefined ? this.timeline.expected[s.pairedKey] : undefined;
     if (!target) {
       let best = 0.5;
@@ -246,14 +247,24 @@ export class SheetFeedback {
     }
     const note = target && this.layout.notes.get(target.noteId);
     if (note) {
-      const geom = this.layout.measures.get(note.measure);
-      const staff = geom?.staves.find((st) => st.hand === s.hand) ?? note.staff;
-      return { staff, x: note.x };
+      return { staff: note.staff, x: note.x, measure: note.measure };
     }
     const pos = this.locate(beat);
     if (!pos) return null;
     const staff = pos.geom.staves.find((st) => st.hand === s.hand) ?? pos.geom.staves[0];
-    return { staff, x: pos.x };
+    return { staff, x: pos.x, measure: pos.geom.number };
+  }
+
+  /** Cao độ viết trên sheet từ cao độ thực đã bấm (khuông đơn có thể dịch tay theo bảng `single`). */
+  private writtenMidi(measure: number, hand: HandId, midi: number): number {
+    if (!this.single) return midi;
+    const m = this.timeline.measureByNumber.get(measure);
+    if (!m) return midi;
+    const shift = m.singleDefault
+      ? { rh: m.single.rh, lh: m.single.lh === null ? null : -this.lhShift }
+      : m.single;
+    const s = shift[hand];
+    return s === null ? midi : midi - s;
   }
 
   /** Vị trí (ô, x) của phách tuyệt đối theo thứ tự chơi. */
@@ -286,6 +297,7 @@ export class SheetFeedback {
     const g = el('g', { class: 'note-fb' });
     this.noteGroups.set(note.id, g);
     this.measureGroup(note.measure).appendChild(g);
+    const center = note.heads?.[0] ?? note;
 
     const entries = (['rh', 'lh'] as const)
       .filter((h) => state[h] && this.hands.has(h))
@@ -294,7 +306,7 @@ export class SheetFeedback {
     if (tips.length) g.appendChild(title(tips.join('\n')));
     // Vùng rê chuột trùm lên đầu nốt có lỗi để hiện chú thích.
     if (entries.some(({ r, v }) => v !== 'pending' && !isPerfect(r))) {
-      g.appendChild(el('circle', { cx: note.x, cy: note.y, r: 9, class: 'hit-area' }));
+      g.appendChild(el('circle', { cx: center.x, cy: center.y, r: 9, class: 'hit-area' }));
     }
 
     // Màu cả nốt: đỏ khi có tay hết cửa sổ mà chưa bấm đúng; xanh khi mọi tay được chấm đều bấm đúng.
@@ -311,7 +323,7 @@ export class SheetFeedback {
       for (const { e, v } of entries) {
         if (v === 'pending') continue;
         const dy = e.hand === 'rh' ? -9 : 9;
-        g.appendChild(el('circle', { cx: note.x, cy: note.y + dy, r: 2.6, class: `side-${v}` }));
+        g.appendChild(el('circle', { cx: center.x, cy: center.y + dy, r: 2.6, class: `side-${v}` }));
       }
     }
   }

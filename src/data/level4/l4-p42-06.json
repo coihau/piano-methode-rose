@@ -1,0 +1,26 @@
+{
+  "id": "l4-p42-06",
+  "level": 4,
+  "page": 42,
+  "number": 6,
+  "title": "Nốt ngân dài, bài 6",
+  "section": "Nốt ngân dài",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 66,
+  "systemBreaks": [9],
+  "measures": [
+    {"rh":"S/w","rh2":"C4+D4/w@1+2|5+4~","text":{"rh":"Đàn mỗi ô nhịp nhiều lần"}},
+    {"rh":"G4/q@5 F4/q G4/q F4/q","rh2":"C4+D4/w@1+~"},
+    {"rh":"E4/q@3 G4/q E4/q G4/q","rh2":"C4+D4/w~"},
+    {"rh":"F4/q G4/q F4/q G4/q","rh2":"C4+D4/w~"},
+    {"rh":"E4/q F4/q E4/q F4/q","rh2":"C4+D4/w~"},
+    {"rh":"G4/q F4/q G4/q F4/q","rh2":"C4+D4/w~"},
+    {"rh":"E4/q G4/q E4/q G4/q","rh2":"C4+D4/w~"},
+    {"rh":"F4/q G4/q F4/q G4/q","rh2":"C4+D4/w~"},
+    {"rh":"E4/q G4/q E4/h","rh2":"C4+D4/w"}
+  ]
+}

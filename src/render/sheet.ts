@@ -1,39 +1,49 @@
-// Vẽ sheet nhạc bằng VexFlow 5 (SVG) từ dữ liệu nốt và trả về bản đồ tọa độ cho con trỏ và dấu phản hồi.
+// Vẽ sheet nhạc bằng VexFlow 5 (SVG) từ dữ liệu nốt (phiên bản 2) và trả về bản đồ tọa độ cho con trỏ/dấu phản hồi.
 
 import {
   Accidental,
+  Articulation,
   BarlineType,
-  Curve,
+  ClefNote,
   Dot,
   Formatter,
+  GhostNote,
+  GraceNote,
+  GraceNoteGroup,
+  Modifier,
   Renderer,
   Stave,
   StaveConnector,
   StaveNote,
+  Stem,
+  Tuplet,
   Voice,
   VoiceMode,
+  type Note as VexNote,
   type StaveConnectorType,
 } from 'vexflow/bravura';
-import type { Lesson } from '../data/types.ts';
-import type { Item, NoteItem, ParsedMeasure } from '../engine/notation.ts';
+import type { Clef, DuetPart, Key, Lesson } from '../data/types.ts';
+import type { Item, NoteItem, ParsedMeasure, VoiceId } from '../engine/notation.ts';
 import { noteId, type HandId, type Timeline } from '../engine/timeline.ts';
-import { midiToPitch, type Step } from '../music/notes.ts';
+import { keySignatureAlters, midiToPitch, parsePitchName, type Pitch, type Step } from '../music/notes.ts';
+import { splitSystemSpan, voltaLabel } from './sheetSigns.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /** Khoảng cách dòng kẻ VexFlow mặc định (đơn vị logic). */
 const SPACE = 10;
-const TOP_PAD = 52; // chỗ cho số ngón tay phải, dấu luyến, FIN/D.C.
-const BOTTOM_PAD = 48; // chỗ cho số ngón tay trái
-const STAFF_GAP = 24; // từ dòng dưới khuông Sol tới dòng trên khuông Fa (đủ cho Đô4 tay phải có dòng kẻ phụ)
+const TOP_PAD = 92;
+const BOTTOM_PAD = 88;
+const STAFF_GAP = 30;
+const PART_GAP = 58;
 /** Cỡ sheet (%) người dùng tự chỉnh: nhỏ hơn thì cả sheet thấp lại (nốt, khuông, khoảng cách đều nhỏ đi), ô nhịp giãn ngang. */
 export const SHEET_ZOOM = { min: 50, max: 150, step: 5, default: 100 } as const;
-const SYSTEM_GAP = 14;
+const SYSTEM_GAP = 18;
 const LEFT = 30;
 const RIGHT = 8;
 
 export type StaffGeom = {
-  hand: HandId; // khuông Sol = 'rh', khuông Fa = 'lh'
+  hand: HandId; // khuông Sol = 'rh', khuông Fa = 'lh' (khuông đơn luôn là 'rh')
   clef: 'treble' | 'bass';
   /** y dòng kẻ trên cùng và dưới cùng (đơn vị logic). */
   top: number;
@@ -49,21 +59,34 @@ export type MeasureGeom = {
   /** Các mốc (phách trong ô → x) để nội suy vị trí con trỏ. */
   anchors: { beat: number; x: number }[];
   beats: number;
+  /** x bắt đầu vùng nốt (sau khóa/hóa biểu/nhịp). */
+  noteStartX?: number;
 };
+
+export type HeadGeom = { x: number; y: number; headWidth: number };
 
 export type NoteGeom = {
   id: string;
   measure: number;
   staff: StaffGeom;
-  /** Tâm đầu nốt. */
+  /** Tâm đầu nốt (cao độ đầu tiên). */
   x: number;
   y: number;
   headWidth: number;
+  /** Vị trí từng đầu nốt trong hợp âm, theo thứ tự cao độ đã viết. */
+  heads?: HeadGeom[];
+  /** Đuôi nốt quay lên (để vẽ dấu nối/slur phía đối diện). */
+  stemUp?: boolean;
   /** Nhóm SVG của nốt do VexFlow tạo. */
   el: SVGElement | undefined;
 };
 
-export type SystemGeom = { index: number; top: number; bottom: number; measures: number[] };
+export type SystemGeom = { index: number; top: number; bottom: number; measures: number[]; x0?: number; x1?: number };
+
+export type DuetLayout = {
+  measures: Map<number, MeasureGeom>;
+  notes: Map<string, NoteGeom>;
+};
 
 export type SheetLayout = {
   scale: number;
@@ -72,6 +95,8 @@ export type SheetLayout = {
   systems: SystemGeom[];
   measures: Map<number, MeasureGeom>;
   notes: Map<string, NoteGeom>;
+  /** Phần của Thầy (bản 2 người đàn), tách riêng để không ảnh hưởng chấm điểm. */
+  duet?: DuetLayout;
   svg: SVGSVGElement;
 };
 
@@ -85,309 +110,168 @@ export type SheetOptions = {
   zoom?: number;
 };
 
-const KEY_SHARPS: Record<Lesson['key'], Partial<Record<Step, number>>> = { C: {}, G: { F: 1 } };
+type Part = 'student' | 'teacher';
 
-function vfKey(midi: number): string {
-  const p = midiToPitch(midi);
+type StaffDesc = { id: string; part: Part; hand: HandId; clefKey: 'rh' | 'lh' };
+
+type AccInfo = { sym: string; caution: boolean };
+
+const STEP_INDEX: Record<Step, number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
+const BOTTOM_DIATONIC: Record<Clef, number> = {
+  treble: 4 * 7 + STEP_INDEX.E,
+  bass: 2 * 7 + STEP_INDEX.G,
+};
+const DYNAMICS = /^(pp|p|mp|mf|f|ff|sf|sfz)$/;
+const ARTICULATION_CODE = { accent: 'a>', staccato: 'a.', fermata: 'a@', tenuto: 'a-' } as const;
+
+function vfDuration(it: Item): { duration: string; dots: number } {
+  if (it.duration === 'm') return { duration: 'w', dots: 0 };
+  const dotted = it.duration.endsWith('.');
+  return { duration: dotted ? it.duration.slice(0, -1) : it.duration, dots: dotted ? 1 : 0 };
+}
+
+function pitchOf(written: string, midi: number): Pitch {
+  return parsePitchName(written) ?? midiToPitch(midi);
+}
+
+function vfKey(p: Pitch): string {
   return `${p.step.toLowerCase()}/${p.octave}`;
 }
 
-function vfDuration(it: Item): { duration: string; dots: number } {
-  switch (it.duration) {
-    case 'w':
-    case 'm':
-      return { duration: 'w', dots: 0 };
-    case 'h.':
-      return { duration: 'h', dots: 1 };
-    case 'h':
-      return { duration: 'h', dots: 0 };
-    case 'q':
-      return { duration: 'q', dots: 0 };
+function diatonicOf(p: Pitch): number {
+  return p.octave * 7 + STEP_INDEX[p.step];
+}
+
+function pitchY(staff: StaffGeom, p: Pitch): number {
+  const step = (staff.bottom - staff.top) / 8;
+  return staff.bottom - (diatonicOf(p) - BOTTOM_DIATONIC[staff.clef]) * step;
+}
+
+function accidentalSym(alter: number): string {
+  if (alter === 2) return '##';
+  if (alter === -2) return 'bb';
+  if (alter === 1) return '#';
+  if (alter === -1) return 'b';
+  return 'n';
+}
+
+function voiceWeight(items: Item[]): number {
+  return items.reduce((s, it) => s + (it.kind === 'note' && it.grace ? 0.4 : 0.8 + 0.3 * it.beats), 0);
+}
+
+function maxVoiceWeight(measures: (ParsedMeasure | undefined)[], descs: StaffDesc[], duetBy: Map<number, ParsedMeasure>): number {
+  let best = 0;
+  for (const m of measures) {
+    if (!m) continue;
+    for (const d of descs) {
+      const pm = d.part === 'student' ? m : duetBy.get(m.number);
+      if (!pm) continue;
+      const second = d.clefKey === 'rh' ? pm.rh2 : pm.lh2;
+      const main = d.clefKey === 'rh' ? pm.rh : pm.lh;
+      best = Math.max(best, voiceWeight(main), voiceWeight(second));
+    }
   }
+  return best || 1;
 }
 
-function measureWeight(m: ParsedMeasure): number {
-  const w = (items: Item[]) => items.reduce((s, it) => s + 0.8 + 0.3 * it.beats, 0);
-  return 0.8 + Math.max(w(m.rh), w(m.lh));
-}
-
-/** Vạch nhịp cuối ô và kiểu nối giữa hai khuông. */
-function endBar(lesson: Lesson, num: number, last: number): BarlineType {
-  if (lesson.repeatEnd?.includes(num)) return BarlineType.REPEAT_END;
-  if (lesson.fine === num) return BarlineType.END;
-  if (lesson.daCapo === num) return BarlineType.DOUBLE;
-  if (num === last) return BarlineType.END;
+function endBar(lesson: Lesson, m: ParsedMeasure, lastNumber: number, hideBarlines: boolean): BarlineType {
+  if (lesson.repeatEnd?.includes(m.number)) return BarlineType.REPEAT_END;
+  if (lesson.fine === m.number) return BarlineType.END;
+  if (lesson.daCapo === m.number || lesson.dalSegno === m.number || lesson.toCoda === m.number) return BarlineType.DOUBLE;
+  if (m.source.bar === 'double') return BarlineType.DOUBLE;
+  if (m.number === lastNumber) return BarlineType.END;
+  if (hideBarlines) return BarlineType.NONE;
   return BarlineType.SINGLE;
 }
 
-export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Timeline, opts: SheetOptions): SheetLayout {
-  container.innerHTML = '';
-  const zoom = Math.min(SHEET_ZOOM.max, Math.max(SHEET_ZOOM.min, opts.zoom ?? SHEET_ZOOM.default)) / 100;
-  const scale = Math.min(1.6, Math.max(1, opts.width / 1000)) * zoom;
-  const width = opts.width / scale;
-  const grand = lesson.staves === 'grand';
-  const systemHeight = grand ? TOP_PAD + 4 * SPACE + STAFF_GAP + 4 * SPACE + BOTTOM_PAD : TOP_PAD + 4 * SPACE + BOTTOM_PAD;
-
-  // Chia ô theo dòng nhạc; ô lấy đà nằm đầu dòng đầu tiên.
-  const systemsMeasures: ParsedMeasure[][] = [];
-  let cursor = 0;
-  const written = timeline.measures;
-  lesson.systemBreaks.forEach((count, i) => {
-    const extra = i === 0 && lesson.pickupBeats ? 1 : 0;
-    systemsMeasures.push(written.slice(cursor, cursor + count + extra));
-    cursor += count + extra;
-  });
-  const lastNumber = written[written.length - 1].number;
-
-  const height = systemsMeasures.length * (systemHeight + SYSTEM_GAP);
-  const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
-  renderer.resize(width * scale, height * scale);
-  const ctx = renderer.getContext();
-  ctx.scale(scale, scale);
-  const svg = container.querySelector('svg') as SVGSVGElement;
-
-  const layout: SheetLayout = { scale, width, height, systems: [], measures: new Map(), notes: new Map(), svg };
-  const fingerLayer = document.createElementNS(SVG_NS, 'g');
-  fingerLayer.setAttribute('class', 'fingering');
-  const textLayer = document.createElementNS(SVG_NS, 'g');
-  textLayer.setAttribute('class', 'sheet-text');
-
-  const staveNotes = new Map<string, StaveNote>();
-  type Pending = { id: string; note: StaveNote; item: NoteItem; staff: StaffGeom; hand: HandId };
-  const fingerItems: Pending[] = [];
-
-  systemsMeasures.forEach((measures, sys) => {
-    const sysTop = sys * (systemHeight + SYSTEM_GAP);
-    const trebleTopLine = sysTop + TOP_PAD;
-    const trebleY = trebleTopLine - 4 * SPACE; // y của Stave tính cả khoảng trống phía trên
-    const bassY = trebleY + 4 * SPACE + STAFF_GAP;
-
-    // Đo bề rộng phần đầu dòng (khóa, hóa biểu, số chỉ nhịp).
-    const beginWidth = (idx: number) => {
-      if (idx > 0) return 0;
-      const probe = new Stave(0, 0, 400).addClef('treble').addKeySignature(lesson.key);
-      if (sys === 0) probe.addTimeSignature(lesson.timeSymbol ?? lesson.time);
-      return probe.getNoteStartX() - probe.getX();
-    };
-    const x0 = LEFT;
-    const avail = width - x0 - RIGHT;
-    const begins = measures.map((_, i) => beginWidth(i));
-    const weights = measures.map(measureWeight);
-    const free = avail - begins.reduce((a, b) => a + b, 0);
-    const totalWeight = weights.reduce((a, b) => a + b, 0);
-
-    let x = x0;
-    const sysGeom: SystemGeom = {
-      index: sys,
-      top: sysTop,
-      bottom: sysTop + systemHeight,
-      measures: measures.map((m) => m.number),
-    };
-    layout.systems.push(sysGeom);
-
-    measures.forEach((m, idx) => {
-      const w = begins[idx] + (free * weights[idx]) / totalWeight;
-      const first = idx === 0;
-      const makeStave = (y: number, clef: 'treble' | 'bass') => {
-        const st = new Stave(x, y, w);
-        if (first) {
-          st.addClef(clef).addKeySignature(lesson.key);
-          if (sys === 0) st.addTimeSignature(lesson.timeSymbol ?? lesson.time);
-        }
-        st.setBegBarType(
-          lesson.repeatStart?.includes(m.number) ? BarlineType.REPEAT_BEGIN : first && grand ? BarlineType.SINGLE : BarlineType.NONE,
-        );
-        st.setEndBarType(endBar(lesson, m.number, lastNumber));
-        return st.setContext(ctx);
-      };
-      const rhStave = makeStave(trebleY, 'treble');
-      const lhStave = grand ? makeStave(bassY, 'bass') : null;
-      if (lhStave) {
-        const startX = Math.max(rhStave.getNoteStartX(), lhStave.getNoteStartX());
-        rhStave.setNoteStartX(startX);
-        lhStave.setNoteStartX(startX);
-      }
-      rhStave.draw();
-      lhStave?.draw();
-
-      const rhGeom: StaffGeom = { hand: 'rh', clef: 'treble', top: rhStave.getYForLine(0), bottom: rhStave.getYForLine(4) };
-      const lhGeom: StaffGeom | null = lhStave
-        ? { hand: 'lh', clef: 'bass', top: lhStave.getYForLine(0), bottom: lhStave.getYForLine(4) }
-        : null;
-
-      // Chỉ nối hai khuông ở đầu dòng (ngoặc và vạch đầu dòng); vạch nhịp nằm riêng trong từng khuông,
-      // không kẻ xuyên khoảng giữa khuông Sol và khuông Fa (kẻ xuyên thì thành các ô thừa khi hai khuông sát nhau).
-      if (lhStave && first) {
-        const conn = (a: Stave, b: Stave, type: StaveConnectorType) => new StaveConnector(a, b).setType(type).setContext(ctx).draw();
-        conn(rhStave, lhStave, 'brace');
-        conn(rhStave, lhStave, 'singleLeft');
-      }
-
-      // Nốt
-      const buildVoice = (items: Item[], hand: HandId, clef: 'treble' | 'bass', staff: StaffGeom) => {
-        const accState = new Map<string, number>();
-        const tickables = items.map((it, i) => {
-          const { duration, dots } = vfDuration(it);
-          let note: StaveNote;
-          if (it.kind === 'rest') {
-            // Dấu lặng tròn treo dưới dòng 4; các dấu lặng khác đặt quanh dòng giữa.
-            const whole = duration === 'w';
-            note = new StaveNote({
-              keys: [clef === 'treble' ? (whole ? 'd/5' : 'b/4') : whole ? 'f/3' : 'd/3'],
-              duration,
-              dots,
-              type: 'r',
-              clef,
-              alignCenter: it.duration === 'm',
-            });
-          } else {
-            note = new StaveNote({ keys: [vfKey(it.midi)], duration, dots, clef, autoStem: true });
-            const p = midiToPitch(it.midi);
-            const slot = `${p.step}${p.octave}`;
-            const current = accState.get(slot) ?? KEY_SHARPS[lesson.key][p.step] ?? 0;
-            if (current !== p.alter) {
-              note.addModifier(new Accidental(p.alter === 1 ? '#' : 'n'), 0);
-              accState.set(slot, p.alter);
-            } else if (it.courtesy) {
-              note.addModifier(new Accidental(p.alter === 1 ? '#' : 'n').setAsCautionary('parentheses'), 0);
-            }
-            const id = noteId(m.number, hand, i);
-            staveNotes.set(id, note);
-            fingerItems.push({ id, note, item: it, staff, hand });
-            if (opts.grayHand && grand && opts.grayHand === hand) note.setStyle({ fillStyle: '#b9bccb', strokeStyle: '#b9bccb' });
-          }
-          if (dots) Dot.buildAndAttach([note], { all: true });
-          return note;
-        });
-        const voice = new Voice({ numBeats: m.beats, beatValue: 4 }).setMode(VoiceMode.SOFT);
-        voice.addTickables(tickables);
-        return voice;
-      };
-      const rhVoice = buildVoice(m.rh, 'rh', 'treble', rhGeom);
-      const lhVoice = lhStave && lhGeom ? buildVoice(m.lh, 'lh', 'bass', lhGeom) : null;
-      const voices = lhVoice ? [rhVoice, lhVoice] : [rhVoice];
-      const formatter = new Formatter();
-      formatter.joinVoices([rhVoice]);
-      if (lhVoice) formatter.joinVoices([lhVoice]);
-      formatter.format(voices, rhStave.getNoteEndX() - rhStave.getNoteStartX() - 12);
-      rhVoice.draw(ctx, rhStave);
-      if (lhVoice && lhStave) lhVoice.draw(ctx, lhStave);
-
-      // Mốc phách → x cho con trỏ
-      const anchorMap = new Map<number, number[]>();
-      const collect = (items: Item[], voice: Voice) =>
-        voice.getTickables().forEach((t, i) => {
-          const note = t as StaveNote;
-          const cx = (note.getNoteHeadBeginX() + note.getNoteHeadEndX()) / 2;
-          const beat = items[i].startBeat;
-          anchorMap.set(beat, [...(anchorMap.get(beat) ?? []), cx]);
-        });
-      collect(m.rh, rhVoice);
-      if (lhVoice) collect(m.lh, lhVoice);
-      const anchors = [...anchorMap.entries()]
-        .map(([beat, xs]) => ({ beat, x: xs.reduce((a, b) => a + b, 0) / xs.length }))
-        .sort((a, b) => a.beat - b.beat);
-      anchors.push({ beat: m.beats, x: rhStave.getX() + rhStave.getWidth() - 4 });
-
-      layout.measures.set(m.number, {
-        number: m.number,
-        system: sys,
-        x0: rhStave.getX(),
-        x1: rhStave.getX() + rhStave.getWidth(),
-        staves: lhGeom ? [rhGeom, lhGeom] : [rhGeom],
-        anchors,
-        beats: m.beats,
-      });
-
-      // FIN / D.C.
-      const mark = lesson.fine === m.number ? 'FIN' : lesson.daCapo === m.number ? 'D.C.' : null;
-      if (mark) addText(textLayer, mark, rhStave.getX() + rhStave.getWidth() - 2, rhGeom.top - 26, 'end', 'mark');
-      if (m.number > 0) {
-        const mt = lesson.measures[written.indexOf(m)]?.text;
-        if (mt?.rh) addText(textLayer, mt.rh, rhStave.getNoteStartX(), rhGeom.top - 30, 'start', 'measure-text');
-        if (mt?.lh) addText(textLayer, mt.lh, rhStave.getNoteStartX(), (lhGeom ?? rhGeom).bottom + 40, 'start', 'measure-text');
-      }
-      x += w;
-    });
-  });
-
-  // Dấu luyến: nối các nốt từ "(" tới ")" trên cùng khuông; qua dòng thì tách hai nửa.
-  for (const hand of ['rh', 'lh'] as const) {
-    let start: { note: StaveNote; system: number } | null = null;
-    for (const m of written) {
-      (hand === 'rh' ? m.rh : m.lh).forEach((it, i) => {
-        if (it.kind !== 'note') return;
-        const note = staveNotes.get(noteId(m.number, hand, i))!;
-        const system = layout.measures.get(m.number)!.system;
-        if (it.slurStart) start = { note, system };
-        if (it.slurEnd && start) {
-          // Luyến vẽ phía trên nốt như trong sách; điểm neo ở đầu nốt hoặc đầu đuôi (đuôi quay lên).
-          const curveOpts = { openingDirection: 'down' as const };
-          if (start.system === system) {
-            new Curve(start.note, note, curveOpts).setContext(ctx).draw();
-          } else {
-            new Curve(start.note, undefined, curveOpts).setContext(ctx).draw();
-            new Curve(undefined, note, curveOpts).setContext(ctx).draw();
-          }
-          start = null;
-        }
-      });
-    }
+function endClefOf(pm: ParsedMeasure, key: 'rh' | 'lh'): Clef {
+  let clef = pm.clefs[key];
+  const voices = key === 'rh' ? [pm.rh, pm.rh2] : [pm.lh, pm.lh2];
+  for (const items of voices) {
+    for (const it of items) if (it.clefChange) clef = it.clefChange;
   }
+  return clef;
+}
 
-  // Ghi nhận vị trí đầu nốt
-  for (const [id, note] of staveNotes) {
-    const measure = Number(id.slice(1, id.indexOf('-')));
-    const hand = id.includes('-lh-') ? 'lh' : 'rh';
-    const geom = layout.measures.get(measure)!;
-    const staff = geom.staves.find((s) => s.hand === hand) ?? geom.staves[0];
+type Meta = {
+  clef: Clef;
+  key: Key;
+  cancelKey?: Key;
+  needClef: boolean;
+  needKey: boolean;
+  needTime: boolean;
+  timeSpec?: string;
+};
+
+type ActiveVoice = {
+  descId: string;
+  part: Part;
+  voiceId: VoiceId;
+  hand: HandId;
+  isMain: boolean;
+  voice: Voice;
+  stave: Stave;
+  staff: StaffGeom;
+  pending: PendingNote[];
+  anchors: { beat: number; tickable: VexNote }[];
+  tuplets: Tuplet[];
+};
+
+type PendingNote = {
+  id: string;
+  note: StaveNote;
+  item: NoteItem;
+  staff: StaffGeom;
+  hand: HandId;
+  part: Part;
+  voiceId: VoiceId;
+  clef: Clef;
+  single: boolean;
+  gray: boolean;
+};
+
+type FingerRecord = {
+  note: StaveNote;
+  item: NoteItem;
+  staff: StaffGeom;
+  part: Part;
+  hand: HandId;
+  single: boolean;
+  gray: boolean;
+};
+
+function noteXCenter(note: StaveNote): { x: number; width: number } {
+  try {
     const bx = note.getNoteHeadBeginX();
     const ex = note.getNoteHeadEndX();
-    layout.notes.set(id, {
-      id,
-      measure,
-      staff,
-      x: (bx + ex) / 2,
-      y: note.getYs()[0],
-      headWidth: ex - bx,
-      el: note.getSVGElement(),
-    });
+    return { x: (bx + ex) / 2, width: Math.max(8, ex - bx) };
+  } catch {
+    const x = note.getAbsoluteX() + 8;
+    return { x, width: 10 };
   }
+}
 
-  // Số ngón: tay phải phía trên khuông Sol, tay trái phía dưới (khuông Fa, hoặc khuông đơn).
-  if (opts.showFingering) {
-    const rows = new Map<string, number>(); // `${system}-${side}` → y
-    const entries: { x: number; text: string; key: string; side: 'above' | 'below'; gray: boolean }[] = [];
-    for (const { id, note, item, staff, hand } of fingerItems) {
-      const geom = layout.notes.get(id)!;
-      const sys = layout.measures.get(geom.measure)!.system;
-      const bb = note.getBoundingBox();
-      const add = (finger: number | undefined, side: 'above' | 'below', fingerHand: HandId) => {
-        if (!finger) return;
-        const key = `${sys}-${side}-${staff.hand}`;
-        const y =
-          side === 'above'
-            ? Math.min(staff.top - 10, bb.getY() - 6)
-            : Math.max(staff.bottom + 20, bb.getY() + bb.getH() + 15);
-        rows.set(key, side === 'above' ? Math.min(rows.get(key) ?? Infinity, y) : Math.max(rows.get(key) ?? -Infinity, y));
-        entries.push({ x: geom.x, text: String(finger), key, side, gray: opts.grayHand === fingerHand });
-      };
-      if (grand) add(item.finger, hand === 'rh' ? 'above' : 'below', hand);
-      else {
-        add(item.finger, 'above', 'rh');
-        add(item.fingerLh, 'below', 'lh');
-      }
-    }
-    for (const e of entries) {
-      const t = addText(fingerLayer, e.text, e.x, rows.get(e.key)!, 'middle', 'finger');
-      if (e.gray) t.classList.add('gray');
-    }
+function tickableX(t: VexNote): number {
+  if (t instanceof StaveNote) return noteXCenter(t).x;
+  try {
+    return t.getX() + 4;
+  } catch {
+    return 0;
   }
+}
 
-  // VexFlow scale bằng viewBox nên lớp chữ dùng chung tọa độ logic.
-  svg.appendChild(fingerLayer);
-  svg.appendChild(textLayer);
-  return layout;
+function clefOfStaff(geom: MeasureGeom | undefined, hand: HandId, single: boolean): StaffGeom | undefined {
+  if (!geom) return undefined;
+  if (single) return geom.staves[0];
+  return geom.staves.find((s) => s.hand === hand) ?? geom.staves[0];
+}
+
+function addPath(parent: SVGGElement, d: string, cls: string): SVGPathElement {
+  const p = document.createElementNS(SVG_NS, 'path');
+  p.setAttribute('d', d);
+  p.setAttribute('class', cls);
+  parent.appendChild(p);
+  return p;
 }
 
 function addText(
@@ -408,9 +292,808 @@ function addText(
   return t;
 }
 
+function curvePath(x1: number, y1: number, x2: number, y2: number, dir: 'above' | 'below', height: number): string {
+  const mid = (x1 + x2) / 2;
+  const bend = dir === 'above' ? -height : height;
+  return `M ${x1} ${y1} C ${mid} ${y1 + bend}, ${mid} ${y2 + bend}, ${x2} ${y2}`;
+}
+
+export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Timeline, opts: SheetOptions): SheetLayout {
+  container.innerHTML = '';
+  const zoom = Math.min(SHEET_ZOOM.max, Math.max(SHEET_ZOOM.min, opts.zoom ?? SHEET_ZOOM.default)) / 100;
+  const scale = Math.min(1.6, Math.max(1, opts.width / 1000)) * zoom;
+  const width = opts.width / scale;
+  const grand = lesson.staves === 'grand';
+  const duetLesson: DuetPart | undefined = lesson.duet && timeline.duet ? lesson.duet : undefined;
+  const duetGrand = duetLesson?.staves === 'grand';
+  const duetBy = new Map<number, ParsedMeasure>();
+  timeline.duet?.forEach((m) => duetBy.set(m.number, m));
+  const single = !grand;
+
+  const descs: StaffDesc[] = [{ id: 's-rh', part: 'student', hand: 'rh', clefKey: 'rh' }];
+  if (grand) descs.push({ id: 's-lh', part: 'student', hand: 'lh', clefKey: 'lh' });
+  if (duetLesson) {
+    descs.push({ id: 't-rh', part: 'teacher', hand: 'rh', clefKey: 'rh' });
+    if (duetGrand) descs.push({ id: 't-lh', part: 'teacher', hand: 'lh', clefKey: 'lh' });
+  }
+
+  const topLinesFor = (sysTop: number): number[] => {
+    const lines: number[] = [];
+    let y = sysTop + TOP_PAD;
+    descs.forEach((d, i) => {
+      lines.push(y);
+      y += 4 * SPACE;
+      const next = descs[i + 1];
+      if (next) y += next.part === d.part ? STAFF_GAP : PART_GAP;
+    });
+    return lines;
+  };
+  const lastTop = topLinesFor(0)[descs.length - 1];
+  const systemHeight = lastTop + 4 * SPACE + BOTTOM_PAD;
+
+  const systemsMeasures: ParsedMeasure[][] = [];
+  let cursor = 0;
+  const written = timeline.measures;
+  lesson.systemBreaks.forEach((count, i) => {
+    const extra = i === 0 && lesson.pickupBeats ? 1 : 0;
+    systemsMeasures.push(written.slice(cursor, cursor + count + extra));
+    cursor += count + extra;
+  });
+  if (cursor < written.length) {
+    if (systemsMeasures.length) systemsMeasures[systemsMeasures.length - 1].push(...written.slice(cursor));
+    else systemsMeasures.push(written.slice());
+  }
+  for (const ms of systemsMeasures) {
+    if (ms.length) continue;
+  }
+  const lastNumber = written.length ? written[written.length - 1].number : 0;
+  const writtenIndex = new Map<number, number>();
+  written.forEach((m, i) => writtenIndex.set(m.number, i));
+
+  const height = Math.max(systemHeight, systemsMeasures.length * (systemHeight + SYSTEM_GAP));
+  const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
+  renderer.resize(width * scale, height * scale);
+  const ctx = renderer.getContext();
+  ctx.scale(scale, scale);
+  const svg = container.querySelector('svg') as SVGSVGElement;
+
+  const layout: SheetLayout = { scale, width, height, systems: [], measures: new Map(), notes: new Map(), svg };
+  const duetLayout: DuetLayout | undefined = duetLesson ? { measures: new Map(), notes: new Map() } : undefined;
+  if (duetLayout) layout.duet = duetLayout;
+
+  const fingerLayer = document.createElementNS(SVG_NS, 'g');
+  fingerLayer.setAttribute('class', 'fingering');
+  const textLayer = document.createElementNS(SVG_NS, 'g');
+  textLayer.setAttribute('class', 'sheet-text');
+  const signLayer = document.createElementNS(SVG_NS, 'g');
+  signLayer.setAttribute('class', 'sheet-signs');
+
+  const fingerRecords: FingerRecord[] = [];
+
+  const parsedFor = (m: ParsedMeasure, desc: StaffDesc): ParsedMeasure | undefined =>
+    desc.part === 'student' ? m : duetBy.get(m.number);
+
+  // Bảng cờ vẽ khóa/hóa biểu/nhịp của từng ô, từng khuông.
+  const meta = new Map<string, Meta>();
+  systemsMeasures.forEach((measures, sys) => {
+    measures.forEach((m, idx) => {
+      const prevM = writtenIndex.get(m.number)! > 0 ? written[writtenIndex.get(m.number)! - 1] : undefined;
+      for (const d of descs) {
+        const pm = parsedFor(m, d);
+        if (!pm) continue;
+        const prevPm = prevM ? (d.part === 'student' ? prevM : duetBy.get(prevM.number)) : undefined;
+        const clef = d.clefKey === 'rh' ? pm.clefs.rh : pm.clefs.lh;
+        const prevClef = prevPm ? endClefOf(prevPm, d.clefKey) : undefined;
+        const needClef = idx === 0 || !prevPm || prevClef !== clef;
+        const needKey = idx === 0 || !prevPm || prevPm.key !== pm.key;
+        const needTime = !lesson.hideTimeSig && ((sys === 0 && idx === 0) || !prevPm || prevPm.time !== pm.time);
+        const timeSpec = needTime ? (lesson.timeSymbol && pm.time === lesson.time ? lesson.timeSymbol : pm.time) : undefined;
+        meta.set(`${m.number}|${d.id}`, {
+          clef,
+          key: pm.key,
+          cancelKey: prevPm && prevPm.key !== pm.key ? prevPm.key : undefined,
+          needClef,
+          needKey,
+          needTime,
+          timeSpec,
+        });
+      }
+    });
+  });
+
+  const probeBegin = (d: StaffDesc, m: ParsedMeasure): number => {
+    const mt = meta.get(`${m.number}|${d.id}`);
+    if (!mt) return 0;
+    const repeatBegin = !!lesson.repeatStart?.includes(m.number);
+    if (!mt.needClef && !mt.needKey && !mt.needTime && !repeatBegin) return 0;
+    const probe = new Stave(0, 0, 500);
+    if (mt.needClef) probe.addClef(mt.clef);
+    if (mt.needKey) probe.addKeySignature(mt.key, mt.cancelKey);
+    if (mt.needTime && mt.timeSpec) probe.addTimeSignature(mt.timeSpec);
+    if (repeatBegin) probe.setBegBarType(BarlineType.REPEAT_BEGIN);
+    return Math.max(0, probe.getNoteStartX() - probe.getX());
+  };
+
+  systemsMeasures.forEach((measures, sys) => {
+    const sysTop = sys * (systemHeight + SYSTEM_GAP);
+    const topLines = topLinesFor(sysTop);
+    const staveY = (topLine: number) => topLine - 4 * SPACE;
+
+    const begins = measures.map((m) => Math.max(0, ...descs.map((d) => probeBegin(d, m))));
+    const weights = measures.map((m) => 0.8 + maxVoiceWeight([m], descs, duetBy));
+    const x0 = LEFT;
+    const avail = width - x0 - RIGHT;
+    const free = Math.max(0, avail - begins.reduce((a, b) => a + b, 0));
+    const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
+    const widths = measures.map((_, i) => begins[i] + (free * weights[i]) / totalWeight);
+    const xStarts: number[] = [];
+    let xCur = x0;
+    for (const w of widths) {
+      xStarts.push(xCur);
+      xCur += w;
+    }
+
+    const sysGeom: SystemGeom = {
+      index: sys,
+      top: sysTop,
+      bottom: sysTop + systemHeight,
+      measures: measures.map((m) => m.number),
+      x0,
+      x1: xCur,
+    };
+    layout.systems.push(sysGeom);
+
+    measures.forEach((m, idx) => {
+      const x = xStarts[idx];
+      const w = widths[idx];
+      const xEnd = x + w;
+      const firstInSys = idx === 0;
+
+      const stavesByDesc = new Map<string, Stave>();
+      for (let di = 0; di < descs.length; di++) {
+        const d = descs[di];
+        const mt = meta.get(`${m.number}|${d.id}`);
+        if (!mt) continue;
+        const st = new Stave(x, staveY(topLines[di]), w);
+        if (mt.needClef) st.addClef(mt.clef);
+        if (mt.needKey) st.addKeySignature(mt.key, mt.cancelKey);
+        if (mt.needTime && mt.timeSpec) st.addTimeSignature(mt.timeSpec);
+        const repeatBegin = !!lesson.repeatStart?.includes(m.number);
+        const grandPart = d.part === 'student' ? grand : duetGrand;
+        st.setBegBarType(
+          repeatBegin
+            ? BarlineType.REPEAT_BEGIN
+            : firstInSys && grandPart
+              ? BarlineType.SINGLE
+              : BarlineType.NONE,
+        );
+        st.setEndBarType(endBar(lesson, m, lastNumber, !!lesson.hideBarlines));
+        st.setContext(ctx);
+        st.getNoteStartX();
+        stavesByDesc.set(d.id, st);
+      }
+      const staveList = [...stavesByDesc.values()];
+      if (!staveList.length) return;
+      const startX = Math.max(...staveList.map((s) => s.getNoteStartX()));
+      for (const st of staveList) {
+        st.setNoteStartX(startX);
+        st.draw();
+      }
+
+      if (firstInSys) {
+        const conn = (a: Stave | undefined, b: Stave | undefined, type: StaveConnectorType) => {
+          if (a && b) new StaveConnector(a, b).setType(type).setContext(ctx).draw();
+        };
+        if (grand) {
+          conn(stavesByDesc.get('s-rh'), stavesByDesc.get('s-lh'), 'brace');
+          conn(stavesByDesc.get('s-rh'), stavesByDesc.get('s-lh'), 'singleLeft');
+        }
+        if (duetGrand) {
+          conn(stavesByDesc.get('t-rh'), stavesByDesc.get('t-lh'), 'brace');
+          conn(stavesByDesc.get('t-rh'), stavesByDesc.get('t-lh'), 'singleLeft');
+        }
+      }
+
+      const baseStaff = new Map<string, StaffGeom>();
+      for (let di = 0; di < descs.length; di++) {
+        const d = descs[di];
+        const st = stavesByDesc.get(d.id);
+        const mt = meta.get(`${m.number}|${d.id}`);
+        if (!st || !mt) continue;
+        baseStaff.set(d.id, { hand: d.hand, clef: mt.clef, top: st.getYForLine(0), bottom: st.getYForLine(4) });
+      }
+
+      const active: ActiveVoice[] = [];
+      const anchorStudent = new Map<number, number[]>();
+      const anchorDuet = new Map<number, number[]>();
+
+      for (const desc of descs) {
+        const stave = stavesByDesc.get(desc.id);
+        const staffBase = baseStaff.get(desc.id);
+        const pm = parsedFor(m, desc);
+        const mt = meta.get(`${m.number}|${desc.id}`);
+        if (!stave || !staffBase || !pm || !mt) continue;
+        const part = desc.part;
+        const singlePart = part === 'student' ? single : !duetGrand;
+        const mainItems = desc.clefKey === 'rh' ? pm.rh : pm.lh;
+        const secondItems = desc.clefKey === 'rh' ? pm.rh2 : pm.lh2;
+        const voiceDefs: { voiceId: VoiceId; items: Item[]; isMain: boolean }[] = [
+          { voiceId: desc.clefKey === 'rh' ? 'rh' : 'lh', items: mainItems, isMain: true },
+        ];
+        if (secondItems.length) voiceDefs.push({ voiceId: desc.clefKey === 'rh' ? 'rh2' : 'lh2', items: secondItems, isMain: false });
+        const hasSecond = voiceDefs.length > 1;
+
+        // Dấu hóa theo khuông/ô (hai bè cùng khuông dùng chung trạng thái).
+        const accState = new Map<string, number>();
+        const keyAlter = keySignatureAlters(pm.key);
+        const accInfo = new Map<Item, (AccInfo | null)[]>();
+        type AccEntry = { beat: number; order: number; item: NoteItem };
+        const accEntries: AccEntry[] = [];
+        let order = 0;
+        for (const vd of voiceDefs) {
+          vd.items.forEach((it, index) => {
+            if (it.kind === 'note') accEntries.push({ beat: it.startBeat, order: order + (vd.isMain ? 0 : 1) * 1e6 + index, item: it });
+          });
+          order++;
+        }
+        accEntries.sort((a, b) => a.beat - b.beat || a.order - b.order);
+        for (const { item } of accEntries) {
+          const infos = item.pitches.map((p, k) => {
+            const pp = pitchOf(p, item.midis[k] ?? item.midi);
+            const slot = `${pp.step}${pp.octave}`;
+            const cur = accState.get(slot) ?? keyAlter[pp.step] ?? 0;
+            let info: AccInfo | null = null;
+            if (item.courtesy) {
+              info = { sym: accidentalSym(pp.alter), caution: true };
+              accState.set(slot, pp.alter);
+            } else if (cur !== pp.alter) {
+              info = { sym: accidentalSym(pp.alter), caution: false };
+              accState.set(slot, pp.alter);
+            }
+            return info;
+          });
+          accInfo.set(item, infos);
+        }
+
+        // Sự kiện đổi khóa giữa ô (%bass/%treble) trên khuông này.
+        type ClefEvent = { beat: number; clef: Clef; isMain: boolean; index: number };
+        const clefEvents: ClefEvent[] = [];
+        for (const vd of voiceDefs) {
+          vd.items.forEach((it, index) => {
+            if (it.clefChange) clefEvents.push({ beat: it.startBeat, clef: it.clefChange, isMain: vd.isMain, index });
+          });
+        }
+        clefEvents.sort((a, b) => a.beat - b.beat || (a.isMain === b.isMain ? 0 : a.isMain ? -1 : 1) || a.index - b.index);
+        const clefFor = (isMain: boolean, items: Item[], index: number): Clef => {
+          const own = items[index].clefChange;
+          if (own) return own;
+          const b = items[index].startBeat;
+          let cur = mt.clef;
+          for (const ev of clefEvents) {
+            if (ev.beat < b - 1e-6) cur = ev.clef;
+            else if (Math.abs(ev.beat - b) < 1e-6) {
+              if (!isMain && ev.isMain) cur = ev.clef;
+            } else if (ev.beat > b + 1e-6) break;
+          }
+          return cur;
+        };
+
+        for (const vd of voiceDefs) {
+          const tickables: (StaveNote | GhostNote | ClefNote)[] = [];
+          const tupletGroups = new Map<number, { notes: VexNote[]; count: number }>();
+          const pending: PendingNote[] = [];
+          const anchorEntries: { beat: number; tickable: VexNote }[] = [];
+          const graces: GraceNote[] = [];
+          let displayedClef: Clef = mt.clef;
+
+          vd.items.forEach((it, index) => {
+            if (vd.isMain && it.clefChange && it.clefChange !== displayedClef) {
+              const cn = new ClefNote(it.clefChange);
+              tickables.push(cn);
+              displayedClef = it.clefChange;
+            }
+            const clef = it.clefChange ?? clefFor(vd.isMain, vd.items, index);
+            const { duration, dots } = vfDuration(it);
+            if (it.kind === 'rest') {
+              if (it.hidden) {
+                const ghost = new GhostNote({ duration, dots });
+                tickables.push(ghost);
+                anchorEntries.push({ beat: it.startBeat, tickable: ghost });
+                if (it.tuplet) {
+                  const g = tupletGroups.get(it.tuplet.group) ?? { notes: [], count: it.tuplet.count };
+                  g.notes.push(ghost);
+                  tupletGroups.set(it.tuplet.group, g);
+                }
+                return;
+              }
+              const whole = duration === 'w';
+              const restKey = clef === 'treble' ? (whole ? 'd/5' : 'b/4') : whole ? 'f/3' : 'd/3';
+              const note = new StaveNote({
+                keys: [restKey],
+                duration,
+                dots,
+                type: 'r',
+                clef,
+                alignCenter: it.duration === 'm',
+              });
+              for (const art of it.articulations ?? []) {
+                const a = new Articulation(ARTICULATION_CODE[art]);
+                a.setPosition(vd.isMain ? (desc.hand === 'rh' ? Modifier.Position.ABOVE : Modifier.Position.BELOW) : desc.hand === 'rh' ? Modifier.Position.BELOW : Modifier.Position.ABOVE);
+                note.addModifier(a, 0);
+              }
+              if (dots) Dot.buildAndAttach([note], { all: true });
+              tickables.push(note);
+              anchorEntries.push({ beat: it.startBeat, tickable: note });
+              if (it.tuplet) {
+                const g = tupletGroups.get(it.tuplet.group) ?? { notes: [], count: it.tuplet.count };
+                g.notes.push(note);
+                tupletGroups.set(it.tuplet.group, g);
+              }
+              return;
+            }
+            if (it.grace) {
+              const pitches = it.pitches.map((p) => pitchOf(p, it.midi));
+              const gNote = new GraceNote({ keys: pitches.map(vfKey), duration, dots, clef, autoStem: true });
+              const infos = accInfo.get(it) ?? [];
+              infos.forEach((info, k) => {
+                if (!info) return;
+                const acc = new Accidental(info.sym);
+                if (info.caution) acc.setAsCautionary('parentheses');
+                gNote.addModifier(acc, k);
+              });
+              if (dots) Dot.buildAndAttach([gNote], { all: true });
+              graces.push(gNote);
+              return;
+            }
+            const pitches = it.pitches.map((p, k) => pitchOf(p, it.midis[k] ?? it.midi));
+            const note = new StaveNote({
+              keys: pitches.map(vfKey),
+              duration,
+              dots,
+              clef,
+              ...(hasSecond
+                ? { stemDirection: vd.isMain ? Stem.UP : Stem.DOWN }
+                : { autoStem: true }),
+            });
+            const infos = accInfo.get(it) ?? [];
+            infos.forEach((info, k) => {
+              if (!info) return;
+              const acc = new Accidental(info.sym);
+              if (info.caution) acc.setAsCautionary('parentheses');
+              note.addModifier(acc, k);
+            });
+            for (const art of it.articulations) {
+              const a = new Articulation(ARTICULATION_CODE[art]);
+              a.setPosition(vd.isMain ? (desc.hand === 'rh' ? Modifier.Position.ABOVE : Modifier.Position.BELOW) : desc.hand === 'rh' ? Modifier.Position.BELOW : Modifier.Position.ABOVE);
+              note.addModifier(a, 0);
+            }
+            if (dots) Dot.buildAndAttach([note], { all: true });
+            if (graces.length) {
+              note.addModifier(new GraceNoteGroup(graces.splice(0), false), 0);
+            }
+            const gray = part === 'student' && grand && opts.grayHand === desc.hand;
+            if (gray) note.setStyle({ fillStyle: '#b9bccb', strokeStyle: '#b9bccb' });
+
+            const id = noteId(m.number, vd.voiceId, index);
+            const staffForNote: StaffGeom = { ...staffBase, clef };
+            pending.push({
+              id,
+              note,
+              item: it,
+              staff: staffForNote,
+              hand: desc.hand,
+              part,
+              voiceId: vd.voiceId,
+              clef,
+              single: singlePart,
+              gray,
+            });
+            tickables.push(note);
+            anchorEntries.push({ beat: it.startBeat, tickable: note });
+            if (it.tuplet) {
+              const g = tupletGroups.get(it.tuplet.group) ?? { notes: [], count: it.tuplet.count };
+              g.notes.push(note);
+              tupletGroups.set(it.tuplet.group, g);
+            }
+          });
+
+          const voice = new Voice({ numBeats: 4, beatValue: 4 }).setMode(VoiceMode.SOFT);
+          voice.addTickables(tickables);
+          const tuplets: Tuplet[] = [];
+          for (const g of tupletGroups.values()) {
+            if (!g.notes.length) continue;
+            const tup = new Tuplet(g.notes, {
+              numNotes: g.count || g.notes.length,
+              notesOccupied: 2,
+              ratioed: false,
+              bracketed: true,
+              location: vd.isMain ? Tuplet.LOCATION_TOP : Tuplet.LOCATION_BOTTOM,
+            });
+            tuplets.push(tup);
+          }
+          active.push({
+            descId: desc.id,
+            part,
+            voiceId: vd.voiceId,
+            hand: desc.hand,
+            isMain: vd.isMain,
+            voice,
+            stave,
+            staff: staffBase,
+            pending,
+            anchors: anchorEntries,
+            tuplets,
+          });
+        }
+        // Ghi lại danh sách ghi chú để tính x mốc sau khi format.
+        for (const av of active.slice(-voiceDefs.length)) {
+          if (av.pending.length) {
+            for (const p of av.pending) {
+              fingerRecords.push({
+                note: p.note,
+                item: p.item,
+                staff: p.staff,
+                part: p.part,
+                hand: p.hand,
+                single: p.single,
+                gray: p.gray,
+              });
+            }
+          }
+        }
+      }
+
+      const allVoices = active.map((a) => a.voice);
+      const formatter = new Formatter();
+      const voiceGroup = new Map<string, Voice[]>();
+      for (const av of active) {
+        const arr = voiceGroup.get(av.descId) ?? [];
+        arr.push(av.voice);
+        voiceGroup.set(av.descId, arr);
+      }
+      for (const vs of voiceGroup.values()) formatter.joinVoices(vs);
+      if (allVoices.length) {
+        const topStave = staveList[0];
+        const availWidth = Math.max(30, topStave.getNoteEndX() - startX - 12);
+        formatter.format(allVoices, availWidth);
+      }
+      for (const av of active) {
+        av.voice.draw(ctx, av.stave);
+        for (const tup of av.tuplets) tup.setContext(ctx).draw();
+      }
+
+      // Ghi nhận vị trí đầu nốt, mốc phách.
+      const sysOf = sys;
+      for (const av of active) {
+        const list = av.part === 'student' ? layout.notes : duetLayout!.notes;
+        for (const p of av.pending) {
+          const { x: nx, width: hw } = noteXCenter(p.note);
+          const pitches = p.item.pitches.map((s, k) => pitchOf(s, p.item.midis[k] ?? p.item.midi));
+          const heads: HeadGeom[] = pitches.map((pp) => ({ x: nx, y: pitchY(p.staff, pp), headWidth: hw }));
+          const geom: NoteGeom = {
+            id: p.id,
+            measure: m.number,
+            staff: p.staff,
+            x: nx,
+            y: heads[0].y,
+            headWidth: hw,
+            heads,
+            stemUp: p.note.hasStem() ? p.note.getStemDirection() === Stem.UP : true,
+            el: p.note.getSVGElement(),
+          };
+          list.set(p.id, geom);
+        }
+        const anchorMap = av.part === 'student' ? anchorStudent : anchorDuet;
+        for (const a of av.anchors) {
+          const ax = tickableX(a.tickable);
+          anchorMap.set(a.beat, [...(anchorMap.get(a.beat) ?? []), ax]);
+        }
+      }
+      const buildAnchors = (map: Map<number, number[]>): { beat: number; x: number }[] => {
+        const anchors = [...map.entries()]
+          .map(([beat, xs]) => ({ beat, x: xs.reduce((a, b) => a + b, 0) / xs.length }))
+          .sort((a, b) => a.beat - b.beat);
+        if (!anchors.length || anchors[0].beat > 1e-6) anchors.unshift({ beat: 0, x: startX });
+        anchors.push({ beat: m.beats, x: xEnd - 4 });
+        return anchors;
+      };
+      const studentStaves = descs.filter((d) => d.part === 'student').map((d) => baseStaff.get(d.id)!).filter(Boolean);
+      if (studentStaves.length) {
+        layout.measures.set(m.number, {
+          number: m.number,
+          system: sysOf,
+          x0: x,
+          x1: xEnd,
+          staves: studentStaves,
+          anchors: buildAnchors(anchorStudent),
+          beats: m.beats,
+          noteStartX: startX,
+        });
+      }
+      if (duetLayout) {
+        const teacherStaves = descs.filter((d) => d.part === 'teacher').map((d) => baseStaff.get(d.id)!).filter(Boolean);
+        if (teacherStaves.length) {
+          duetLayout.measures.set(m.number, {
+            number: m.number,
+            system: sysOf,
+            x0: x,
+            x1: xEnd,
+            staves: teacherStaves,
+            anchors: buildAnchors(anchorDuet),
+            beats: m.beats,
+            noteStartX: startX,
+          });
+        }
+      }
+    });
+  });
+
+  // ---------- Lớp ký hiệu (dấu nối, luyến, hairpin, volta, ...) ----------
+  const sysBounds = (system: number) => {
+    const s = layout.systems[system];
+    return s && s.x0 !== undefined && s.x1 !== undefined ? { x0: s.x0, x1: s.x1 } : undefined;
+  };
+  const drawSlurOrTie = (
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    dir: 'above' | 'below',
+    cls: 'slur' | 'tie',
+    sameSystem: boolean,
+    leftGeom?: MeasureGeom,
+    rightGeom?: MeasureGeom,
+  ) => {
+    if (sameSystem) {
+      if (x2 > x1) addPath(signLayer, curvePath(x1, y1, x2, y2, dir, cls === 'tie' ? 6 : Math.min(18, 7 + (x2 - x1) * 0.06)), cls);
+      return;
+    }
+    if (leftGeom) {
+      const ex = leftGeom.x1 - 3;
+      if (ex > x1) addPath(signLayer, curvePath(x1, y1, ex, y1, dir, 6), cls);
+    }
+    if (rightGeom) {
+      const sx = rightGeom.x0 + 3;
+      if (x2 > sx) addPath(signLayer, curvePath(sx, y2, x2, y2, dir, 6), cls);
+    }
+  };
+
+  const drawVoiceSigns = (notesMap: Map<string, NoteGeom>, measuresMap: Map<number, MeasureGeom>) => {
+    for (const voiceId of ['rh', 'rh2', 'lh', 'lh2'] as const) {
+      const seq: { measure: ParsedMeasure; item: NoteItem; geom: NoteGeom; mGeom: MeasureGeom }[] = [];
+      for (const m of written) {
+        const items = voiceId === 'rh' ? m.rh : voiceId === 'rh2' ? m.rh2 : voiceId === 'lh' ? m.lh : m.lh2;
+        const mGeom = measuresMap.get(m.number);
+        if (!mGeom) continue;
+        items.forEach((it, i) => {
+          if (it.kind !== 'note' || it.grace) return;
+          const geom = notesMap.get(noteId(m.number, voiceId, i));
+          if (geom) seq.push({ measure: m, item: it, geom, mGeom });
+        });
+      }
+      let slurStart: (typeof seq)[number] | null = null;
+      const slurDir: 'above' | 'below' = voiceId.startsWith('rh') ? 'above' : 'below';
+      for (let k = 0; k < seq.length; k++) {
+        const cur = seq[k];
+        if (cur.item.slurStart) slurStart = cur;
+        if (cur.item.slurStart && cur.item.slurEnd) {
+          slurStart = null;
+          continue;
+        }
+        if (cur.item.slurEnd && slurStart) {
+          const a = slurStart;
+          const b = cur;
+          const aHeads = a.geom.heads ?? [{ x: a.geom.x, y: a.geom.y, headWidth: a.geom.headWidth }];
+          const bHeads = b.geom.heads ?? [{ x: b.geom.x, y: b.geom.y, headWidth: b.geom.headWidth }];
+          const ax = a.geom.x + a.geom.headWidth * 0.5;
+          const bx = b.geom.x - b.geom.headWidth * 0.5;
+          const ay =
+            slurDir === 'above'
+              ? Math.min(...aHeads.map((h) => h.y)) - 6
+              : Math.max(...aHeads.map((h) => h.y)) + 6;
+          const by =
+            slurDir === 'above'
+              ? Math.min(...bHeads.map((h) => h.y)) - 6
+              : Math.max(...bHeads.map((h) => h.y)) + 6;
+          drawSlurOrTie(
+            ax,
+            ay,
+            bx,
+            by,
+            slurDir,
+            'slur',
+            a.mGeom.system === b.mGeom.system,
+            a.mGeom,
+            b.mGeom,
+          );
+          slurStart = null;
+        }
+        if (cur.item.tieStart.some(Boolean)) {
+          const next = seq[k + 1];
+          if (!next) continue;
+          const aHeads = cur.geom.heads ?? [{ x: cur.geom.x, y: cur.geom.y, headWidth: cur.geom.headWidth }];
+          const bHeads = next.geom.heads ?? [{ x: next.geom.x, y: next.geom.y, headWidth: next.geom.headWidth }];
+          const tieDir: 'above' | 'below' = cur.geom.stemUp === false ? 'above' : 'below';
+          const off = tieDir === 'above' ? -4 : 4;
+          cur.item.midis.forEach((midi, hi) => {
+            if (!cur.item.tieStart[hi]) return;
+            const hj = next.item.midis.indexOf(midi);
+            if (hj < 0 || !aHeads[hi] || !bHeads[hj]) return;
+            const x1 = aHeads[hi].x + aHeads[hi].headWidth * 0.42;
+            const x2 = bHeads[hj].x - bHeads[hj].headWidth * 0.42;
+            const y1 = aHeads[hi].y + off;
+            const y2 = bHeads[hj].y + off;
+            drawSlurOrTie(
+              x1,
+              y1,
+              x2,
+              y2,
+              tieDir,
+              'tie',
+              cur.mGeom.system === next.mGeom.system,
+              cur.mGeom,
+              next.mGeom,
+            );
+          });
+        }
+      }
+    }
+  };
+
+  drawVoiceSigns(layout.notes, layout.measures);
+  if (duetLayout) drawVoiceSigns(duetLayout.notes, duetLayout.measures);
+
+  // Hairpins
+  for (const hp of lesson.hairpins ?? []) {
+    const fromGeom = layout.measures.get(hp.from[0]);
+    const toGeom = layout.measures.get(hp.to[0]);
+    if (!fromGeom || !toGeom) continue;
+    const fromX = beatToX(fromGeom, hp.from[1]);
+    const toX = beatToX(toGeom, hp.to[1]);
+    const segs = splitSystemSpan(fromGeom.system, fromX, toGeom.system, toX, sysBounds);
+    for (const seg of segs) {
+      const sysMeasures = layout.systems[seg.system]?.measures ?? [];
+      const anyGeom = layout.measures.get(sysMeasures[0]) ?? fromGeom;
+      const staff = clefOfStaff(anyGeom, hp.staff, single);
+      if (!staff) continue;
+      const y = single
+        ? staff.bottom + 20
+        : hp.staff === 'rh'
+          ? staff.bottom + 15
+          : staff.bottom + 34;
+      const h = 4;
+      if (hp.type === 'cresc') {
+        addPath(signLayer, `M ${seg.x1} ${y} L ${seg.x2} ${y - h} M ${seg.x1} ${y} L ${seg.x2} ${y + h}`, 'hairpin');
+      } else {
+        addPath(signLayer, `M ${seg.x1} ${y - h} L ${seg.x2} ${y} M ${seg.x1} ${y + h} L ${seg.x2} ${y}`, 'hairpin');
+      }
+    }
+  }
+
+  // Volta
+  for (const v of lesson.volta ?? []) {
+    const label = voltaLabel(v.passes);
+    const bySys = new Map<number, MeasureGeom[]>();
+    for (const num of [...v.measures].sort((a, b) => a - b)) {
+      const g = layout.measures.get(num);
+      if (!g) continue;
+      const arr = bySys.get(g.system) ?? [];
+      arr.push(g);
+      bySys.set(g.system, arr);
+    }
+    for (const gs of bySys.values()) {
+      gs.sort((a, b) => a.x0 - b.x0);
+      const xa = gs[0].x0 + 2;
+      const xb = gs[gs.length - 1].x1 - 2;
+      if (xb <= xa) continue;
+      const top = gs[0].staves[0].top;
+      const y = top - 62;
+      addPath(signLayer, `M ${xa} ${y + 8} L ${xa} ${y} L ${xb} ${y} L ${xb} ${y + 8}`, 'volta-line');
+      addText(textLayer, label, xa + 4, y - 3, 'start', 'volta-label');
+    }
+  }
+
+  // Segno / Coda
+  if (lesson.segno !== undefined) {
+    const g = layout.measures.get(lesson.segno);
+    if (g) addText(textLayer, '\u{1D10B}', g.x0 + 4, g.staves[0].top - 26, 'start', 'segno-symbol');
+  }
+  if (lesson.coda !== undefined) {
+    const g = layout.measures.get(lesson.coda);
+    if (g) addText(textLayer, '\u{1D10C}', g.x0 + 4, g.staves[0].top - 26, 'start', 'coda-symbol');
+  }
+
+  // Nhãn Thầy/Trò
+  if (duetLesson) {
+    const studentLabel = duetLesson.studentLabel ?? 'Trò';
+    const teacherLabel = duetLesson.label ?? 'Thầy';
+    for (const sys of layout.systems) {
+      const firstGeom = layout.measures.get(sys.measures[0]);
+      const topLine = sys.top + TOP_PAD;
+      if (firstGeom) addText(textLayer, studentLabel, 2, topLine - 10, 'start', 'part-label');
+      const teacherTopLine = topLinesFor(sys.top)[descs.findIndex((d) => d.part === 'teacher')];
+      if (teacherTopLine !== undefined) addText(textLayer, teacherLabel, 2, teacherTopLine - 10, 'start', 'part-label');
+    }
+  }
+
+  // Chữ trong ô, dấu cường độ/chữ, kết bài, số lần lặp.
+  for (const m of written) {
+    const geom = layout.measures.get(m.number);
+    if (!geom) continue;
+    const topStaff = geom.staves[0];
+    const mt = m.source.text;
+    if (mt?.rh) {
+      addText(textLayer, mt.rh, geom.noteStartX ?? geom.x0 + 4, topStaff.top - 76, 'start', 'measure-text');
+    }
+    if (mt?.lh) {
+      const lhStaff = grand ? geom.staves.find((s) => s.hand === 'lh') ?? topStaff : topStaff;
+      addText(textLayer, mt.lh, geom.noteStartX ?? geom.x0 + 4, lhStaff.bottom + 74, 'start', 'measure-text');
+    }
+    for (const mk of m.source.marks ?? []) {
+      const hand: HandId = mk.staff ?? 'rh';
+      const staff = clefOfStaff(geom, hand, single) ?? topStaff;
+      const below = hand === 'lh';
+      const x = Math.min(Math.max(beatToX(geom, mk.beat ?? 0), geom.x0 + 2), geom.x1 - 16);
+      const y = below ? staff.bottom + 20 : staff.top - 44;
+      addText(textLayer, mk.text, x, y, 'start', DYNAMICS.test(mk.text) ? 'dyn' : 'mark-text');
+    }
+    const labels: string[] = [];
+    if (lesson.fine === m.number) labels.push('FIN');
+    if (lesson.daCapo === m.number) labels.push('D.C.');
+    if (lesson.dalSegno === m.number) labels.push('D.S.');
+    if (lesson.toCoda === m.number) labels.push('al Coda');
+    const times = lesson.repeatTimes?.[String(m.number)];
+    if (times !== undefined) labels.push(`${times} lần`);
+    if (labels.length) addText(textLayer, labels.join(' · '), geom.x1 - 4, topStaff.top - 30, 'end', 'mark');
+  }
+
+  // Số ngón
+  if (opts.showFingering) {
+    for (const rec of fingerRecords) {
+      const { note, item, staff, part, hand, single: recSingle, gray } = rec;
+      const { x } = noteXCenter(note);
+      const pitches = item.pitches.map((s, k) => pitchOf(s, item.midis[k] ?? item.midi));
+      const headY = pitches.map((p) => pitchY(staff, p));
+      const addSide = (fingers: (number | undefined)[], side: 'above' | 'below') => {
+        const entries: { finger: number; y: number }[] = [];
+        fingers.forEach((f, k) => {
+          if (f && headY[k] !== undefined) entries.push({ finger: f, y: headY[k] });
+        });
+        if (!entries.length) return;
+        entries.sort((a, b) => a.y - b.y);
+        const minY = entries[0].y;
+        const maxY = entries[entries.length - 1].y;
+        const belowOffset = part === 'student' ? (duetLesson && recSingle ? 20 : 44) : 22;
+        const baseY =
+          side === 'above'
+            ? Math.min(staff.top - 10, minY - 10)
+            : Math.max(staff.bottom + belowOffset, maxY + 16);
+        entries.forEach((e, i) => {
+          const y = side === 'above' ? baseY - (entries.length - 1 - i) * 11 : baseY + i * 11;
+          const t = addText(fingerLayer, String(e.finger), x, y, 'middle', 'finger');
+          if (gray) t.classList.add('gray');
+        });
+      };
+      if (recSingle) {
+        addSide(item.fingers, 'above');
+        addSide(item.fingersLh, 'below');
+      } else {
+        addSide(item.fingers, hand === 'rh' ? 'above' : 'below');
+      }
+    }
+  }
+
+  // VexFlow scale bằng viewBox nên lớp chữ dùng chung tọa độ logic.
+  svg.appendChild(signLayer);
+  svg.appendChild(fingerLayer);
+  svg.appendChild(textLayer);
+  return layout;
+}
+
 /** x của con trỏ tại phách `beat` (tính trong ô). */
 export function beatToX(geom: MeasureGeom, beat: number): number {
   const a = geom.anchors;
+  if (!a.length) return geom.x0;
   if (beat <= a[0].beat) return a[0].x;
   for (let i = 1; i < a.length; i++) {
     if (beat <= a[i].beat) {

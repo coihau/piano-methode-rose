@@ -5,7 +5,7 @@ import type { Hand, Lesson } from '../../data/types.ts';
 import { upcomingNotes } from '../../engine/hints.ts';
 import { buildLoopTimeline, clampRange, defaultLoopRange, loopMeter, type LoopRange } from '../../engine/loop.ts';
 import type { NoteResult, StrayPress } from '../../engine/matcher.ts';
-import { buildTimeline, type ExpectedNote, type HandId } from '../../engine/timeline.ts';
+import { buildTimeline, PULSE_NAME, type ExpectedNote, type HandId } from '../../engine/timeline.ts';
 import { isTyping } from '../../midi/keyboardSim.ts';
 import { inputHub } from '../../midi/inputHub.ts';
 import { pickOutputId } from '../../midi/midiOut.ts';
@@ -396,11 +396,15 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const where = waitMode ? waitView : listenMode ? (phase !== 'loading' ? listenView : null) : view && phase !== 'loading' ? view : null;
   const countLabel = listenMode ? listenView?.countLabel : view?.countLabel;
   const handText = HAND_LABEL[settings.hand];
+  const pulseName = PULSE_NAME[timeline.pulse];
   const subtitle = waitMode
     ? `Chờ đúng nốt, ${handText}`
     : listenMode
-      ? `Nghe mẫu, ${bpm} nốt đen mỗi phút, ${handText}${listenView?.midiOut ? `, gửi ra ${listenView.midiOut}` : ''}`
-      : `${loopMode ? `Lặp ${rangeName(loopRange)}, ` : ''}${bpm} nốt đen mỗi phút, ${handText}, độ khó ${DIFF_LABEL[settings.difficulty]}`;
+      ? `Nghe mẫu, ${bpm} ${pulseName} mỗi phút, ${handText}${listenView?.midiOut ? `, gửi ra ${listenView.midiOut}` : ''}`
+      : `${loopMode ? `Lặp ${rangeName(loopRange)}, ` : ''}${bpm} ${pulseName} mỗi phút, ${handText}, độ khó ${DIFF_LABEL[settings.difficulty]}`;
+  const duetNote = lesson.duet
+    ? `Bài 2 người đàn: app đánh phần ${lesson.duet.label ?? 'Thầy'} (đệm), bạn đánh phần ${lesson.duet.studentLabel ?? 'Trò'}.`
+    : null;
 
   // Chưa chơi (chưa bắt đầu, đang chuẩn bị, tạm dừng): bấm phím vẫn hiện chấm xanh thoáng qua trên sheet.
   const idle = !finished && (needsGesture || (timed && (phase === 'loading' || phase === 'prep' || phase === 'paused')));
@@ -439,7 +443,13 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         </button>
         <LessonSwitcher current={lesson} target="play" onOpen={pause} />
         <div className="play-title">
-          <h1>{lesson.title}</h1>
+          {lesson.section && <p className="play-section">{lesson.section}</p>}
+          <h1>
+            {lesson.title}
+            {lesson.label ? ` (${lesson.label})` : ''}
+          </h1>
+          {lesson.subtitle && <p className="play-subtitle">{lesson.subtitle}</p>}
+          {duetNote && <p className="play-duet">{duetNote}</p>}
           <p>
             {subtitle}
             {settings.strictWrong && !listenMode && ', bấm sai là tính sai luôn'}
@@ -570,6 +580,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
       {listenMode && finished && (
         <section className="results listen-done" aria-label="Đã nghe xong">
           <p className="wait-summary">Đã nghe hết bài. Giờ thử tự đánh nhé.</p>
+          {lesson.tip && <p className="lesson-tip">{lesson.tip}</p>}
           <div className="results-side">
             <div className="results-actions">
               <button type="button" className="btn primary" onClick={backToPractice}>

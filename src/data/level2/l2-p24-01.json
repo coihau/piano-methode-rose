@@ -1,0 +1,26 @@
+{
+  "id": "l2-p24-01",
+  "level": 2,
+  "page": 24,
+  "number": 1,
+  "title": "Các vị trí hỗn hợp, bài 1",
+  "section": "Các vị trí hỗn hợp – Bài tập",
+  "kind": "exercise",
+  "tip": "Tránh để các ngón tay bị quắp lại, đặc biệt là ngón út. Cánh tay hãy thả lỏng mềm mại từ cổ tay tới vai.",
+  "time": "4/4",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 80,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/q@1|5 G5/q@5|1 F5/q@4|2 G5/q@5|1","text":{"rh":"Vị trí Do"}},
+    {"rh":"E5/q@3|3 G5/q D5/q@2|4 G5/q"},
+    {"rh":"C5/q@1|5 D5/q E5/q G5/q"},
+    {"rh":"F5/q E5/q D5/h"},
+    {"rh":"C5/q@1|5 G5/q@5|1 F5/q@4|2 G5/q@5|1"},
+    {"rh":"E5/q@3|3 G5/q D5/q G5/q"},
+    {"rh":"C5/q D5/q E5/q G5/q"},
+    {"rh":"E5/q D5/q C5/h"}
+  ]
+}

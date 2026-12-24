@@ -1,0 +1,33 @@
+{
+  "id": "l4-p34-09",
+  "level": 4,
+  "page": 34,
+  "number": 9,
+  "label": "5",
+  "title": "Nốt móc đơn, bài 5",
+  "section": "Bài học về nốt móc đơn",
+  "kind": "exercise",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "systemBreaks": [8, 8],
+  "measures": [
+    {"rh":"C5/8@1 E5/8@3 C5/q@1 D5/q","lh":"C3/q@5 E3/q@3 G3/q@1","text":{"rh":"Đếm nhịp"}},
+    {"rh":"E5/h.","lh":"C3/q E3/q G3/q"},
+    {"rh":"C5/8@1 E5/8 C5/q D5/q","lh":"C3/q E3/q G3/q"},
+    {"rh":"E5/h.","lh":"C3/q E3/q G3/q"},
+    {"rh":"D5/8@2 F5/8 D5/q E5/q","lh":"C3/q@5 F3/q@2 G3/q@1"},
+    {"rh":"F5/h.","lh":"C3/q F3/q G3/q"},
+    {"rh":"D5/8@2 F5/8 D5/q E5/q","lh":"C3/q F3/q G3/q"},
+    {"rh":"F5/h.","lh":"C3/q F3/q G3/q"},
+    {"rh":"E5/8@3 G5/8 E5/q F5/q","lh":"C3/q@5 E3/q@3 G3/q@1"},
+    {"rh":"G5/h.","lh":"C3/q E3/q G3/q"},
+    {"rh":"E5/8@3 G5/8 E5/q F5/q","lh":"C3/q E3/q G3/q"},
+    {"rh":"G5/h.","lh":"C3/q E3/q G3/q"},
+    {"rh":"C5/8@1 E5/8 C5/q D5/q","lh":"C3/q E3/q G3/q"},
+    {"rh":"E5/8 F5/8 G5/q F5/q","lh":"C3/q E3/q G3/q"},
+    {"rh":"E5/8 D5/8 C5/q D5/q","lh":"C3/q E3/q G3/q"},
+    {"rh":"C5/h.","lh":"C3/h."}
+  ]
+}

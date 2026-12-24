@@ -1,0 +1,34 @@
+{
+  "id": "l6-p57-02",
+  "level": 6,
+  "page": 57,
+  "number": 2,
+  "title": "Petite brebis (Chú cừu non)",
+  "kind": "piece",
+  "tip": "Hãy quan sát và tuân thủ các dấu biến cường",
+  "time": "2/4",
+  "key": "G",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "expression": "Yên bình, thong thả",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "hairpins": [
+    {"staff":"rh","type":"cresc","from":[1,0],"to":[1,2]},
+    {"staff":"rh","type":"dim","from":[2,0],"to":[2,2]},
+    {"staff":"rh","type":"cresc","from":[3,0],"to":[4,0]},
+    {"staff":"rh","type":"dim","from":[4,0.5],"to":[4,2]},
+    {"staff":"rh","type":"cresc","from":[5,0],"to":[5,2]},
+    {"staff":"rh","type":"dim","from":[7,0],"to":[7,2]}
+  ],
+  "measures": [
+    {"rh":"B4/8@3 B4/8 D5/8@5 D5/8","lh":"G3/q@4 B3/q@2","marks":[{"staff":"rh","beat":0,"text":"p"}]},
+    {"rh":"(C5/q@4 A4/q@2)","lh":"A3/q@3 C4/q@1"},
+    {"rh":"(G4/8@1 A4/8 B4/8 C5/8","lh":"(B3/8@2 A3/8@3 G3/8@4 A3/8@3"},
+    {"rh":"A4/h@2)","lh":"F#3/8) (D4/8@1 C4/8@2 D4/8@1)"},
+    {"rh":"C5/8@4 C5/8@3 B4/8@2 B4/8@2","lh":"A3/q@4 G3/q"},
+    {"rh":"E5/q@5 D5/q@4","lh":"(C4/8@2 G3/8 B3/8@3 G3/8)","marks":[{"staff":"rh","beat":0,"text":"f"}]},
+    {"rh":"(D5/8@5 C5/8 B4/8 A4/8","lh":"(A3/8@4 C4/8@2 D4/8@1 C4/8@2"},
+    {"rh":"G4/q) R/q","lh":"B3/8@3) D4/8@1 G3/q@5"}
+  ]
+}

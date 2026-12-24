@@ -1,0 +1,32 @@
+{
+  "id": "l6-p62-06",
+  "level": 6,
+  "page": 62,
+  "number": 6,
+  "title": "Âm giai lặp lại (mẫu luyện 3 quãng 8)",
+  "section": "Âm giai lặp lại",
+  "kind": "scale",
+  "expression": "Tất cả các âm giai đều có thể luyện tập như mẫu dưới đây, nghĩa là tập đi tập lại trên 3 quãng 8",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "C",
+  "staves": "single",
+  "single": {"rh": 0, "lh": null},
+  "defaultBpm": 60,
+  "systemBreaks": [6, 6],
+  "measures": [
+    {"rh":"C4/8 D4/8 E4/8 F4/8 G4/8 A4/8 B4/8 C5/8"},
+    {"rh":"C4/8 D4/8 E4/8 F4/8 G4/8 A4/8 B4/8 C5/8"},
+    {"rh":"D5/8 E5/8 F5/8 G5/8 A5/8 B5/8 C6/8 S/8"},
+    {"rh":"C4/8 D4/8 E4/8 F4/8 G4/8 A4/8 B4/8 C5/8"},
+    {"rh":"D5/8 E5/8 F5/8 G5/8 A5/8 B5/8 C6/8 D6/8"},
+    {"rh":"E6/8 F6/8 G6/8 A6/8 B6/8 C7/8 S/8 S/8"},
+    {"rh":"C7/8 B6/8 A6/8 G6/8 F6/8 E6/8 D6/8 C6/8"},
+    {"rh":"C7/8 B6/8 A6/8 G6/8 F6/8 E6/8 D6/8 C6/8"},
+    {"rh":"B5/8 A5/8 G5/8 F5/8 E5/8 D5/8 C5/8 S/8"},
+    {"rh":"C7/8 B6/8 A6/8 G6/8 F6/8 E6/8 D6/8 C6/8"},
+    {"rh":"B5/8 A5/8 G5/8 F5/8 E5/8 D5/8 C5/8 B4/8"},
+    {"rh":"A4/8 G4/8 F4/8 E4/8 D4/8 C4/8 S/8 S/8"}
+  ]
+}

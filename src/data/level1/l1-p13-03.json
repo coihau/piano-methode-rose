@@ -1,0 +1,27 @@
+{
+  "id": "l1-p13-03",
+  "level": 1,
+  "page": 13,
+  "number": 3,
+  "title": "Quãng 3, bài 3",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "C",
+  "staves": "single",
+  "section": "Quãng 3",
+  "kind": "exercise",
+  "defaultBpm": 66,
+  "tip": "Ngồi ở chính giữa đàn và giữ tư thế thật ngay ngắn.",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/q@1|5 E5/q@3|3 C5/q@1|5 E5/q@3|3"},
+    {"rh":"D5/q@2|4 F5/q@4|2 D5/q F5/q"},
+    {"rh":"E5/q@3|3 G5/q@5|1 E5/q G5/q"},
+    {"rh":"F5/q@4|2 D5/q@2|4 F5/q D5/q"},
+    {"rh":"C5/q@1|5 E5/q@3|3 C5/q E5/q"},
+    {"rh":"D5/q@2|4 F5/q@4|2 D5/q F5/q"},
+    {"rh":"E5/q@3|3 G5/q@5|1 E5/q@3|3 D5/q@2|4"},
+    {"rh":"C5/w@1|5"}
+  ]
+}

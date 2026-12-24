@@ -1,0 +1,21 @@
+{
+  "id": "l4-p40-02",
+  "level": 4,
+  "page": 40,
+  "number": 2,
+  "title": "Kỹ thuật ngón và tiết tấu, bài 2",
+  "section": "Kỹ thuật ngón và tiết tấu",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 66,
+  "systemBreaks": [2, 2],
+  "measures": [
+    {"rh":"G5/8@5|1 E5/8@3|3 F5/8@4|2 E5/8@3|3 G5/8@5|1 E5/8 F5/8 E5/8"},
+    {"rh":"G5/8@5|1 F5/8 E5/8 C5/8 D5/8 E5/8 F5/q"},
+    {"rh":"G5/8@5|1 E5/8 F5/8 E5/8 G5/8 E5/8 F5/8 E5/8"},
+    {"rh":"G5/8 F5/8 E5/8 D5/8 C5/h"}
+  ]
+}

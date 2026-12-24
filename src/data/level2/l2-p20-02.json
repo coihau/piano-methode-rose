@@ -1,0 +1,30 @@
+{
+  "id": "l2-p20-02",
+  "level": 2,
+  "page": 20,
+  "number": 2,
+  "title": "Dấu luyến, bài 2",
+  "section": "Bài tập – Bài học",
+  "subtitle": "Hai tay riêng biệt",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "systemBreaks": [5, 7],
+  "measures": [
+    {"rh":"(E5/q@3 G5/q@5 E5/q@3 C5/q@1)","lh":"(C3/h@5 G3/h@1"},
+    {"rh":"(E5/q@3 G5/q E5/q C5/q)","lh":"C3/h G3/h)"},
+    {"rh":"(F5/q@4 G5/q F5/q D5/q)","lh":"(D3/h@4 G3/h@1","text":{"lh":"Ré"}},
+    {"rh":"(F5/q@4 G5/q F5/q D5/q)","lh":"D3/h G3/h)"},
+    {"rh":"(E5/q@3 G5/q E5/q C5/q)","lh":"(C3/h@5 G3/h"},
+    {"rh":"(E5/q@3 G5/q E5/q C5/q)","lh":"C3/h G3/h)"},
+    {"rh":"(F5/q@4 G5/q F5/q D5/q","lh":"(D3/h@4 G3/h"},
+    {"rh":"F5/q G5/q F5/q D5/q)","lh":"D3/h G3/h)"},
+    {"rh":"(C5/q@1 E5/q@3 D5/q@2 G5/q@5","lh":"(C3/h G3/h"},
+    {"rh":"C5/q@1 E5/q D5/q G5/q)","lh":"C3/h G3/h)"},
+    {"rh":"(C5/h E5/h","lh":"(C3/h G3/h"},
+    {"rh":"C5/w)","lh":"C3/w)"}
+  ]
+}

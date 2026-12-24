@@ -1,0 +1,28 @@
+{
+  "id": "l6-p65-12",
+  "level": 6,
+  "page": 65,
+  "number": 12,
+  "label": "6b",
+  "title": "Mib thứ (hay Re# thứ, 6#)",
+  "section": "Các âm giai thứ",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "Ebm",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh": "Eb4/h@2 F4/q@1 Gb4/q", "lh": "Eb3/h@2 F3/q@1 Gb3/q@4"},
+    {"rh": "Ab4/q Bb4/q@4 C5/q@1 D5/q", "lh": "Ab3/q Bb3/q C4/q@1 D4/q@3"},
+    {"rh": "Eb5/h@3 F5/q@1 Gb5/q", "lh": "Eb4/h F4/q@1 Gb4/q@4"},
+    {"rh": "Ab5/q Bb5/q@4 C6/q@1 D6/q", "lh": "Ab4/q Bb4/q C5/q@1 D5/q@3"},
+    {"rh": "Eb6/h@3 Db6/q Cb6/q@1", "lh": "Eb5/h@2 Db5/q@3 Cb5/q@1"},
+    {"rh": "Bb5/q@4 Ab5/q Gb5/q F5/q@1", "lh": "Bb4/q Ab4/q Gb4/q@4 F4/q@1"},
+    {"rh": "Eb5/h@3 Db5/q Cb5/q@1", "lh": "Eb4/h Db4/q@3 Cb4/q@1"},
+    {"rh": "Bb4/q@4 Ab4/q Gb4/q F4/q@1", "lh": "Bb3/q Ab3/q Gb3/q@4 F3/q@1"},
+    {"rh": "Eb4/w@2", "lh": "Eb3/w@2"}
+  ]
+}

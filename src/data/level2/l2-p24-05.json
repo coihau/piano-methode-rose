@@ -1,0 +1,25 @@
+{
+  "id": "l2-p24-05",
+  "level": 2,
+  "page": 24,
+  "number": 5,
+  "title": "Các vị trí hỗn hợp, bài 5",
+  "section": "Các vị trí hỗn hợp – Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 76,
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"C5/q@1 D5/q@2 E5/q@3 F5/q@4","lh":"C3/w@2","text":{"rh":"Vị trí Do","lh":"Vị trí Sol"}},
+    {"rh":"G5/q@5 F5/q E5/q D5/q","lh":"B2/w@3"},
+    {"rh":"E5/q@3 G5/q@5 F5/q E5/q","lh":"C3/w@2"},
+    {"rh":"D5/q@2 E5/q@3 D5/h@2","lh":"G2/q@5 C3/q@2 G2/h@5"},
+    {"rh":"C5/q@1 D5/q E5/q F5/q","lh":"C3/w@2"},
+    {"rh":"G5/q F5/q E5/q D5/q","lh":"B2/w@3"},
+    {"rh":"E5/q@3 G5/q@5 F5/q@4 D5/q@2","lh":"C3/h@2 G2/h@5"},
+    {"rh":"C5/w@1","lh":"C3/w@2"}
+  ]
+}

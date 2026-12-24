@@ -1,6 +1,6 @@
 // Đối chiếu dữ liệu với bảng 29 bài (đặc tả mục 10).
 import { describe, expect, it } from 'vitest';
-import { getLevel, lessonsOfGroup, lessonsOfLevel, writtenMeasureCount } from './index.ts';
+import { getLevel, lessons, lessonsOfGroup, lessonsOfLevel, writtenMeasureCount } from './index.ts';
 import { parseLesson, voiceBeats } from '../engine/notation.ts';
 import { playedMeasureCount } from '../engine/timeline.ts';
 
@@ -149,6 +149,151 @@ describe('danh mục trình độ 3', () => {
     for (const l of level3) {
       expect(l.defaultBpm).toBeGreaterThanOrEqual(40);
       expect(l.defaultBpm).toBeLessThanOrEqual(160);
+    }
+  });
+});
+
+const byId = new Map(lessons.map((l) => [l.id, l]));
+
+describe('danh mục toàn sách (v2)', () => {
+  it('id đúng quy ước, không trùng id', () => {
+    const ids = lessons.map((l) => l.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const l of lessons) expect(l.id).toBe(`l${l.level}-p${String(l.page).padStart(2, '0')}-${String(l.number).padStart(2, '0')}`);
+  });
+
+  it('số bài của toàn bộ sách', () => {
+    expect(lessonsOfLevel(0)).toHaveLength(2);
+    expect(lessonsOfLevel(1)).toHaveLength(53);
+    expect(lessonsOfLevel(2)).toHaveLength(28);
+    expect(lessonsOfLevel(3)).toHaveLength(29);
+    expect(lessonsOfLevel(4)).toHaveLength(52);
+    expect(lessonsOfLevel(5)).toHaveLength(42);
+    expect(lessonsOfLevel(6)).toHaveLength(58);
+    expect(lessons).toHaveLength(264);
+  });
+
+  it('các trình độ đã bật trong levels.json có trang và nhóm phủ mọi bài', () => {
+    for (const level of [0, 1, 2, 3, 4, 5, 6]) {
+      const info = getLevel(level)!;
+      expect(info.available, `level ${level}`).toBe(true);
+      expect(info.pages, `level ${level}`).toBeDefined();
+      const [from, to] = info.pages!;
+      const list = lessonsOfLevel(level);
+      for (const l of list) {
+        expect(l.page, l.id).toBeGreaterThanOrEqual(from);
+        expect(l.page, l.id).toBeLessThanOrEqual(to);
+      }
+      if (info.groups) {
+        for (const l of list) {
+          expect(
+            info.groups.some((g) => l.page >= g.pages[0] && l.page <= g.pages[1]),
+            `${l.id} không thuộc nhóm nào của level ${level}`,
+          ).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('nhóm không để bài nào bị lặp giữa hai nhóm cùng trang', () => {
+    for (const level of [0, 1, 2, 3, 4, 5, 6]) {
+      const info = getLevel(level)!;
+      for (const l of lessonsOfLevel(level)) {
+        const hit = info.groups!.filter((g) => l.page >= g.pages[0] && l.page <= g.pages[1]);
+        expect(hit.length, `${l.id} thuộc ${hit.map((g) => g.id).join(', ')}`).toBe(1);
+      }
+    }
+  });
+
+  const noteModules = import.meta.glob('../../.work/notes/T*.md', {
+    eager: true,
+    query: '?raw',
+    import: 'default',
+  }) as Record<string, string>;
+
+  function catalogRows(md: string): Record<string, string>[] {
+    const lines = md.split(/\r?\n/);
+    const hi = lines.findIndex((l) => l.startsWith('|') && /\bid\b/.test(l) && /nhịp/.test(l));
+    if (hi < 0) return [];
+    const hdr = lines[hi].split('|').slice(1, -1).map((s) => s.trim());
+    const rows: Record<string, string>[] = [];
+    for (const line of lines.slice(hi + 2)) {
+      if (!line.startsWith('|')) break;
+      const cells = line.split('|').slice(1, -1).map((s) => s.trim());
+      const row: Record<string, string> = {};
+      hdr.forEach((h, i) => (row[h] = cells[i] ?? ''));
+      if (/^l\d+-p\d+-\d+$/.test(row.id ?? '')) rows.push(row);
+    }
+    return rows;
+  }
+
+  function parseTime(raw: string): string | null {
+    const m = raw.match(/\d+\/\d+/);
+    if (m) return m[0];
+    if (/gạch/.test(raw)) return '2/2';
+    if (/^C\b/.test(raw)) return '4/4';
+    return null;
+  }
+
+  function parseKey(raw: string): string | null {
+    return raw.match(/^([A-G](?:#|b)?m?)/)?.[1] ?? null;
+  }
+
+  function parseStaves(raw: string): string | null {
+    if (/^đôi\b/.test(raw)) return 'grand';
+    if (/^(đơn|Trò: đơn)\b/.test(raw)) return 'single';
+    return null;
+  }
+
+  function parseMeasureColumn(raw: string, pickupAware: boolean): number | null {
+    const segs = raw.split('+').map((s) => s.trim());
+    let sum = 0;
+    let any = false;
+    for (const s of segs) {
+      if (pickupAware && /lấy đà/.test(s)) continue;
+      const m = s.match(/^\d+/);
+      if (m) {
+        sum += Number(m[0]);
+        any = true;
+      } else if (!pickupAware) return null;
+    }
+    return any ? sum : null;
+  }
+
+  function parseBreaks(raw: string): number[] | null {
+    const m = raw.match(/^\s*\[?([\d\s,+]+)/);
+    if (!m) return null;
+    const ns = m[1].split(/[+,\s]+/).filter(Boolean).map(Number);
+    return ns.length ? ns : null;
+  }
+
+  it('đối chiếu bảng danh mục trong .work/notes/T*.md với dữ liệu (nếu có ghi chú)', () => {
+    const files = Object.keys(noteModules).sort();
+    if (!files.length) return;
+    for (const f of files) {
+      const rows = catalogRows(noteModules[f]);
+      for (const row of rows) {
+        const l = byId.get(row.id);
+        if (!l) continue;
+        const time = parseTime(row['nhịp'] ?? '');
+        if (time) expect(l.time, `${row.id} nhịp`).toBe(time);
+        const key = parseKey(row['giọng'] ?? '');
+        if (key) expect(l.key, `${row.id} giọng`).toBe(key);
+        const staves = parseStaves(row['khuông'] ?? '');
+        if (staves) expect(l.staves, `${row.id} khuông`).toBe(staves);
+        const written = parseMeasureColumn(row['ô viết'] ?? '', true);
+        if (written !== null) expect(writtenMeasureCount(l), `${row.id} ô viết`).toBe(written);
+        const breaks = parseBreaks(row['ô mỗi dòng'] ?? '');
+        if (breaks) expect(l.systemBreaks, `${row.id} ô mỗi dòng`).toEqual(breaks);
+        const kind = row.kind?.match(/^[a-z]+/)?.[0];
+        if (kind && l.kind) expect(l.kind, `${row.id} kind`).toBe(kind);
+        const played = parseMeasureColumn(row['ô chơi'] ?? '', true);
+        if (played !== null) {
+          const n = playedMeasureCount(l);
+          const ok = played === n || (l.pickupBeats !== undefined && played === n + 1);
+          expect(ok, `${row.id} ô chơi: bảng ghi ${played}, dữ liệu cho ${n}`).toBe(true);
+        }
+      }
     }
   });
 });

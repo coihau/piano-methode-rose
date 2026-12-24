@@ -1,0 +1,44 @@
+{
+  "id": "l1-p15-04",
+  "level": 1,
+  "page": 15,
+  "number": 4,
+  "title": "Les petits amis (Những người bạn nhỏ)",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "kind": "duet",
+  "section": "Bản nhạc cho 2 người đàn",
+  "expression": "Tay phải đàn ở quãng tám trên",
+  "tip": "Hãy đếm phách lớn tiếng",
+  "defaultBpm": 66,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "single": {"rh": 12, "lh": 0},
+  "measures": [
+    {"rh":"C5/q@1|5 D5/q@2|4 E5/q@3|3 F5/q@4|2"},
+    {"rh":"G5/q@5|1 E5/q@3|3 C5/h@1|5"},
+    {"rh":"G5/q@5|1 F5/q@4|2 D5/h@2|4"},
+    {"rh":"G5/q@5|1 E5/q@3|3 C5/h@1|5"},
+    {"rh":"C5/q@1|5 D5/q E5/q F5/q"},
+    {"rh":"G5/q@5|1 E5/q C5/h"},
+    {"rh":"G5/q@5|1 F5/q E5/q D5/q"},
+    {"rh":"C5/q E5/q C5/h"}
+  ],
+  "duet": {
+    "label": "Thầy",
+    "studentLabel": "Trò",
+    "staves": "grand",
+    "measures": [
+      {"rh":"(C4+E4/q G3/q C4/q D4/q)","lh":"C3/w"},
+      {"rh":"(E4/q G3/q E4/q G3/q)","lh":"C3/w"},
+      {"rh":"(B3+F4/q G3/q B3+F4/q G3/q)","lh":"G2/w"},
+      {"rh":"(C4+E4/q G3/q C4+E4/q G3/q)","lh":"C3/w"},
+      {"rh":"(C4+E4/q G3/q C4/q D4/q)","lh":"C3/w"},
+      {"rh":"(E4/q G3/q E4/q G3/q)","lh":"C3/w"},
+      {"rh":"(B3+F4/q G3/q B3+F4/q G3/q)","lh":"G2/w"},
+      {"rh":"(C4+E4/q G3/q C4+E4/h)","lh":"C3/w"}
+    ]
+  }
+}

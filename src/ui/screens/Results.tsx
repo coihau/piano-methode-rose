@@ -125,6 +125,8 @@ export function Results({ lesson, result, feedback, hand, ramp, onReplay, onShow
         </div>
       </div>
 
+      {lesson.tip && <p className="lesson-tip">{lesson.tip}</p>}
+
       {errors.length > 0 ? (
         <details className="error-list">
           <summary>{errors.length} lỗi, bấm vào lỗi để xem trên sheet</summary>

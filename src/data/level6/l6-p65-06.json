@@ -1,0 +1,28 @@
+{
+  "id": "l6-p65-06",
+  "level": 6,
+  "page": 65,
+  "number": 6,
+  "label": "5#",
+  "title": "Sol# thứ (hay La b thứ, 7b)",
+  "section": "Các âm giai thứ",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "G#m",
+  "staves": "grand",
+  "defaultBpm": 56,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh": "G#3/h@3 A#3/q@4 B3/q@1", "lh": "G#2/h@3 A#2/q B2/q@1"},
+    {"rh": "C#4/q D#4/q@3 E#4/q@1 F##4/q", "lh": "C#3/q@4 D#3/q E#3/q F##3/q@1"},
+    {"rh": "G#4/h A#4/q B4/q@1", "lh": "G#3/h@3 A#3/q B3/q@1"},
+    {"rh": "C#5/q D#5/q@3 E#5/q@1 F##5/q", "lh": "C#4/q@4 D#4/q E#4/q F##4/q@1"},
+    {"rh": "G#5/h@3 F#5/q E5/q@1", "lh": "G#4/h@2 F#4/q@3 E4/q@1"},
+    {"rh": "D#5/q@3 C#5/q B4/q@1 A#4/q@4", "lh": "D#4/q C#4/q@3 B3/q@1 A#3/q"},
+    {"rh": "G#4/h F#4/q E4/q@1", "lh": "G#3/h F#3/q@4 E3/q@1"},
+    {"rh": "D#4/q@3 C#4/q B3/q@1 A#3/q@4", "lh": "D#3/q C#3/q@3 B2/q@1 A#2/q"},
+    {"rh": "G#3/w@3", "lh": "G#2/w@3"}
+  ]
+}

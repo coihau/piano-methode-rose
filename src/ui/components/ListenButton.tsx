@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { audioEngine } from '../../audio/AudioEngine.ts';
 import { Playback, SongClock } from '../../audio/playback.ts';
 import type { Lesson } from '../../data/types.ts';
-import { buildTimeline } from '../../engine/timeline.ts';
+import { buildTimeline, quarterMs } from '../../engine/timeline.ts';
 import { getLastBpm } from '../../storage/storage.ts';
 import { buildAudioEvents } from '../../play/events.ts';
 
@@ -38,7 +38,7 @@ export function ListenButton({ lesson }: { lesson: Lesson }) {
     playback.current = new Playback(clock, events);
     playback.current.start(-Infinity);
     setState('playing');
-    timer.current = setTimeout(stop, lead + (tl.totalBeats * 60000) / bpm + 800);
+    timer.current = setTimeout(stop, lead + tl.totalBeats * quarterMs(bpm, tl.pulse) + 800);
   };
 
   return (

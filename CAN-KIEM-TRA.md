@@ -217,3 +217,24 @@ Test dữ liệu qua hết với cả 29 bài:
   Ô 8 tay trái của 32-1 (Đô3 Sol3 Đô3) không có số ngón nào.
 - [ ] **32-5 (giọng Sol):** tay trái có Fa#3 ở ô 2 và ô 6. Có một luyến tay phải từ Si4 (phách 2 ô 7) tới Sol4 trắng ô 8.
 - [ ] **Tempo:** 32-1: 76 · 32-2: 84 · 32-3: 76 · 32-4: 76 · 32-5: 80 · 33-1: 80 ("Nhấn mạnh ngón tay").
+
+## Giai đoạn 5: toàn bộ sách còn lại (trang 6–9 và 58–65) — 25/12/2026
+
+Đã chép xong các phần còn lại: level 0 (trang 6–9: Romance, Ánh trăng nói hộ lòng tôi), level 6 trang 58–65 (bài tập, tiểu phẩm, âm giai trưởng/thứ). Tổng toàn sách 264 bài, `levels.json` đã bật level 0–6. Ghi chú chép nốt chi tiết của từng nhóm ở `.work/notes/T01.md` … `T25.md` (thư mục `.work/` không đưa lên git). `npm test` kiểm tra tự động mọi bài theo hợp đồng dữ liệu v2: 599 test xanh, không có lỗi `error`.
+
+Soát lại bằng sách giấy những chỗ chưa chắc dưới đây (ghi từ ghi chú các nhóm T20–T25):
+
+- [ ] **58-1, 58-2, số ngón:** đã ghi `@phải|trái` đủ mọi số in ở nốt đầu mỗi mẫu; các nốt sau để trống đúng như sách. 58-6, 58-7 là bài tập thế ngón nên chỉ chép phần nốt chơi được (các cột thế ngón không có cú pháp).
+- [ ] **58-4, 58-5, hairpin:** vị trí `<` `>` ước lượng theo nét in (nửa phách gần đúng); 58-5: tay trái hợp âm trắng chấm Rê2+La2 / Sol2+Rê3 hoặc Sol2+Mi3 đã đo pixel.
+- [ ] **59-1 (Il était une bergère):** nhiều chỗ đọc từ ảnh phóng to: ô 2 nốt cuối Đô5 (không phải Rê5); ô 8 nốt cao Đô6; ô 12 đổi khóa Fa giữa ô; tay trái có hai bè (`lh` + `lh2`) ở ô 3, 5, 6, 7, 9, 11; các cung luyến dài/nét cung đặt mở–đóng theo ảnh. Nên soát lại toàn bộ cung luyến và hai bè tay trái.
+- [ ] **61-1 (Tyrolienne):** tay trái chuyển lên khóa Sol ở hệ 2 (chép theo quãng tám của hệ 1); ô 16 nốt trầm Fa4 trắng (không có dấu chấm như các ô trước — đã ghi `S/q` cho bè `lh` và nghỉ đen hiện ở `lh2`); ô 17–18 tên nốt tay trái (Đô4+Si♭4; Fa4+La4); các hợp âm Đô3+Si♭3, La3+Đô4, Si♭3+Đô4 đọc bằng pixel nhưng nên soát lại.
+- [ ] **61-2 (Air populaire):** ô 8 sách in 3 phách, ô 9 in 1 phách (lấy đà giữa bài). Hợp đồng v2 chưa có trường cho ô thiếu phách giữa bài nên đã bù lặng cho đủ 4 phách (ô 9 thêm `R/h.` trước Son5). Hợp âm tay trái ô 1 (Đô3+Sol3, Đô3+Fa3), ô 10 (Sol3+Si3+Rê4), ô 12 (Sol3+Rê4+Fa4) nên soát lại.
+- [ ] **62-1…62-5 (âm giai hai tay):** số **5** in ở góc vùng xám đầu ô 3 (cùng cột với nốt trắng đã có ngón 1) chưa rõ nghĩa, đã không ghi; vùng xám "giới hạn trong 1 quãng 8" không có trường riêng.
+- [ ] **62-6 ("Âm giai lặp lại"):** sách chỉ vẽ đầu nốt, không có nhịp/trường độ/số ngón; đã chép tạm thành bài chơi được (Đô trưởng, riêng tay phải, 4/4 ẩn vạch/nhịp, móc đơn, cao độ thực sau 8va lên tới C7). Có thể bỏ nếu coi đây chỉ là hình minh họa.
+- [ ] **63-1 (Étoile du soir):** các ô 1, 2, 5, 7 tay phải có hai cung (cung ngắn cùng cao độ → dấu nối `~`, cung dài → luyến); hợp âm tay trái (C4+D4, F#3+C4) đã đo pixel; một số hairpin/marks ước lượng tới nửa phách.
+- [ ] **64 (12 âm giai trưởng) và 65 (12 âm giai thứ):** sách in **một khuông Sol** với số ngón trên/dưới; theo đặc tả mục 6 đã ghi khuông đôi, tay trái thấp hơn 1 quãng tám. Nhịp 4/4 suy ra từ tổng trường độ (9 ô, lặp ô 8); phần lớn không in số chỉ nhịp (`hideTimeSig`) trừ vài dòng có ký hiệu C (64-2, 64-8, 65-2, 65-7 theo ghi chú). Nên chốt có muốn hiển thị khuông đôi như hiện tại hay khuông đơn như sách.
+- [ ] **64-7 (Fa# trưởng):** sách in thêm ♯ trước bậc 7, đã ghi `E#`; **65-6 (Sol# thứ):** sách in dấu hai thăng, đã ghi `F##3/4/5` — bộ vẽ đã hỗ trợ `##`, nên kiểm tra lại khi xem sheet.
+- [ ] **64-7, 65-6, 65-11, 65-3, 65-9, 65-2, số ngón:** các chỗ số ngón thưa/lệch do dòng kẻ phụ đã đọc lại bằng ảnh cắt; nên soát lại các bài 65-2 (ô 5), 65-3 (ô 5–6), 65-9 (ô 9), 65-11 (ô 4).
+- [ ] **6–7 (Romance):** cuối ô 32 in ký hiệu segno (không có chữ D.S.) — đã hiểu là `segno:1`, `dalSegno:32`, `fine:16`; nếu sách chỉ trang trí thì bỏ `dalSegno`. Các nốt B trong hóa biểu Bb (ô 6, 9–10 tay phải `Bb4`; ô 20 `B#3`) có thể sách sót dấu bình/thăng — nên soát bản giấy. Ô 13–14 tay trái C#3–G3–A3 đo pixel (khác thường về hòa âm). Ô 32 tay phải có ngoặc `)` rồi `(` liền nhau (luyến dài đóng và luyến ngắn mở).
+- [ ] **8–9 (Ánh trăng nói hộ lòng tôi):** ô 13 tay trái có E5 (khác thường, đã đo pixel); ô 4 tay phải B4 trắng chấm; ô 23 và 27 tay trái nốt thứ 7 là B3; ô 40 (ô cuối 4/4) sách in 6 móc đơn + nốt trắng C4 (cộng 5 phách) — tạm ghi 6 móc đơn + C4 đen cho đủ 4 phách, cần chốt cách ghi đúng.
+- [ ] **Bộ vẽ:** `l6-p65-06` có `F##`, `l6-p59-01` đổi khóa `%bass` giữa ô 13, các bài `hideBarlines`/`hideTimeSig` (trang 11, 12, 64, 65), bài `duet` trình độ 1 (phần Thầy vẽ khuông riêng, app đánh đệm) — đã render thử toàn bộ 264 bài không lỗi; nên xem mắt vài bài này trên trình duyệt. Khi Nghe mẫu, phần Thầy chưa được tô màu nốt đang vang.

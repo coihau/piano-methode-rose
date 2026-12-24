@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-03",
+  "level": 6,
+  "page": 64,
+  "number": 3,
+  "title": "Rê trưởng",
+  "subtitle": "2#",
+  "section": "Âm giai trưởng có dấu ♯",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "D",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"D4/h@1 E4/q F#4/q@3","lh":"D3/h@5 E3/q F#3/q"},
+    {"rh":"G4/q@1 A4/q B4/q C#5/q@4","lh":"G3/q A3/q@1 B3/q@3 C#4/q"},
+    {"rh":"D5/h@1 E5/q F#5/q@3","lh":"D4/h@1 E4/q@4 F#4/q"},
+    {"rh":"G5/q@1 A5/q B5/q C#6/q","lh":"G4/q A4/q@1 B4/q@3 C#5/q"},
+    {"rh":"D6/h@5 C#6/q@4 B5/q","lh":"D5/h@1 C#5/q@2 B4/q@3"},
+    {"rh":"A5/q G5/q@1 F#5/q@3 E5/q","lh":"A4/q@1 G4/q F#4/q E4/q@4"},
+    {"rh":"D5/h@1 C#5/q@4 B4/q","lh":"D4/h@1 C#4/q B3/q@3"},
+    {"rh":"A4/q G4/q@1 F#4/q@3 E4/q","lh":"A3/q@1 G3/q F#3/q E3/q"},
+    {"rh":"D4/w@1","lh":"D3/w@5"}
+  ]
+}

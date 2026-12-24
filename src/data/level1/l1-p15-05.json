@@ -1,0 +1,42 @@
+{
+  "id": "l1-p15-05",
+  "level": 1,
+  "page": 15,
+  "number": 5,
+  "title": "La valse rose (Điệu valse màu hồng)",
+  "time": "3/4",
+  "key": "C",
+  "staves": "single",
+  "kind": "duet",
+  "section": "Bản nhạc cho 2 người đàn",
+  "expression": "Nhấn mạnh phách đầu tiên của mỗi ô nhịp",
+  "tip": "Hãy đếm phách lớn tiếng",
+  "defaultBpm": 76,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/q@1|5 E5/q@3|3 E5/q"},
+    {"rh":"C5/q@1|5 E5/q@3|3 E5/q"},
+    {"rh":"D5/q@2|4 E5/q D5/q"},
+    {"rh":"C5/q@1|5 E5/q G5/q"},
+    {"rh":"C5/q@1|5 E5/q@3|3 E5/q"},
+    {"rh":"C5/q@1|5 E5/q@3|3 E5/q"},
+    {"rh":"D5/q@2|4 E5/q@3|3 D5/q"},
+    {"rh":"C5/h."}
+  ],
+  "duet": {
+    "label": "Thầy",
+    "studentLabel": "Trò",
+    "staves": "grand",
+    "measures": [
+      {"rh":"R/q C4+E4+G4/q C4+E4+G4/q","lh":"C3/q R/q R/q"},
+      {"rh":"R/q C4+E4+G4/q C4+E4+G4/q","lh":"C3/q R/q R/q"},
+      {"rh":"R/q B3+D4+G4/q B3+D4+G4/q","lh":"G2/q R/q R/q"},
+      {"rh":"R/q C4+E4+G4/q C4+E4+G4/q","lh":"C3/q R/q R/q"},
+      {"rh":"R/q C4+E4+G4/q C4+E4+G4/q","lh":"C3/q R/q R/q"},
+      {"rh":"R/q C4+E4+G4/q C4+E4+G4/q","lh":"C3/q R/q R/q"},
+      {"rh":"R/q B3+D4+G4/q B3+D4+G4/q","lh":"G2/q R/q R/q"},
+      {"rh":"C4+E4+G4/h.","lh":"C3/h."}
+    ]
+  }
+}

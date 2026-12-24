@@ -1,8 +1,12 @@
 // Ghép nốt người chơi bấm với nốt trong bài và xét trường độ (đặc tả mục 8). Thuần TS, chạy theo luồng:
 // gọi noteOn/noteOff khi có sự kiện, advance(t) đều đặn để chốt nốt bỏ lỡ, finish(t) khi hết bài.
 // Mọi thời điểm tính bằng ms theo đồng hồ bài (0 = phách đầu tiên), đã trừ độ lệch cân chỉnh.
+//
+// Hợp âm: mỗi cao độ là một nốt riêng, bấm theo thứ tự nào cũng được trong cửa sổ.
+// Dấu nối: nốt được nối tới không có trong danh sách nốt phải bấm (nốt đầu chuỗi kéo dài tới hết chuỗi), nên
+// lúc đó vẫn giữ phím là đúng; nhả rồi bấm lại cùng phím thì bỏ qua (không ghép, không tính nốt thừa).
 
-import type { Difficulty } from '../data/types.ts';
+import type { Difficulty, Pulse } from '../data/types.ts';
 import {
   LONG_BEAT_FRACTION,
   LONG_MIN_MS,
@@ -10,7 +14,7 @@ import {
   SHORT_MIN_MS,
   timingWindowMs,
 } from './config.ts';
-import type { ExpectedNote, HandId } from './timeline.ts';
+import { PULSE_BEATS, quarterMs, type ExpectedNote, type HandId } from './timeline.ts';
 
 export type Timing = 'on-time' | 'early' | 'late';
 export type Release = 'ok' | 'short' | 'long';
@@ -53,6 +57,7 @@ export type NearNote = { note: TimedNote; scored: boolean; result?: NoteResult }
 export type MatchTrace =
   | { type: 'hit'; midi: number; t: number; note: TimedNote; result: NoteResult; replacedStray?: StrayPress }
   | { type: 'locked'; midi: number; t: number; note: TimedNote }
+  | { type: 'tied'; midi: number; t: number; note: TimedNote }
   | { type: 'stray'; midi: number; t: number; stray: StrayPress; paired?: TimedNote; near: NearNote[] }
   | { type: 'unscored-hand'; midi: number; t: number; hand: HandId; near: NearNote[] }
   | { type: 'close'; note: TimedNote; result: NoteResult; stray?: StrayPress }
@@ -60,7 +65,9 @@ export type MatchTrace =
   | { type: 'release'; midi: number; t: number; note: TimedNote; release: Release; shortMs: number; longMs: number; atEnd: boolean };
 
 export type MatcherOptions = {
+  /** Tempo theo đơn vị phách `pulse` (mặc định nốt đen). */
   bpm: number;
+  pulse?: Pulse;
   difficulty: Difficulty;
   /** Tay được chấm. Nốt của tay kia vẫn dùng để đoán tay của nốt bấm, nhưng không chấm. */
   hands: ReadonlySet<HandId>;
@@ -74,7 +81,10 @@ export type MatcherOptions = {
 type Timed = TimedNote;
 
 export class Matcher {
+  /** Số ms mỗi nốt đen (phách của dòng thời gian). */
   readonly beatMs: number;
+  /** Số ms mỗi đơn vị phách (pulse): dùng cho các ngưỡng tính theo "phách". */
+  readonly pulseMs: number;
   /** Cửa sổ "đúng nhịp" W (ms). */
   readonly windowMs: number;
   private readonly all: Timed[];
@@ -92,7 +102,9 @@ export class Matcher {
   private readonly hands: ReadonlySet<HandId>;
 
   constructor(expected: readonly ExpectedNote[], opts: MatcherOptions) {
-    this.beatMs = 60000 / opts.bpm;
+    const pulse = opts.pulse ?? 'q';
+    this.beatMs = quarterMs(opts.bpm, pulse);
+    this.pulseMs = this.beatMs * PULSE_BEATS[pulse];
     this.windowMs = timingWindowMs(opts.difficulty, opts.bpm);
     this.onChange = opts.onChange;
     this.onTrace = opts.onTrace;
@@ -161,8 +173,16 @@ export class Matcher {
       return;
     }
 
-    // 2. Không ghép được: đoán tay, rồi xét sai nốt hay nốt thừa.
+    // 2. Bấm lại cùng phím trong lúc nốt có dấu nối còn ngân (thường là đúng chỗ nốt được nối tới): bỏ qua,
+    // không tính nốt thừa. Lần nhả trước đó đã bị xét trường độ như thường (nhả sớm thì "ngắn").
     this.held.set(midi, null);
+    const tied = this.all.find((e) => e.tied && e.midi === midi && t > e.startMs + this.windowMs && t <= e.endMs + W2);
+    if (tied) {
+      this.onTrace?.({ type: 'tied', midi, t, note: tied });
+      return;
+    }
+
+    // 3. Không ghép được: đoán tay, rồi xét sai nốt hay nốt thừa.
     const hand = this.guessHand(midi, t);
     if (!this.scored.some((e) => e.hand === hand)) {
       // tay không được chấm: bỏ qua
@@ -280,7 +300,7 @@ export class Matcher {
   }
 
   private longThreshold(): number {
-    return Math.max(LONG_MIN_MS, LONG_BEAT_FRACTION * this.beatMs);
+    return Math.max(LONG_MIN_MS, LONG_BEAT_FRACTION * this.pulseMs);
   }
 
   private shortThreshold(e: Timed): number {
@@ -299,7 +319,7 @@ export class Matcher {
 
   /** Gỡ lỗi: các nốt (cả tay không chấm) bắt đầu trong khoảng max(2W, 1 phách) quanh t, gần nhất trước. */
   private nearNotes(t: number): NearNote[] {
-    const span = Math.max(2 * this.windowMs, this.beatMs);
+    const span = Math.max(2 * this.windowMs, this.pulseMs);
     return this.all
       .filter((e) => Math.abs(e.startMs - t) <= span)
       .sort((a, b) => Math.abs(a.startMs - t) - Math.abs(b.startMs - t))

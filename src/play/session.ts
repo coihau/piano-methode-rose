@@ -9,7 +9,20 @@ import { describeBeat, formatTrace } from '../engine/debugLog.ts';
 import { LoopPlan } from '../engine/loop.ts';
 import { Matcher, type NoteResult, type StrayPress } from '../engine/matcher.ts';
 import { computeScore, type ScoreSummary } from '../engine/score.ts';
-import { beatLabel, buildTimeline, COUNT_IN_BEATS, countInLabels, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
+import {
+  beatLabel,
+  buildTimeline,
+  countInBeats,
+  countInPulses,
+  PULSE_BEATS,
+  PULSE_NAME,
+  pulseOf,
+  quarterMs,
+  type ExpectedNote,
+  type HandId,
+  type Meter,
+  type Timeline,
+} from '../engine/timeline.ts';
 import { inputHub } from '../midi/inputHub.ts';
 import { midiService } from '../midi/MidiService.ts';
 import type { NoteEvent } from '../midi/parse.ts';
@@ -19,6 +32,7 @@ import { debugLog } from './debugLog.ts';
 import { buildAudioEvents } from './events.ts';
 
 export type SessionConfig = {
+  /** Tempo theo đơn vị phách của bài (pulse). */
   bpm: number;
   hand: Hand;
   difficulty: Difficulty;
@@ -33,7 +47,7 @@ export type SessionConfig = {
    * Lặp đoạn: `timeline` là dòng thời gian của đoạn, chơi đi lại tới khi gọi stop().
    * `meter`: nhịp và ô lấy đà của đoạn (cho đếm vào và nhãn phách).
    */
-  loop?: { countInBetween: boolean; meter: Pick<Lesson, 'time' | 'pickupBeats'> };
+  loop?: { countInBetween: boolean; meter: Meter };
   /** Chế độ gỡ lỗi: ghi lý do chấm từng phím vào nhật ký. */
   debug?: boolean;
   /** Chờ người chơi bấm một phím đàn rồi mới đếm vào (để kịp đặt tay); phím đó không tính. */
@@ -90,8 +104,6 @@ type Listener = {
   onRound?: (rounds: readonly RoundScore[]) => void;
 };
 
-type Meter = Pick<Lesson, 'time' | 'pickupBeats'>;
-
 const START_LEAD_MS = 150;
 /** Tập riêng một tay (app đánh tay kia): chờ tải tiếng piano tối đa chừng này rồi vẫn bắt đầu. */
 const PIANO_WAIT_MS = 1500;
@@ -108,7 +120,10 @@ const PHASE_NAME = { loading: 'tải', prep: 'chờ bấm phím để bắt đ�
 export class PlaySession {
   readonly timeline: Timeline;
   readonly hands: Set<HandId>;
+  /** Số ms mỗi nốt đen (phách của dòng thời gian). */
   readonly beatMs: number;
+  /** Số nốt đen mỗi đơn vị phách (pulse). */
+  private readonly pulseBeats: number;
   private matcher!: Matcher;
   private readonly clock: SongClock;
   private playback: Playback | null = null;
@@ -144,10 +159,11 @@ export class PlaySession {
   ) {
     this.timeline = timeline ?? buildTimeline(lesson, { singleStaffLhOctaves: cfg.singleStaffLhOctaves });
     this.hands = new Set<HandId>(cfg.hand === 'both' ? ['rh', 'lh'] : [cfg.hand]);
-    this.beatMs = 60000 / cfg.bpm;
-    this.autoHands = new Set<HandId>(cfg.hand === 'both' || !cfg.autoHandAudible ? [] : [cfg.hand === 'rh' ? 'lh' : 'rh']);
     this.meter = cfg.loop?.meter ?? lesson;
-    this.countInBeats = countInLabels(this.meter).length;
+    this.beatMs = quarterMs(cfg.bpm, pulseOf(this.meter));
+    this.pulseBeats = PULSE_BEATS[pulseOf(this.meter)];
+    this.autoHands = new Set<HandId>(cfg.hand === 'both' || !cfg.autoHandAudible ? [] : [cfg.hand === 'rh' ? 'lh' : 'rh']);
+    this.countInBeats = countInBeats(this.meter);
     this.plan = cfg.loop ? new LoopPlan(this.timeline, cfg.loop.countInBetween ? this.countInBeats : 0) : null;
     this.events = this.plan ? this.roundEvents(0) : this.baseEvents(true);
     this.clock = new SongClock(audioEngine.ensure());
@@ -217,15 +233,16 @@ export class PlaySession {
     this.setView({ phase: 'paused', pauseReason: reason, countLabel: null });
   }
 
-  /** Tiếp tục sau khi tạm dừng: đếm vào 4 phách rồi chạy tiếp từ chỗ dừng. */
+  /** Tiếp tục sau khi tạm dừng: đếm vào (4 phách, nhịp x/8 trọn một ô) rồi chạy tiếp từ chỗ dừng. */
   resume(): void {
     if (this.view.phase !== 'paused') return;
     audioEngine.ensure();
     const resumeAt = this.pausedAt;
-    const firstBeat = Math.ceil(resumeAt / this.beatMs - 1e-6);
+    const step = this.pulseBeats;
+    const firstPulse = Math.ceil(resumeAt / (this.beatMs * step) - 1e-6);
     const leadClicks: AudioEvent[] = [];
-    for (let i = COUNT_IN_BEATS; i >= 1; i--) {
-      const b = firstBeat - i;
+    for (let i = countInPulses(this.meter); i >= 1; i--) {
+      const b = (firstPulse - i) * step;
       leadClicks.push({ kind: 'click', ms: b * this.beatMs, accent: this.labelAt(b) === 1 });
     }
     const rest = this.events.filter((e) => e.ms >= resumeAt);
@@ -316,7 +333,7 @@ export class PlaySession {
     const { cfg, lesson } = this;
     const W = Math.round(this.matcher.windowMs);
     const parts = [
-      `Bắt đầu ${lesson.title} (${lesson.id})${this.plan ? ', lặp đoạn' : ''}: ${cfg.bpm} nốt đen mỗi phút (1 phách = ${Math.round(this.beatMs)} ms)`,
+      `Bắt đầu ${lesson.title} (${lesson.id})${this.plan ? ', lặp đoạn' : ''}: ${cfg.bpm} ${PULSE_NAME[pulseOf(this.meter)]} mỗi phút (1 phách = ${Math.round(this.beatMs * this.pulseBeats)} ms)`,
       `chấm ${HANDS_NAME[cfg.hand]}, độ khó ${DIFF_NAME[cfg.difficulty]}: lệch trong ±${W} ms là đúng nhịp, tới ±${2 * W} ms là sớm/muộn, xa hơn thì không ghép`,
       `độ trễ cân chỉnh ${cfg.latencyOffsetMs} ms (trừ vào lúc bấm)`,
       ...(lesson.staves === 'single'
@@ -341,6 +358,7 @@ export class PlaySession {
     const plan = this.plan;
     this.matcher = new Matcher(plan ? plan.roundNotes(0) : this.timeline.expected, {
       bpm: this.cfg.bpm,
+      pulse: pulseOf(this.meter),
       difficulty: this.cfg.difficulty,
       hands: this.hands,
       strictWrong: this.cfg.strictWrong,
@@ -390,11 +408,11 @@ export class PlaySession {
       if (now < musicAt || between) {
         let label: number | null;
         if (between) {
-          label = -Math.floor(plan.localBeat(beat) + 1e-6);
+          label = -Math.floor(plan.localBeat(beat) / this.pulseBeats + 1e-6);
         } else {
           const passed = countBeats.filter((e) => e.ms <= now);
           const last = passed[passed.length - 1];
-          label = last ? Math.ceil((musicAt - last.ms) / this.beatMs - 1e-6) : null;
+          label = last ? Math.ceil((musicAt - last.ms) / (this.beatMs * this.pulseBeats) - 1e-6) : null;
         }
         if (this.view.phase !== 'count-in' || this.view.countLabel !== label) {
           this.setView({ phase: 'count-in', countLabel: label, pauseReason: null });

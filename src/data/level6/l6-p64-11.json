@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-11",
+  "level": 6,
+  "page": 64,
+  "number": 11,
+  "title": "La♭ trưởng",
+  "subtitle": "4♭",
+  "section": "Âm giai trưởng có dấu ♭",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "Ab",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"Ab3/h@2 Bb3/q@3 C4/q@1","lh":"Ab2/h@3 Bb2/q@2 C3/q@1"},
+    {"rh":"Db4/q Eb4/q@3 F4/q@1 G4/q","lh":"Db3/q@4 Eb3/q F3/q G3/q@1"},
+    {"rh":"Ab4/h Bb4/q@4 C5/q@1","lh":"Ab3/h@3 Bb3/q C4/q@1"},
+    {"rh":"Db5/q Eb5/q@3 F5/q@1 G5/q","lh":"Db4/q@4 Eb4/q F4/q G4/q@1"},
+    {"rh":"Ab5/h@3 G5/q@2 F5/q@1","lh":"Ab4/h@3 G4/q@1 F4/q"},
+    {"rh":"Eb5/q@3 Db5/q C5/q@1 Bb4/q@4","lh":"Eb4/q Db4/q@4 C4/q@1 Bb3/q"},
+    {"rh":"Ab4/h G4/q F4/q@1","lh":"Ab3/h@3 G3/q@1 F3/q"},
+    {"rh":"Eb4/q@3 Db4/q C4/q@1 Bb3/q@3","lh":"Eb3/q Db3/q@4 C3/q@1 Bb2/q"},
+    {"rh":"Ab3/w@2","lh":"Ab2/w@3"}
+  ]
+}

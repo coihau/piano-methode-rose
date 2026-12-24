@@ -1,0 +1,28 @@
+{
+  "id": "l6-p65-11",
+  "level": 6,
+  "page": 65,
+  "number": 11,
+  "label": "5b",
+  "title": "Sib thứ (hay La# thứ, 7#)",
+  "section": "Các âm giai thứ",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "Bbm",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh": "Bb3/h@2 C4/q@1 Db4/q", "lh": "Bb2/h@2 C3/q@1 Db3/q@3"},
+    {"rh": "Eb4/q@3 F4/q@1 G4/q A4/q", "lh": "Eb3/q F3/q@1 G3/q@4 A3/q"},
+    {"rh": "Bb4/h@4 C5/q@1 Db5/q", "lh": "Bb3/h C4/q@1 Db4/q@3"},
+    {"rh": "Eb5/q@3 F5/q@1 G5/q A5/q", "lh": "Eb4/q F4/q@1 G4/q@4 A4/q"},
+    {"rh": "Bb5/h@4 Ab5/q Gb5/q", "lh": "Bb4/h@2 Ab4/q Gb4/q@4"},
+    {"rh": "F5/q@1 Eb5/q@3 Db5/q C5/q@1", "lh": "F4/q@1 Eb4/q Db4/q@3 C4/q@1"},
+    {"rh": "Bb4/h@4 Ab4/q Gb4/q", "lh": "Bb3/h Ab3/q Gb3/q@4"},
+    {"rh": "F4/q@1 Eb4/q@3 Db4/q C4/q@1", "lh": "F3/q@1 Eb3/q Db3/q@3 C3/q@1"},
+    {"rh": "Bb3/w@2", "lh": "Bb2/w@2"}
+  ]
+}

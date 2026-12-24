@@ -1,0 +1,30 @@
+{
+  "id": "l4-p35-01",
+  "level": 4,
+  "page": 35,
+  "number": 1,
+  "title": "Menuet rose (Vũ khúc hồng)",
+  "kind": "piece",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 76,
+  "expression": "Nhịp vừa phải",
+  "tip": "Hãy giữ các ngón tay khum tròn, các đốt ngón tay không bị gãy gập",
+  "systemBreaks": [6, 7],
+  "measures": [
+    {"rh":"R/m","lh":"C3/q@5 E3/q@3 G3/q@1"},
+    {"rh":"R/m","lh":"C3/q E3/q G3/q"},
+    {"rh":"(E5/8@3 D5/8 C5/q E5/q)","lh":"C3/q E3/q G3/q"},
+    {"rh":"(E5/q@3 D5/h)","lh":"B2/q@5 F3/q@2 G3/q@1"},
+    {"rh":"(F5/8@4 E5/8 D5/q F5/q)","lh":"B2/q@5 D3/q@3 G3/q@1"},
+    {"rh":"(F5/q@4 E5/h)","lh":"C3/q@5 E3/q@3 G3/q@1"},
+    {"rh":"(E5/8@3 D5/8 C5/q E5/q)","lh":"C3/q@5 E3/q G3/q"},
+    {"rh":"(E5/q@3 D5/h)","lh":"B2/q@5 F3/q@2 G3/q@1"},
+    {"rh":"(D5/8@2 E5/8 F5/q D5/q)","lh":"B2/q@5 D3/q@3 G3/q@1"},
+    {"rh":"(E5/8@3 D5/8 C5/q D5/q)","lh":"C3/q@5 E3/q G3/q"},
+    {"rh":"(E5/8 D5/8 C5/q D5/q)","lh":"C3/q E3/q G3/q"},
+    {"rh":"(E5/8 D5/8 C5/q D5/q)","lh":"C3/q E3/q G3/q"},
+    {"rh":"C5/h.","lh":"E3/h.@3"}
+  ]
+}

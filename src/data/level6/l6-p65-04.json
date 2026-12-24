@@ -1,0 +1,28 @@
+{
+  "id": "l6-p65-04",
+  "level": 6,
+  "page": 65,
+  "number": 4,
+  "label": "3#",
+  "title": "Fa# thứ",
+  "section": "Các âm giai thứ",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "F#m",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh": "F#4/h@2 G#4/q@3 A4/q@1", "lh": "F#3/h@4 G#3/q A3/q"},
+    {"rh": "B4/q C#5/q D#5/q@4 E#5/q@1", "lh": "B3/q@1 C#4/q@3 D#4/q E#4/q@1"},
+    {"rh": "F#5/h G#5/q@3 A5/q@1", "lh": "F#4/h@4 G#4/q A4/q"},
+    {"rh": "B5/q C#6/q D#6/q@4 E#6/q@1", "lh": "B4/q@1 C#5/q@3 D#5/q E#5/q@1"},
+    {"rh": "F#6/h@3 E6/q@2 D6/q@1", "lh": "F#5/h@2 E5/q@1 D5/q"},
+    {"rh": "C#6/q@3 B5/q A5/q@1 G#5/q@4", "lh": "C#5/q@3 B4/q@1 A4/q G#4/q"},
+    {"rh": "F#5/h E5/q D5/q@1", "lh": "F#4/h@4 E4/q@1 D4/q"},
+    {"rh": "C#5/q@3 B4/q A4/q@1 G#4/q@3", "lh": "C#4/q@3 B3/q@1 A3/q G#3/q"},
+    {"rh": "F#4/w@2", "lh": "F#3/w@4"}
+  ]
+}

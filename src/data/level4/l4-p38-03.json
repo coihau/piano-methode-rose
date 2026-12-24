@@ -1,0 +1,27 @@
+{
+  "id": "l4-p38-03",
+  "level": 4,
+  "page": 38,
+  "number": 3,
+  "title": "Dấu chấm dôi, bài tập tiết tấu 3",
+  "section": "Bài tập tiết tấu",
+  "kind": "exercise",
+  "tip": "Hãy nhấn mạnh nốt có chấm và giữ thật đúng nhịp",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/8@1|5 D5/8@2|4 C5/8 D5/8 E5/q. F5/8","text":{"lh":"Đếm: 1 - 2 - 3 - 4 -"}},
+    {"rh":"G5/8 F5/8 E5/8 D5/8 E5/h"},
+    {"rh":"C5/8 D5/8 C5/8 D5/8 E5/q. F5/8"},
+    {"rh":"G5/8 F5/8 E5/8 D5/8 C5/h"},
+    {"rh":"G5/8@5|1 F5/8 G5/8 F5/8 E5/q. D5/8"},
+    {"rh":"C5/8 D5/8 C5/8 D5/8 E5/q. F5/8"},
+    {"rh":"G5/8 F5/8 G5/8 F5/8 E5/q. D5/8"},
+    {"rh":"E5/8 D5/8 C5/8 D5/8 C5/h"}
+  ]
+}

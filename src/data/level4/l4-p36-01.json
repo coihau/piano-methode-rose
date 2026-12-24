@@ -1,0 +1,21 @@
+{
+  "id": "l4-p36-01",
+  "level": 4,
+  "page": 36,
+  "number": 1,
+  "title": "Tiết tấu móc đơn, bài 1",
+  "section": "Bài tập về tiết tấu",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 66,
+  "systemBreaks": [4],
+  "measures": [
+    {"rh":"G4/q@1|5 A4/8@2|4 B4/8@3|3 C5/q@4|2 B4/8@3|3 C5/8@4|2"},
+    {"rh":"D5/q@5|1 C5/8 B4/8 C5/q B4/8 A4/8"},
+    {"rh":"G4/q A4/8 B4/8 C5/q B4/8 C5/8"},
+    {"rh":"D5/q C5/8 B4/8 C5/h@4|2"}
+  ]
+}

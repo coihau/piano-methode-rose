@@ -1,0 +1,27 @@
+{
+  "id": "l4-p36-04",
+  "level": 4,
+  "page": 36,
+  "number": 4,
+  "title": "Nốt móc đơn (tiếp theo), bài 4",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [5, 5],
+  "measures": [
+    {"rh":"(C5/q@1 E5/8@3 D5/8 C5/h)","lh":"C3/q@5 G3/q@1 E3/q@3 G3/q@1","text":{"rh":"Đếm: 1 - 2 - 3 - 4"}},
+    {"rh":"(C5/q@1 E5/8 D5/8 C5/h)","lh":"C3/q@5 G3/q E3/q G3/q"},
+    {"rh":"(D5/q@2 F5/8@4 E5/8 D5/h)","lh":"B2/q@5 G3/q F3/q G3/q"},
+    {"rh":"(D5/q@2 F5/8 E5/8 D5/h)","lh":"B2/q G3/q F3/q G3/q"},
+    {"rh":"(E5/q@3 C5/8@1 E5/8@3 G5/q@5 E5/q@3","lh":"C3/q@5 G3/q E3/q G3/q"},
+    {"rh":"D5/q@2 E5/8 F5/8 E5/h)","lh":"B2/q@5 G3/q C3/q@5 G3/q"},
+    {"rh":"(E5/q@3 C5/8 E5/8 G5/q E5/q","lh":"C3/q G3/q E3/q G3/q"},
+    {"rh":"D5/q D5/8 E5/8 C5/h)","lh":"B2/q@5 G3/q C3/q@5 G3/q"},
+    {"rh":"(D5/q@2 D5/8 E5/8 C5/q E5/q","lh":"B2/q G3/q C3/q G3/q"},
+    {"rh":"D5/8@2 F5/8@4 E5/8 D5/8 C5/h)","lh":"B2/q G3/q C3/h"}
+  ]
+}

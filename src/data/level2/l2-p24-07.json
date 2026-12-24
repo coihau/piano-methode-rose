@@ -1,0 +1,30 @@
+{
+  "id": "l2-p24-07",
+  "level": 2,
+  "page": 24,
+  "number": 7,
+  "title": "Các vị trí hỗn hợp, bài 7",
+  "section": "Các vị trí hỗn hợp – Bài học",
+  "kind": "exercise",
+  "tip": "Những đoạn có hình vòng cung với các nét đứt, các bạn nên tập riêng và tập liên tục nhiều lần",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 80,
+  "systemBreaks": [8],
+  "hardSections": [
+    [3, 4, 5],
+    [6, 7, 5]
+  ],
+  "measures": [
+    {"rh":"E5/q@3 G5/h@5 C5/q@1","lh":"C3/h@2 G2/h@5","text":{"rh":"Vị trí Do","lh":"Vị trí Sol"}},
+    {"rh":"E5/q G5/h C5/q","lh":"C3/h@2 G2/h@5"},
+    {"rh":"D5/q@2 F5/h E5/q","lh":"B2/h@3 C3/h@2"},
+    {"rh":"E5/q D5/q D5/q G5/q","lh":"G2/w@5"},
+    {"rh":"E5/q@3 G5/h@5 C5/q","lh":"C3/h@2 G2/h"},
+    {"rh":"E5/q@3 G5/h C5/q","lh":"C3/h@2 G2/h"},
+    {"rh":"D5/q F5/q E5/q D5/q","lh":"A2/h B2/h"},
+    {"rh":"C5/w","lh":"C3/w"}
+  ]
+}

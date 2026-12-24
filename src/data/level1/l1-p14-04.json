@@ -1,0 +1,26 @@
+{
+  "id": "l1-p14-04",
+  "level": 1,
+  "page": 14,
+  "number": 4,
+  "title": "Nhịp trên quãng liền ngón, bài 4",
+  "time": "3/4",
+  "key": "C",
+  "staves": "single",
+  "kind": "exercise",
+  "section": "Nhịp 3 phách",
+  "tip": "Hãy đọc tên nốt và xướng âm mỗi bài tập trước khi chơi đàn",
+  "defaultBpm": 66,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/h@1|5 D5/q"},
+    {"rh":"E5/h F5/q"},
+    {"rh":"G5/q@5|1 F5/q E5/q"},
+    {"rh":"D5/h@2|4 E5/q"},
+    {"rh":"D5/h E5/q"},
+    {"rh":"F5/h@4|2 G5/q@5|1"},
+    {"rh":"F5/q E5/q D5/q"},
+    {"rh":"C5/h."}
+  ]
+}

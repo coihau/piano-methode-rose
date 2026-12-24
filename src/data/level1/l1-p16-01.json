@@ -1,0 +1,24 @@
+{
+  "id": "l1-p16-01",
+  "level": 1,
+  "page": 16,
+  "number": 1,
+  "title": "Vị trí Sol, bài 1",
+  "section": "Vị trí Sol",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 66,
+  "expression": "Ngón cái của tay phải và ngón út của tay trái cùng đặt trên nốt Sol",
+  "systemBreaks": [5],
+  "repeatEnd": [4],
+  "measures": [
+    {"rh":"G4/q@1|5 A4/q@2|4 B4/q@3|3 C5/q@4|2","text":{"lh":"Đếm: 1 2 3 4"}},
+    {"rh":"D5/q@5|1 C5/q@4|2 D5/q C5/q"},
+    {"rh":"D5/q@5|1 C5/q B4/q A4/q"},
+    {"rh":"G4/q A4/q B4/q A4/q"},
+    {"rh":"G4/w"}
+  ]
+}

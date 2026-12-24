@@ -1,0 +1,41 @@
+{
+  "id": "l6-p58-05",
+  "level": 6,
+  "page": 58,
+  "number": 5,
+  "title": "Bài tập – Bài học, bài 5",
+  "section": "Bài tập – Bài học",
+  "kind": "exercise",
+  "time": "6/8",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 96,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "hairpins": [
+    {"staff":"rh","type":"cresc","from":[0,0],"to":[0,1.5]},
+    {"staff":"rh","type":"dim","from":[0,1.5],"to":[0,3]},
+    {"staff":"rh","type":"cresc","from":[1,0],"to":[1,1.5]},
+    {"staff":"rh","type":"dim","from":[1,1.5],"to":[1,3]},
+    {"staff":"rh","type":"cresc","from":[2,0],"to":[2,1.5]},
+    {"staff":"rh","type":"dim","from":[2,1.5],"to":[2,3]},
+    {"staff":"rh","type":"cresc","from":[3,0],"to":[3,1.5]},
+    {"staff":"rh","type":"dim","from":[3,1.5],"to":[3,3]},
+    {"staff":"rh","type":"cresc","from":[4,0],"to":[4,1.5]},
+    {"staff":"rh","type":"dim","from":[4,1.5],"to":[4,3]},
+    {"staff":"rh","type":"cresc","from":[5,0],"to":[5,1.5]},
+    {"staff":"rh","type":"dim","from":[5,1.5],"to":[5,3]},
+    {"staff":"rh","type":"cresc","from":[6,0],"to":[6,1.5]},
+    {"staff":"rh","type":"dim","from":[6,1.5],"to":[6,3]}
+  ],
+  "measures": [
+    {"rh":"(D4/8@1 G4/8@3 A4/8@4 B4/8@5 A4/8 G4/8)","lh":"G2+D3/h.@5+1","marks":[{"staff":"rh","beat":0,"text":"p"}]},
+    {"rh":"(D4/8@1 G4/8@3 A4/8 B4/8 A4/8 G4/8)","lh":"G2+D3/h."},
+    {"rh":"(E4/8@1 G4/8@3 A4/8 B4/8 A4/8 G4/8)","lh":"G2+E3/h.@5+1"},
+    {"rh":"(E4/8@1 G4/8@3 A4/8 B4/8 A4/8 G4/8)","lh":"G2+E3/h."},
+    {"rh":"(D4/8@1 G4/8@3 A4/8 B4/8 A4/8 G4/8)","lh":"G2+D3/h.@5+1"},
+    {"rh":"(D4/8@1 G4/8@3 A4/8 B4/8 A4/8 G4/8)","lh":"G2+D3/h."},
+    {"rh":"(E4/8@1 A4/8@3 B4/8 C5/8 B4/8 A4/8)","lh":"G2+E3/h.@5+1"},
+    {"rh":"(D4/8@1 B4/8@5 A4/8@4 G4/q.@3)","lh":"G2+D3/h."}
+  ]
+}

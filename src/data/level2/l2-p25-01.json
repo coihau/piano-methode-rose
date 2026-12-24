@@ -1,0 +1,26 @@
+{
+  "id": "l2-p25-01",
+  "level": 2,
+  "page": 25,
+  "number": 1,
+  "title": "Boute-en-train (Hoạt náo viên)",
+  "kind": "piece",
+  "tip": "Không để ngón cái nằm ở phía ngoài các phím đàn",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 88,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(B4/q@3 D5/q@5 B4/q D5/q","lh":"G3/h@1 G3/h","text":{"rh":"Vị trí Sol","lh":"Vị trí Do"}},
+    {"rh":"C5/q@4) C5/q C5/h","lh":"D3/w@4"},
+    {"rh":"(A4/q@2 C5/q@4 A4/q C5/q","lh":"D3/h D3/h"},
+    {"rh":"B4/q@3) B4/q B4/h","lh":"G3/w"},
+    {"rh":"(B4/q@3 D5/q B4/q D5/q","lh":"G3/h@1 G3/h"},
+    {"rh":"C5/q) C5/q C5/h","lh":"C3/w@5"},
+    {"rh":"(A4/q C5/q A4/q C5/q","lh":"D3/h@4 D3/h"},
+    {"rh":"B4/q A4/q G4/h)","lh":"G3/q@1 D3/q@4 G3/h@1"}
+  ]
+}

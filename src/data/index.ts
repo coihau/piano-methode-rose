@@ -26,7 +26,15 @@ export function lessonsOfLevel(level: number): Lesson[] {
 
 export function lessonsOfGroup(level: number, group: LessonGroup): Lesson[] {
   const [from, to] = group.pages;
-  return lessonsOfLevel(level).filter((l) => l.page >= from && l.page <= to);
+  const ids = group.ids ? new Set(group.ids) : null;
+  const sections = group.sections ? new Set(group.sections) : null;
+  return lessonsOfLevel(level).filter(
+    (l) =>
+      l.page >= from &&
+      l.page <= to &&
+      (!ids || ids.has(l.id)) &&
+      (!sections || (l.section !== undefined && sections.has(l.section))),
+  );
 }
 
 /** Số ô viết trong sách (không tính ô lấy đà). */

@@ -1,0 +1,26 @@
+{
+  "id": "l5-p53-02",
+  "level": 5,
+  "page": 53,
+  "number": 2,
+  "title": "Madelon",
+  "kind": "piece",
+  "time": "6/8",
+  "key": "F",
+  "staves": "grand",
+  "pickupBeats": 0.5,
+  "defaultBpm": 120,
+  "expression": "Nhịp nhàng",
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"C4/8","lh":"R/8"},
+    {"rh":"F4/q>@3 G4/8@4 A4/q@5 A4/8","lh":"F2+C3/h.@5+1"},
+    {"rh":"G4/q> G4/8 F4/q A4/8@5","lh":"F2+C3/h."},
+    {"rh":"G4/q>@4 G4/8@4 D4/q E4/8@2","lh":"F2+Bb2/h.@5+2"},
+    {"rh":"F4/q.>@3 C4/8@1 R/8 C4/8","lh":"F2+A2/h.@5+3"},
+    {"rh":"F4/q>@3 G4/8 A4/q A4/8","lh":"F2+C3/h.@5+1"},
+    {"rh":"G4/q> G4/8 F4/q A4/8@5","lh":"F2+C3/h."},
+    {"rh":"G4/q>@4 G4/8 D4/q@1 E4/8@2","lh":"F2+Bb2/h.@5+2"},
+    {"rh":"F4/q.@3~ F4/8 R/8 R/8","lh":"F2+A2/q.@5+3~ F2+A2/8 R/8 R/8"}
+  ]
+}

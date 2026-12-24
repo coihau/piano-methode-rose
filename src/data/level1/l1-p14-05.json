@@ -1,0 +1,26 @@
+{
+  "id": "l1-p14-05",
+  "level": 1,
+  "page": 14,
+  "number": 5,
+  "title": "Nhịp trên quãng liền ngón, bài 5",
+  "time": "3/4",
+  "key": "C",
+  "staves": "single",
+  "kind": "exercise",
+  "section": "Nhịp 3 phách",
+  "tip": "Hãy đọc tên nốt và xướng âm mỗi bài tập trước khi chơi đàn",
+  "defaultBpm": 66,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/h@1|5 D5/q"},
+    {"rh":"E5/h."},
+    {"rh":"F5/h@4|2 E5/q"},
+    {"rh":"D5/h."},
+    {"rh":"E5/q@3|3 F5/q G5/q"},
+    {"rh":"F5/q@4|2 E5/q D5/q"},
+    {"rh":"E5/h@3|3 D5/q"},
+    {"rh":"C5/h."}
+  ]
+}

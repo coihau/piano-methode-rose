@@ -1,0 +1,28 @@
+{
+  "id": "l1-p17-05",
+  "level": 1,
+  "page": 17,
+  "number": 5,
+  "title": "Khóa Fa, bài 5",
+  "section": "Bài học về khóa Fa",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "clefs": {"rh":"bass"},
+  "single": {"rh":12,"lh":0},
+  "defaultBpm": 60,
+  "expression": "Tay trái đàn các nốt ghi trên bản nhạc, tay phải đàn cao hơn tay trái một quãng 8. Hãy tập riêng từng tay rồi kết hợp cả hai tay",
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"C3/q@1|5 G3/q@5|1 E3/q@3|3 G3/q@5|1","text":{"rh":"Do Sol Mi Sol"}},
+    {"rh":"C3/q@1|5 E3/q@3|3 G3/q@5|1 E3/q@3|3","text":{"rh":"Do"}},
+    {"rh":"C3/q@1|5 G3/q@5|1 E3/q@3|3 G3/q@5|1"},
+    {"rh":"C3/q@1|5 D3/q@2|4 E3/h@3|3"},
+    {"rh":"C3/q@1|5 G3/q@5|1 E3/q G3/q"},
+    {"rh":"C3/q E3/q G3/q E3/q"},
+    {"rh":"C3/q D3/q E3/q F3/q"},
+    {"rh":"G3/q E3/q F3/h"}
+  ]
+}

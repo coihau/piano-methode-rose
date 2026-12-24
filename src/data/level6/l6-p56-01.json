@@ -1,0 +1,21 @@
+{
+  "id": "l6-p56-01",
+  "level": 6,
+  "page": 56,
+  "number": 1,
+  "title": "Dấu biến cường, bài 1",
+  "section": "Bài tập – Bài học về các dấu biến cường (nuance)",
+  "kind": "exercise",
+  "tip": "Hãy thường xuyên tập luyện với các nốt khác nhau trong số ngón được ghi trong bài. Quy tắc chung: khi các nốt tăng cao độ lên thì cường độ tăng theo; ngược lại khi các nốt giảm cao độ thì cường độ giảm theo.",
+  "time": "2/4",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [2],
+  "repeatEnd": [2],
+  "repeatTimes": {"2": 10},
+  "measures": [
+    {"rh":"G4/h@2|2","text":{"rh":"Lần lượt ngón 2, 3, 4"},"marks":[{"beat":0,"text":"f"}]},
+    {"rh":"G4/h","marks":[{"beat":0,"text":"p"}]}
+  ]
+}

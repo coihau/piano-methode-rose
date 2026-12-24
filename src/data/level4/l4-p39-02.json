@@ -1,0 +1,32 @@
+{
+  "id": "l4-p39-02",
+  "level": 4,
+  "page": 39,
+  "number": 2,
+  "title": "Chant du soir (Khúc chiều tà)",
+  "kind": "piece",
+  "tip": "Không quắp ngón cái lại khi bấm phím đàn bằng ngón út",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "G",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "expression": "Chậm và thật tình cảm",
+  "systemBreaks": [5, 6],
+  "hardSections": [
+    [4, 5]
+  ],
+  "measures": [
+    {"rh":"(B4/q.@3 C5/8 A4/q.@2 B4/8@3","lh":"G3/q@5 D4/q@1 F#3/q D4/q@1"},
+    {"rh":"G4/8@1 A4/8 B4/8 C5/8 D5/h)","lh":"G3/q@5 D4/q B3/q D4/q"},
+    {"rh":"(C5/q.@4 D5/8 B4/q. C5/8","lh":"A3/q@4 D4/q@1 G3/q@5 D4/q@1"},
+    {"rh":"A4/8@2 B4/8 C5/8 B4/8 A4/h)","lh":"(F#3/q@5 D4/q@1 C4/8@2 D4/8@1 F#3/8@5 D4/8@1"},
+    {"rh":"(B4/q.@3 C5/8 A4/q. B4/8","lh":"G3/q@5) D4/q F#3/q@5 D4/q"},
+    {"rh":"G4/8 A4/8 B4/8 C5/8 D5/h)","lh":"G3/q@5 D4/q B3/q D4/q"},
+    {"rh":"(C5/q.@4 B4/8 A4/q. G4/8","lh":"A3/q@4 D4/q@1 F#3/q@5 D4/q@1"},
+    {"rh":"A4/8@2 G4/8 A4/8 B4/8 G4/q) (B4/q","lh":"(C4/8@2 B3/8 C4/8 D4/8 B3/q) (D4/q"},
+    {"rh":"A4/8@2 G4/8 A4/8 B4/8 G4/q.) (B4/8","lh":"C4/8@2 B3/8 C4/8 D4/8 B3/q) (D4/q"},
+    {"rh":"A4/8@2 G4/8 A4/8 B4/8 G4/q B4/q","lh":"C4/8@2 B3/8 C4/8 D4/8 B3/q D4/q"},
+    {"rh":"G4/q B4/q G4/h)","lh":"B3/q D4/q B3/h)"}
+  ]
+}

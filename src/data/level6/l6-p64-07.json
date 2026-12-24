@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-07",
+  "level": 6,
+  "page": 64,
+  "number": 7,
+  "title": "Fa# trưởng",
+  "subtitle": "6# (hay Sol♭ trưởng, 6♭)",
+  "section": "Âm giai trưởng có dấu ♯",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "F#",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"F#4/h@2 G#4/q A#4/q@4","lh":"F#3/h@4 G#3/q A#3/q"},
+    {"rh":"B4/q@1 C#5/q D#5/q@3 E#5/q@1","lh":"B3/q@1 C#4/q@3 D#4/q E#4/q@1"},
+    {"rh":"F#5/h G#5/q A#5/q@4","lh":"F#4/h@4 G#4/q A#4/q"},
+    {"rh":"B5/q@1 C#6/q D#6/q@3 E#6/q@1","lh":"B4/q@1 C#5/q@3 D#5/q E#5/q@1"},
+    {"rh":"F#6/h@2 E#6/q@1 D#6/q@3","lh":"F#5/h@2 E#5/q@1 D#5/q"},
+    {"rh":"C#6/q B5/q@1 A#5/q@4 G#5/q","lh":"C#5/q@3 B4/q@1 A#4/q G#4/q"},
+    {"rh":"F#5/h E#5/q@1 D#5/q@3","lh":"F#4/h@4 E#4/q@1 D#4/q"},
+    {"rh":"C#5/q B4/q@1 A#4/q@4 G#4/q","lh":"C#4/q@3 B3/q@1 A#3/q G#3/q"},
+    {"rh":"F#4/w@2","lh":"F#3/w@4"}
+  ]
+}

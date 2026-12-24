@@ -1,0 +1,26 @@
+{
+  "id": "l1-p16-03",
+  "level": 1,
+  "page": 16,
+  "number": 3,
+  "title": "Vị trí Sol, bài 3",
+  "section": "Vị trí Sol",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 66,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"G4/q@1|5 A4/q B4/q C5/q"},
+    {"rh":"D5/h@5|1 B4/q@3|3 C5/q@4|2"},
+    {"rh":"D5/h@5|1 B4/q@3|3 C5/q"},
+    {"rh":"A4/q@2|4 B4/q C5/q A4/q"},
+    {"rh":"G4/q@1|5 A4/q B4/q C5/q"},
+    {"rh":"D5/h B4/q@3|3 C5/q"},
+    {"rh":"D5/q@5|1 C5/q@4|2 A4/q@2|4 B4/q"},
+    {"rh":"G4/w@1|5"}
+  ]
+}

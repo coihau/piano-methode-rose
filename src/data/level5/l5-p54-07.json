@@ -1,0 +1,28 @@
+{
+  "id": "l5-p54-07",
+  "level": 5,
+  "page": 54,
+  "number": 7,
+  "title": "Giãn ngón – Nốt lặp lại, bài học 7",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "expression": "Chậm rãi",
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "volta": [{"measures":[8],"passes":[1]},{"measures":[9],"passes":[2]}],
+  "measures": [
+    {"rh":"E5/q@3 F5/q@4 E5/q@3","lh":"C4/h.@2"},
+    {"rh":"D5/h.@2","lh":"B3/q@3 C4/q@1 B3/q@2"},
+    {"rh":"C5/q@1 D5/q@4 C5/q@3","lh":"A3/h.@3"},
+    {"rh":"B4/h.@2","lh":"G3/q@4 A3/q@1 G3/q@2"},
+    {"rh":"A4/q@1 B4/q@4 A4/q@3","lh":"F3/h.@3"},
+    {"rh":"G4/h.@2","lh":"E3/q@4 F3/q@2 E3/q@3"},
+    {"rh":"F4/q@1 G4/q@3 F4/q@2","lh":"D3/h.@4"},
+    {"rh":"E4/q@1 E5/q@5 E5/q@4","lh":"C3/h@5 C4/q@1"},
+    {"rh":"E4/h.@1","lh":"C3/h.@5"}
+  ]
+}

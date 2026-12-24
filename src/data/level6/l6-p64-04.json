@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-04",
+  "level": 6,
+  "page": 64,
+  "number": 4,
+  "title": "La trưởng",
+  "subtitle": "3#",
+  "section": "Âm giai trưởng có dấu ♯",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "A",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"A3/h@1 B3/q C#4/q@3","lh":"A2/h@5 B2/q C#3/q"},
+    {"rh":"D4/q@1 E4/q F#4/q G#4/q@4","lh":"D3/q E3/q@1 F#3/q@3 G#3/q"},
+    {"rh":"A4/h@1 B4/q C#5/q@3","lh":"A3/h@1 B3/q@4 C#4/q"},
+    {"rh":"D5/q@1 E5/q F#5/q G#5/q","lh":"D4/q E4/q@1 F#4/q@3 G#4/q"},
+    {"rh":"A5/h@5 G#5/q@4 F#5/q","lh":"A4/h@1 G#4/q@2 F#4/q@3"},
+    {"rh":"E5/q D5/q@1 C#5/q@3 B4/q","lh":"E4/q@1 D4/q C#4/q B3/q@4"},
+    {"rh":"A4/h@1 G#4/q@4 F#4/q","lh":"A3/h@1 G#3/q F#3/q@3"},
+    {"rh":"E4/q D4/q@1 C#4/q@3 B3/q","lh":"E3/q@1 D3/q C#3/q B2/q"},
+    {"rh":"A3/w@1","lh":"A2/w@5"}
+  ]
+}

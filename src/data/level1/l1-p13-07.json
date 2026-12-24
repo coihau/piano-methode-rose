@@ -1,0 +1,27 @@
+{
+  "id": "l1-p13-07",
+  "level": 1,
+  "page": 13,
+  "number": 7,
+  "title": "Quãng 5, bài 7",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "C",
+  "staves": "single",
+  "section": "Quãng 5",
+  "kind": "exercise",
+  "defaultBpm": 66,
+  "tip": "Ngồi ở chính giữa đàn và giữ tư thế thật ngay ngắn.",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/q@1|5 D5/q E5/q F5/q"},
+    {"rh":"G5/q@5|1 C5/q@1|5 G5/q@5|1 C5/q@1|5"},
+    {"rh":"G5/q@5|1 F5/q E5/q D5/q"},
+    {"rh":"C5/q@1|5 G5/q@5|1 C5/q G5/q"},
+    {"rh":"C5/q@1|5 D5/q E5/q F5/q"},
+    {"rh":"G5/q@5|1 C5/q G5/q C5/q"},
+    {"rh":"G5/q@5|1 F5/q E5/q D5/q"},
+    {"rh":"C5/w@1|5"}
+  ]
+}

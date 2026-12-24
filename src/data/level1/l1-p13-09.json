@@ -1,0 +1,27 @@
+{
+  "id": "l1-p13-09",
+  "level": 1,
+  "page": 13,
+  "number": 9,
+  "title": "Ôn tập, bài 9",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "C",
+  "staves": "single",
+  "section": "Ôn tập",
+  "kind": "exercise",
+  "defaultBpm": 66,
+  "tip": "Ngồi ở chính giữa đàn và giữ tư thế thật ngay ngắn.",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/q@1|5 D5/q@2|4 C5/q@1|5 D5/q","text":{"rh":"Quãng 2"}},
+    {"rh":"C5/q@1|5 E5/q@3|3 C5/q E5/q","text":{"rh":"Quãng 3"}},
+    {"rh":"C5/q@1|5 F5/q@4|2 C5/q F5/q","text":{"rh":"Quãng 4"}},
+    {"rh":"C5/q@1|5 G5/q@5|1 C5/q G5/q","text":{"rh":"Quãng 5"},"bar":"double"},
+    {"rh":"F5/q@4|2 G5/q@5|1 F5/q G5/q","text":{"rh":"Quãng 2"}},
+    {"rh":"E5/q@3|3 G5/q@5|1 E5/q G5/q","text":{"rh":"Quãng 3"}},
+    {"rh":"D5/q@2|4 G5/q@5|1 D5/q G5/q","text":{"rh":"Quãng 4"}},
+    {"rh":"C5/q@1|5 G5/q@5|1 C5/h@1|5","text":{"rh":"Quãng 5"}}
+  ]
+}

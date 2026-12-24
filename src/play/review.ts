@@ -16,7 +16,7 @@ export function maxPass(tl: Timeline): number {
 }
 
 /**
- * Kết quả hiện trên sheet. `pass = 'worst'`: mỗi nốt (theo tay) lấy lượt tệ nhất.
+ * Kết quả hiện trên sheet. `pass = 'worst'`: mỗi nốt (theo tay, theo cao độ trong hợp âm) lấy lượt tệ nhất.
  * `pass = n`: mỗi ô lấy lượt n, ô không có lượt n thì lấy lượt cuối của ô đó.
  */
 export function pickResults(
@@ -31,7 +31,7 @@ export function pickResults(
   for (const e of tl.expected) {
     const r = byKey.get(e.key);
     if (!r) continue;
-    const slot = `${e.noteId}|${e.hand}`;
+    const slot = `${e.noteId}|${e.hand}|${e.head}`; // hợp âm: mỗi cao độ một kết quả
     if (pass === 'worst') {
       const cur = chosen.get(slot);
       if (!cur || severity(r) > severity(cur.r)) chosen.set(slot, { e, r });

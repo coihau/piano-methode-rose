@@ -1,0 +1,25 @@
+{
+  "id": "l6-p58-01",
+  "level": 6,
+  "page": 58,
+  "number": 1,
+  "title": "Bài tập – Bài học, bài 1",
+  "section": "Bài tập – Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [5, 3],
+  "measures": [
+    {"rh":"C5/8@4|2 G4/8@1|5 A4/8@2|4 B4/8@3|3 C5/8@4|2 G4/8 A4/8 B4/8"},
+    {"rh":"C5/8 B4/8 C5/8 D5/8 C5/8 B4/8 A4/8 G4/8"},
+    {"rh":"D5/8@5|1 G4/8@1|5 B4/8@3|3 C5/8@4|2 D5/8@5|1 G4/8 B4/8 C5/8"},
+    {"rh":"D5/8 C5/8 B4/8 A4/8 G4/8 A4/8 B4/8 G4/8"},
+    {"rh":"C5/8@4 G4/8 A4/8 B4/8 C5/8 G4/8 A4/8 B4/8"},
+    {"rh":"C5/8 B4/8 C5/8 D5/8 C5/8 B4/8 A4/8 G4/8"},
+    {"rh":"D5/8@5|1 G4/8 B4/8 C5/8 D5/8 G4/8 B4/8 C5/8"},
+    {"rh":"D5/8 C5/8 B4/8 D5/8 C5/h@4|2"}
+  ]
+}

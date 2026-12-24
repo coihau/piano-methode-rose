@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-12",
+  "level": 6,
+  "page": 64,
+  "number": 12,
+  "title": "Rê♭ trưởng",
+  "subtitle": "5♭ (hay Đô# trưởng, 7#)",
+  "section": "Âm giai trưởng có dấu ♭",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "Db",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"Db4/h@2 Eb4/q@3 F4/q@1","lh":"Db3/h@3 Eb3/q F3/q@1"},
+    {"rh":"Gb4/q Ab4/q Bb4/q@4 C5/q@1","lh":"Gb3/q@4 Ab3/q Bb3/q C4/q@1"},
+    {"rh":"Db5/h Eb5/q@3 F5/q@1","lh":"Db4/h@3 Eb4/q F4/q@1"},
+    {"rh":"Gb5/q Ab5/q Bb5/q@4 C6/q@1","lh":"Gb4/q@4 Ab4/q Bb4/q C5/q@1"},
+    {"rh":"Db6/h@2 C6/q@1 Bb5/q@4","lh":"Db5/h@3 C5/q@1 Bb4/q"},
+    {"rh":"Ab5/q Gb5/q F5/q@1 Eb5/q@3","lh":"Ab4/q Gb4/q@4 F4/q@1 Eb4/q"},
+    {"rh":"Db5/h C5/q@1 Bb4/q@4","lh":"Db4/h@3 C4/q@1 Bb3/q"},
+    {"rh":"Ab4/q Gb4/q F4/q@1 Eb4/q@3","lh":"Ab3/q Gb3/q@4 F3/q@1 Eb3/q"},
+    {"rh":"Db4/w@2","lh":"Db3/w@3"}
+  ]
+}

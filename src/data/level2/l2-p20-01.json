@@ -1,0 +1,26 @@
+{
+  "id": "l2-p20-01",
+  "level": 2,
+  "page": 20,
+  "number": 1,
+  "title": "Dấu luyến, bài 1",
+  "section": "Bài tập – Bài học",
+  "subtitle": "Những câu nhạc đối lại",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [3, 5],
+  "measures": [
+    {"rh":"(C5/q@1 E5/q@3 C5/q E5/q","lh":"C3/w@5","text":{"rh":"Vị trí Do"}},
+    {"rh":"G5/w@5)","lh":"(G3/q@1 E3/q@3 C3/q@5 E3/q@3","text":{"lh":"Sol"}},
+    {"rh":"(D5/q@2 F5/q@4 D5/q F5/q","lh":"G3/w@1)"},
+    {"rh":"G5/w@5)","lh":"(D3/q@4 F3/q@2 D3/q F3/q"},
+    {"rh":"(E5/q@3 C5/q@1 E5/q C5/q","lh":"G3/w@1)"},
+    {"rh":"G5/w)","lh":"(E3/q@3 C3/q@5 E3/q C3/q","text":{"lh":"Mi"}},
+    {"rh":"(D5/q@2 F5/q@4 D5/q F5/q","lh":"G3/w@1)"},
+    {"rh":"E5/q D5/q C5/h)","lh":"(C3/q@5 G3/q@1 C3/h@5)"}
+  ]
+}

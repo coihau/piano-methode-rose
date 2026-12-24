@@ -31,11 +31,16 @@ export function LessonSelect({ level }: { level: number }) {
                   <li key={l.id}>
                     <a className="lesson-row" href={href.setup(l.id)}>
                       <span className="lesson-ref">
-                        {l.page}-{l.number}
+                        {l.page}-{l.label ?? l.number}
                       </span>
                       <span className="lesson-main">
-                        <span className="lesson-title">{l.title}</span>
+                        <span className="lesson-title">
+                          {l.title}
+                          {l.subtitle && <span className="lesson-subtitle"> — {l.subtitle}</span>}
+                        </span>
                         <span className="lesson-meta">
+                          {l.kind === 'duet' && <span className="badge">2 người đàn</span>}
+                          {l.kind === 'scale' && <span className="badge">Âm giai</span>}
                           Nhịp {l.time}, {writtenMeasureCount(l)} ô{l.pickupBeats ? ' và ô lấy đà' : ''},{' '}
                           {l.staves === 'single' ? 'khuông đơn' : 'khuông đôi'}
                           {!ready && <span className="badge">Đang chép nốt</span>}

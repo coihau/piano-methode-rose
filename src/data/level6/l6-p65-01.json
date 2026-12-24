@@ -1,0 +1,28 @@
+{
+  "id": "l6-p65-01",
+  "level": 6,
+  "page": 65,
+  "number": 1,
+  "label": "không có dấu hóa",
+  "title": "La thứ",
+  "section": "Các âm giai thứ",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "key": "Am",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh": "A3/h@1 B3/q C4/q@3", "lh": "A2/h@5 B2/q C3/q"},
+    {"rh": "D4/q@1 E4/q F#4/q G#4/q@4", "lh": "D3/q E3/q@1 F#3/q@3 G#3/q"},
+    {"rh": "A4/h@1 B4/q C5/q@3", "lh": "A3/h@1 B3/q@4 C4/q"},
+    {"rh": "D5/q@1 E5/q F#5/q G#5/q@4", "lh": "D4/q E4/q@1 F#4/q@3 G#4/q"},
+    {"rh": "A5/h@5 G5/q F5/q", "lh": "A4/h@1 G4/q F4/q@3"},
+    {"rh": "E5/q D5/q@1 C5/q@3 B4/q", "lh": "E4/q@1 D4/q C4/q B3/q@4"},
+    {"rh": "A4/h@1 G4/q@4 F4/q", "lh": "A3/h@1 G3/q F3/q@3"},
+    {"rh": "E4/q D4/q@1 C4/q@3 B3/q", "lh": "E3/q@1 D3/q C3/q B2/q"},
+    {"rh": "A3/w@1", "lh": "A2/w@5"}
+  ]
+}

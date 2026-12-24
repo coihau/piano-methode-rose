@@ -1,0 +1,27 @@
+{
+  "id": "l5-p46-02",
+  "level": 5,
+  "page": 46,
+  "number": 2,
+  "title": "Giãn ngón tay, bài 2",
+  "kind": "exercise",
+  "section": "Bài tập giãn ngón tay",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "repeatTimes": {"8": 4},
+  "measures": [
+    {"rh":"E5/q@5|1 D5/q@4|2 C5/q@3|3 G4/q@1|5"},
+    {"rh":"D5/q@5|1 C5/q@4|2 B4/q@3|3 G4/q"},
+    {"rh":"E5/q@5|1 D5/q C5/q G4/q@1|5"},
+    {"rh":"B4/q@3|3 A4/q G4/h"},
+    {"rh":"E5/q@5|1 D5/q@4|2 C5/q@3|3 G4/q@1|5"},
+    {"rh":"D5/q@5|1 C5/q@4|2 B4/q@3|3 G4/q"},
+    {"rh":"E5/q@5|1 D5/q C5/q G4/q@1|5"},
+    {"rh":"A4/q@2|4 B4/q C5/h"}
+  ]
+}

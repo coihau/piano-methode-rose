@@ -1,0 +1,28 @@
+{
+  "id": "l1-p17-01",
+  "level": 1,
+  "page": 17,
+  "number": 1,
+  "title": "Khóa Fa, bài 1",
+  "section": "Bài học về khóa Fa",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "clefs": {"rh":"bass"},
+  "single": {"rh":12,"lh":0},
+  "defaultBpm": 60,
+  "expression": "Tay trái đàn các nốt ghi trên bản nhạc, tay phải đàn cao hơn tay trái một quãng 8. Hãy tập riêng từng tay rồi kết hợp cả hai tay",
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"F3/q@4|2 G3/q@5|1 F3/q G3/q","text":{"rh":"Fa Sol Fa Sol"}},
+    {"rh":"F3/h G3/h","text":{"rh":"Fa Sol"}},
+    {"rh":"F3/q@4|2 E3/q@3|3 F3/q E3/q","text":{"rh":"Fa Mi"}},
+    {"rh":"F3/h E3/h"},
+    {"rh":"F3/q@4|2 G3/q@5|1 F3/q G3/q"},
+    {"rh":"F3/h G3/h"},
+    {"rh":"F3/q E3/q F3/q G3/q"},
+    {"rh":"F3/w"}
+  ]
+}

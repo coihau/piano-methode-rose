@@ -1,0 +1,27 @@
+{
+  "id": "l5-p50-06",
+  "level": 5,
+  "page": 50,
+  "number": 6,
+  "title": "Vị trí Sol thứ, bài học 6",
+  "kind": "exercise",
+  "section": "Vị trí Sol thứ (chỉ dùng nốt Si♭)",
+  "time": "3/4",
+  "key": "Gm",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [5, 6],
+  "measures": [
+    {"rh":"(Bb4/8@3 A4/8@2 G4/8@1 A4/8 Bb4/q!)","lh":"G3/h@5 D4/q@1","text":{"rh":"1 - 2 - 3"}},
+    {"rh":"(C5/8@4 Bb4/8 A4/8 Bb4/8 C5/q)","lh":"A3/h@4 D4/q@1"},
+    {"rh":"(D5/8@5 C5/8 Bb4/8 C5/8 A4/q@2)","lh":"Bb3/h!@3 D4/q@1"},
+    {"rh":"(Bb4/q@3 A4/q@2 Bb4/q@3)","lh":"G3/h.@5"},
+    {"rh":"G4/h.@1","lh":"(Bb3/8@3 A3/8 G3/8 A3/8 Bb3/q)"},
+    {"rh":"A4/h.@2","lh":"(C4/8@2 Bb3/8 A3/8 Bb3/8 C4/q)"},
+    {"rh":"(Bb4/8@3 C5/8@4 D5/q@5 A4/q@2)","lh":"D4/q@1 Bb3/q@3 C4/8@2 D4/8@1"},
+    {"rh":"(G4/q@1 Bb4/q@3 A4/8@2 Bb4/8)","lh":"Bb3/q@3 D4/q C4/q"},
+    {"rh":"(G4/q@1 Bb4/q A4/8 Bb4/8)","lh":"Bb3/q@3 D4/q C4/q"},
+    {"rh":"G4/q G4/q Bb4/q","lh":"Bb3/q Bb3/q D4/q"},
+    {"rh":"G4/h.","lh":"Bb3/h."}
+  ]
+}

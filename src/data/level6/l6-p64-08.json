@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-08",
+  "level": 6,
+  "page": 64,
+  "number": 8,
+  "title": "Fa trưởng",
+  "subtitle": "1♭",
+  "section": "Âm giai trưởng có dấu ♭",
+  "kind": "scale",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "hideBarlines": true,
+  "key": "F",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"F4/h@1 G4/q A4/q","lh":"F3/h@5 G3/q A3/q"},
+    {"rh":"Bb4/q@4 C5/q@1 D5/q E5/q@3","lh":"Bb3/q C4/q@1 D4/q@3 E4/q"},
+    {"rh":"F5/h@1 G5/q A5/q","lh":"F4/h@1 G4/q@4 A4/q"},
+    {"rh":"Bb5/q@4 C6/q@1 D6/q E6/q","lh":"Bb4/q C5/q@1 D5/q@3 E5/q"},
+    {"rh":"F6/h@4 E6/q@3 D6/q","lh":"F5/h@1 E5/q D5/q@3"},
+    {"rh":"C6/q@1 Bb5/q@4 A5/q G5/q","lh":"C5/q@1 Bb4/q A4/q G4/q@4"},
+    {"rh":"F5/h@1 E5/q@3 D5/q","lh":"F4/h@1 E4/q D4/q@3"},
+    {"rh":"C5/q@1 Bb4/q@4 A4/q G4/q","lh":"C4/q@1 Bb3/q A3/q G3/q"},
+    {"rh":"F4/w@1","lh":"F3/w@5"}
+  ]
+}

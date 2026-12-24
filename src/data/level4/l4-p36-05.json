@@ -1,0 +1,25 @@
+{
+  "id": "l4-p36-05",
+  "level": 4,
+  "page": 36,
+  "number": 5,
+  "title": "Nốt móc đơn (tiếp theo), bài 5",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "3/4",
+  "key": "G",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(B4/8@3 A4/8 G4/8 A4/8 B4/8 C5/8","lh":"G3/h.@5~","text":{"rh":"Đếm: 1 - 2 - 3"}},
+    {"rh":"B4/h.)","lh":"G3/q B3/q D4/q"},
+    {"rh":"(C5/8@4 B4/8 A4/8 B4/8 C5/8 D5/8","lh":"F#3/h.@5~"},
+    {"rh":"C5/h.)","lh":"F#3/q D4/q@1 A3/q@4"},
+    {"rh":"(B4/8@3 A4/8 G4/8 A4/8 B4/8 C5/8","lh":"G3/h.~"},
+    {"rh":"B4/h.)","lh":"G3/q B3/q D4/q"},
+    {"rh":"(C5/8@4 B4/8 A4/8 B4/8 C5/8@4 A4/8@2","lh":"(F#3/q@5 C4/q@2 D4/q@1"},
+    {"rh":"G4/h.@1)","lh":"G3/h.@5)"}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "l2-p23-02",
+  "level": 2,
+  "page": 23,
+  "number": 2,
+  "title": "Petite abeille bourdonne (Chú ong nhỏ hát vo ve)",
+  "kind": "piece",
+  "tip": "Chỉ nhấc ngón tay khỏi phím đàn khi ngón khác đã nhấn xuống phím tiếp theo",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "expression": "Rất liền tiếng",
+  "systemBreaks": [6, 6],
+  "measures": [
+    {"rh":"(D5/h@5 C5/h@4","lh":"B2/q@3 D3/q@1 A2/q@4 D3/q@1"},
+    {"rh":"B4/w@3)","lh":"G2/q@5 D3/q@1 B2/q@3 D3/q@1"},
+    {"rh":"(A4/q@2 B4/q@3 C5/q@4 A4/q@2","lh":"C3/h@2 D3/h@1"},
+    {"rh":"G4/w@1)","lh":"B2/q@3 D3/q@1 B2/q@3 A2/q@4"},
+    {"rh":"(B4/q@3 C5/q D5/q B4/q","lh":"G2/w@5"},
+    {"rh":"A4/q@2 B4/q C5/q A4/q)","lh":"D3/w@1"},
+    {"rh":"(B4/q@3 C5/q D5/q B4/q","lh":"G2/w@5"},
+    {"rh":"A4/q@2 B4/q C5/q A4/q)","lh":"D3/w@1"},
+    {"rh":"(D5/h@5 C5/h","lh":"B2/q@3 D3/q@1 A2/q@4 D3/q@1"},
+    {"rh":"B4/w)","lh":"G2/q@5 D3/q@1 B2/q@3 D3/q@1"},
+    {"rh":"(A4/q@2 B4/q C5/q A4/q","lh":"C3/h@2 D3/h@1"},
+    {"rh":"G4/w)","lh":"B2/q@3 D3/q@1 G2/h@5"}
+  ]
+}

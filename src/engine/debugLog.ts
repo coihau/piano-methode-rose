@@ -100,6 +100,11 @@ export function formatTrace(tr: MatchTrace, ctx: TraceContext): DebugLine {
         level: 'bad',
         text: `Bấm ${name(tr.midi)} lúc ${ctx.where(tr.t)}: đúng cao độ của ${noteAt(tr.note, ctx)} nhưng nốt này đã chốt sai vì bấm nhầm trước đó (đang bật "Bấm sai là tính sai luôn"), không tính.`,
       };
+    case 'tied':
+      return {
+        level: 'info',
+        text: `Bấm lại ${name(tr.midi)} lúc ${ctx.where(tr.t)} trong lúc ${noteAt(tr.note, ctx)} có dấu nối còn ngân: nốt được nối tới không phải bấm lại, bỏ qua (không tính nốt thừa).`,
+      };
     case 'stray': {
       const head = `Bấm ${name(tr.midi)} lúc ${ctx.where(tr.t)}: không trùng cao độ với nốt nào đang chờ trong ±${W2} ms.`;
       const hint = octaveHint(tr.midi, pendingOf(tr.near));

@@ -49,6 +49,7 @@ export function WaitResults({ lesson, result, onReplay, onTempoMode, onShowMeasu
           </button>
         </div>
       </div>
+      {lesson.tip && <p className="lesson-tip">{lesson.tip}</p>}
       {worst.length > 0 && (
         <p className="wait-worst">
           Ô hay bấm sai:{' '}

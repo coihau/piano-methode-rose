@@ -1,0 +1,27 @@
+{
+  "id": "l4-p34-05",
+  "level": 4,
+  "page": 34,
+  "number": 5,
+  "label": "1",
+  "title": "Nốt móc đơn, bài 1",
+  "section": "Bài học về nốt móc đơn",
+  "kind": "exercise",
+  "time": "2/4",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 60,
+  "expression": "Xuống âm trước, rồi mới đàn sau",
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"C5/8@1|5 D5/8 E5/q","text":{"rh":"Đếm nhịp"}},
+    {"rh":"F5/8@4|2 E5/8 D5/q"},
+    {"rh":"E5/8@3|3 F5/8 G5/q"},
+    {"rh":"F5/8@4|2 E5/8 D5/q"},
+    {"rh":"C5/8@1|5 D5/8 E5/8 G5/8"},
+    {"rh":"F5/8@4|2 E5/8 D5/8 F5/8"},
+    {"rh":"E5/8@3|3 F5/8 G5/8 F5/8"},
+    {"rh":"E5/8 D5/8 C5/q"}
+  ]
+}

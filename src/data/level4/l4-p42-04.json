@@ -1,0 +1,25 @@
+{
+  "id": "l4-p42-04",
+  "level": 4,
+  "page": 42,
+  "number": 4,
+  "title": "Nhịp 3/8 và 6/8, bài học 4",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "3/8",
+  "key": "C",
+  "staves": "grand",
+  "pulse": "8",
+  "defaultBpm": 104,
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"C5/q@1 D5/8@2","lh":"C3/8@5 E3/8@3 G3/8@1","text":{"lh":"Đếm: 1-2-3"}},
+    {"rh":"E5/q.@3","lh":"C3/8 E3/8 G3/8","text":{"lh":"1-2-3"}},
+    {"rh":"D5/q@2 E5/8","lh":"C3/8 F3/8 G3/8"},
+    {"rh":"F5/q.","lh":"C3/8 F3/8 G3/8"},
+    {"rh":"(E5/8@3 C5/8 D5/8","lh":"C3/8 E3/8 G3/8"},
+    {"rh":"E5/8 G5/8 F5/8","lh":"C3/8 E3/8 G3/8"},
+    {"rh":"E5/8 D5/8 E5/8","lh":"C3/8 F3/8 G3/8"},
+    {"rh":"C5/q.)","lh":"E3/8@3 G3/8@1 C3/8@5"}
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "id": "l2-p23-01",
+  "level": 2,
+  "page": 23,
+  "number": 1,
+  "title": "Bourrée (Vũ điệu bourrée)",
+  "kind": "piece",
+  "tip": "Chỉ nhấc ngón tay khỏi phím đàn khi ngón khác đã nhấn xuống phím tiếp theo",
+  "time": "3/4",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 80,
+  "expression": "Nhấn mạnh phách thứ nhất",
+  "systemBreaks": [8, 8],
+  "measures": [
+    {"rh":"(G4/h@1 B4/q@3","lh":"G2/q@5 D3/h@1"},
+    {"rh":"G4/h B4/q)","lh":"G2/q D3/h"},
+    {"rh":"(A4/q G4/q A4/q","lh":"G2/q D3/h"},
+    {"rh":"B4/q D5/q B4/q)","lh":"G2/q D3/h"},
+    {"rh":"(G4/h@1 B4/q","lh":"G2/q D3/h"},
+    {"rh":"G4/h B4/q)","lh":"G2/q D3/h"},
+    {"rh":"(D5/q@5 C5/q B4/q","lh":"G2/q D3/h"},
+    {"rh":"A4/h.)","lh":"G2/q D3/h"},
+    {"rh":"G4/q G4/q B4/q","lh":"G2/q D3/h"},
+    {"rh":"G4/q G4/q B4/q","lh":"G2/q D3/h"},
+    {"rh":"(A4/q G4/q A4/q","lh":"G2/q D3/h"},
+    {"rh":"B4/q@3 D5/q@5 B4/q@3)","lh":"G2/q D3/h"},
+    {"rh":"G4/q@1 G4/q B4/q","lh":"G2/q D3/h"},
+    {"rh":"G4/q G4/q B4/q","lh":"G2/q D3/h"},
+    {"rh":"(D5/q@5 A4/q@2 B4/q@3","lh":"G2/q D3/h"},
+    {"rh":"G4/h.@1)","lh":"G2/h."}
+  ]
+}

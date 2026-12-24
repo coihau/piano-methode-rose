@@ -1,0 +1,26 @@
+{
+  "id": "l2-p21-02",
+  "level": 2,
+  "page": 21,
+  "number": 2,
+  "title": "Berceuse (Khúc hát ru)",
+  "kind": "piece",
+  "tip": "Hãy bắt đầu luyện tập thật chậm rãi, rồi sau đó mới tăng dần tốc độ",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "expression": "Nhẹ nhàng, du dương",
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"(E5/h@3 G5/h@5","lh":"C3/q@5 G3/q@1 E3/q@3 G3/q@1"},
+    {"rh":"E5/h@3 C5/h)","lh":"C3/q@5 G3/q E3/q G3/q"},
+    {"rh":"(D5/h@2 F5/h@4","lh":"F3/q@2 G3/q D3/q@4 G3/q"},
+    {"rh":"E5/h@3 C5/h)","lh":"C3/q@5 G3/q E3/q G3/q"},
+    {"rh":"(E5/h@3 G5/h@5","lh":"C3/q G3/q E3/q G3/q"},
+    {"rh":"E5/h C5/h)","lh":"C3/q G3/q E3/q G3/q"},
+    {"rh":"(D5/h@2 F5/h","lh":"F3/q@2 G3/q D3/q@4 G3/q"},
+    {"rh":"E5/q D5/q C5/h)","lh":"C3/q@5 G3/q C3/h"}
+  ]
+}

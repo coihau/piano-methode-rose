@@ -1,0 +1,32 @@
+{
+  "id": "l4-p43-01",
+  "level": 4,
+  "page": 43,
+  "number": 1,
+  "title": "Aubade printanière (Bình minh xuân ca)",
+  "kind": "piece",
+  "tip": "Nhấn thật sâu các phím đàn",
+  "time": "6/8",
+  "key": "C",
+  "staves": "grand",
+  "pulse": "8",
+  "defaultBpm": 112,
+  "expression": "Duyên dáng",
+  "systemBreaks": [5, 6],
+  "hardSections": [
+    [7, 8]
+  ],
+  "measures": [
+    {"rh":"(C5/q@1 D5/8@2 E5/8@3 G5/8 E5/8)","lh":"C3/8@5 E3/8@3 G3/8@1 C3/8@5 E3/8 G3/8","text":{"lh":"1-2-3-4-5-6"}},
+    {"rh":"(C5/q D5/8 E5/8 G5/8 E5/8)","lh":"C3/8 E3/8 G3/8 C3/8 E3/8 G3/8"},
+    {"rh":"(D5/q E5/8 F5/8 G5/8 F5/8)","lh":"B2/8@5 D3/8@3 G3/8@1 B2/8@5 D3/8 G3/8"},
+    {"rh":"(E5/8 D5/8 C5/8 D5/8 E5/8 D5/8)","lh":"C3/8@5 E3/8 G3/8 B2/8@5 F3/8@2 G3/8@1"},
+    {"rh":"(C5/q D5/8 E5/8 G5/8 E5/8)","lh":"C3/8@5 E3/8 G3/8 C3/8 E3/8 G3/8"},
+    {"rh":"(C5/q D5/8 E5/8 G5/8 E5/8)","lh":"C3/8 E3/8 G3/8 C3/8 E3/8 G3/8"},
+    {"rh":"(D5/8 E5/8 F5/8) (F5/8@4 E5/8 D5/8","lh":"B2/8@5 F3/8 G3/8 B2/8 F3/8 G3/8"},
+    {"rh":"C5/q.) (D5/8@2 E5/8 D5/8","lh":"(C3/8@5 E3/8 C3/8 G3/q.)"},
+    {"rh":"C5/q.) (D5/8@2 E5/8 D5/8)","lh":"(C3/8 E3/8 C3/8 G3/q.)"},
+    {"rh":"(C5/8@1 E5/8@3 G5/8@5 E5/8@3 G5/8@5 E5/8)","lh":"C3/q. G3/q."},
+    {"rh":"C5/q.~ C5/8 R/8 R/8","lh":"C3/q.~ C3/8 R/8 R/8"}
+  ]
+}

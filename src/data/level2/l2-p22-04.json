@@ -1,0 +1,28 @@
+{
+  "id": "l2-p22-04",
+  "level": 2,
+  "page": 22,
+  "number": 4,
+  "title": "Vị trí Sol, bài 4",
+  "subtitle": "Nốt đen và nốt tròn",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(G4/q@1 A4/q B4/q C5/q","lh":"G2/w@5","text":{"lh":"Sol"}},
+    {"rh":"D5/q C5/q B4/q A4/q","lh":"D3/w@1","text":{"lh":"Ré"}},
+    {"rh":"G4/w)","lh":"(G2/q@5 A2/q B2/q C3/q","text":{"lh":"Sol La Si Do"}},
+    {"rh":"D5/w","lh":"D3/q C3/q B2/q A2/q","text":{"lh":"Ré"}},
+    {"rh":"(G4/q@1 B4/q@3 A4/q@2 C5/q@4","lh":"G2/w)"},
+    {"rh":"D5/q@5 B4/q C5/q A4/q","lh":"D3/w"},
+    {"rh":"G4/w@1)","lh":"(G2/q@5 B2/q@3 A2/q@4 C3/q@2"},
+    {"rh":"D5/w@5","lh":"D3/q@1 B2/q@3 C3/q@2 A2/q@4"},
+    {"rh":"G4/w@1","lh":"G2/w)"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "l6-p62-05",
+  "level": 6,
+  "page": 62,
+  "number": 5,
+  "title": "Mi trưởng",
+  "section": "Âm giai chuyển động ngược chiều",
+  "kind": "scale",
+  "tip": "Hãy luyện tập thật kỹ từng âm giai, tránh nâng khuỷu tay lên và tránh co quắp các ngón tay khi vắt qua ngón cái.",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "E",
+  "staves": "grand",
+  "defaultBpm": 66,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"E6/h@5 D#6/q@4 C#6/q@3","lh":"E2/h@5 F#2/q@4 G#2/q@3"},
+    {"rh":"B5/q@2 A5/q@1 G#5/q@3 F#5/q@2","lh":"A2/q@2 B2/q@1 C#3/q@3 D#3/q@2"},
+    {"rh":"E5/h@1 D#5/q@4 C#5/q@3","lh":"E3/h@1 F#3/q@4 G#3/q@3"},
+    {"rh":"B4/q@2 A4/q@1 G#4/q@3 F#4/q@2","lh":"A3/q@2 B3/q@1 C#4/q@3 D#4/q@2"},
+    {"rh":"E4/h@1 F#4/q@2 G#4/q@3","lh":"E4/h@1 D#4/q@4 C#4/q@3"},
+    {"rh":"A4/q@1 B4/q@2 C#5/q@3 D#5/q@4","lh":"B3/q@2 A3/q@1 G#3/q@3 F#3/q@2"},
+    {"rh":"E5/h@1 F#5/q@2 G#5/q@3","lh":"E3/h@1 D#3/q@4 C#3/q@3"},
+    {"rh":"A5/q@1 B5/q@2 C#6/q@3 D#6/q@4","lh":"B2/q@2 A2/q@1 G#2/q@3 F#2/q@2"},
+    {"rh":"E6/w@5","lh":"E2/w@5"}
+  ]
+}

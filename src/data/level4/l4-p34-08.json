@@ -1,0 +1,28 @@
+{
+  "id": "l4-p34-08",
+  "level": 4,
+  "page": 34,
+  "number": 8,
+  "label": "4",
+  "title": "Nốt móc đơn, bài 4",
+  "section": "Bài học về nốt móc đơn",
+  "kind": "exercise",
+  "time": "3/4",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 60,
+  "systemBreaks": [7],
+  "repeatEnd": [7],
+  "hardSections": [
+    [5, 5]
+  ],
+  "measures": [
+    {"rh":"C5/8@1|5 D5/8 E5/8 F5/8 G5/q"},
+    {"rh":"F5/8@4|2 E5/8 D5/8 E5/8 F5/q"},
+    {"rh":"E5/8@3|3 D5/8 C5/8 D5/8 E5/q"},
+    {"rh":"D5/8@2|4 E5/8 F5/8 G5/8 E5/8 D5/8"},
+    {"rh":"C5/8 D5/8 E5/8 G5/8 F5/8 D5/8"},
+    {"rh":"C5/8 D5/8 E5/8 G5/8 F5/8 D5/8"},
+    {"rh":"C5/h."}
+  ]
+}

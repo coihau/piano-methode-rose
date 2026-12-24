@@ -1,0 +1,25 @@
+{
+  "id": "l6-p60-06",
+  "level": 6,
+  "page": 60,
+  "number": 6,
+  "title": "Đối đáp, bài 6",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "3/4",
+  "key": "F",
+  "staves": "grand",
+  "defaultBpm": 76,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(F5/8@1 G5/8@2 A5/q@3 F5/q@1","lh":"R/m"},
+    {"rh":"C6/q@5 A5/q F5/q)","lh":"R/m"},
+    {"rh":"(Bb5/h.@4","lh":"(E3/8@5 F3/8@4 G3/q@3 C4/q@1"},
+    {"rh":"G5/h.@2)","lh":"Bb3/q@2 C4/q@1 Bb3/q@2)"},
+    {"rh":"(F5/8@1 G5/8 A5/q F5/q)","lh":"A3/h.@3"},
+    {"rh":"(Bb5/q@4 G5/q@2 C6/q@5)","lh":"G3/h.@4"},
+    {"rh":"(F5/8@1 G5/8 A5/q G5/q","lh":"(A3/8@3 Bb3/8@2 C4/q@1 Bb3/q@2"},
+    {"rh":"F5/h.@5)","lh":"A3/h.@3)"}
+  ]
+}

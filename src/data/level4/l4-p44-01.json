@@ -1,0 +1,23 @@
+{
+  "id": "l4-p44-01",
+  "level": 4,
+  "page": 44,
+  "number": 1,
+  "title": "Đảo ngón tay qua ngón cái, bài 1",
+  "section": "Đảo ngón tay qua ngón cái",
+  "kind": "exercise",
+  "tip": "Khi đảo các ngón tay qua ngón cái, cần phải giữ cánh tay và cổ tay cố định",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [3],
+  "repeatEnd": [2],
+  "repeatTimes": {"2": 4},
+  "measures": [
+    {"rh":"G4/8@1 A4/8@2 G4/8@1 F#4/8@2 G4/8@1 A4/8@2 G4/8@1 F#4/8@2","lh":"G3/8@1 A3/8@2 G3/8@1 F#3/8@2 G3/8@1 A3/8@2 G3/8@1 F#3/8@2"},
+    {"rh":"G4/q@1 D5/q@5 B4/q@3 D5/q@5","lh":"G3/q@1 D3/q@4 G3/q@1 D3/q@4"},
+    {"rh":"G4/w","lh":"G3/w"}
+  ]
+}

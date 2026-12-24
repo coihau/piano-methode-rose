@@ -1,0 +1,27 @@
+{
+  "id": "l2-p22-05",
+  "level": 2,
+  "page": 22,
+  "number": 5,
+  "title": "Vị trí Sol, bài 5",
+  "subtitle": "Nốt đen và nốt trắng",
+  "section": "Bài học",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"(G4/q@1 B4/q@3 A4/q@2 C5/q@4","lh":"G2/h@5 D3/h@1"},
+    {"rh":"B4/q@3 G4/q A4/q B4/q)","lh":"G2/h D3/h"},
+    {"rh":"(G4/q B4/q A4/q C5/q","lh":"G2/h D3/h"},
+    {"rh":"B4/q A4/q G4/h)","lh":"G2/q D3/q G2/h"},
+    {"rh":"(A4/q@2 C5/q@4 B4/q@3 D5/q@5","lh":"D3/h@1 G2/h@5"},
+    {"rh":"C5/q@4 A4/q B4/q@3 G4/q)","lh":"D3/h G2/h"},
+    {"rh":"(A4/q@2 C5/q B4/q D5/q","lh":"D3/h G2/h"},
+    {"rh":"B4/q A4/q G4/h)","lh":"D3/h G2/h"}
+  ]
+}

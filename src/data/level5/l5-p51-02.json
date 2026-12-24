@@ -1,0 +1,29 @@
+{
+  "id": "l5-p51-02",
+  "level": 5,
+  "page": 51,
+  "number": 2,
+  "title": "Air d'autrefois (Khúc hát ngày xưa)",
+  "kind": "piece",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "Gm",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "expression": "Chậm, trong sáng",
+  "systemBreaks": [6, 6],
+  "measures": [
+    {"rh":"(G4/q@1 D5/q@5) D5/q D5/q","lh":"R/m"},
+    {"rh":"(D5/8 C5/8 Bb4/8 C5/8 D5/h)","lh":"R/m"},
+    {"rh":"R/m","lh":"(G3/q@5 D4/q@1) D4/q D4/q"},
+    {"rh":"R/m","lh":"(D4/8 C4/8 Bb3/8 C4/8 D4/h)"},
+    {"rh":"(G4/q@1 D5/q@5) D5/q D5/q","lh":"(G3+Bb3/q@5+3 D4/q@1 Bb3/q@3 D4/q@1)"},
+    {"rh":"(D5/q@5 C5/8 Bb4/8 A4/h)","lh":"(A3/q@4 D4/q@1 F#3/q@5 D4/q@1)"},
+    {"rh":"(A4/q@2 C5/q@4) C5/q C5/q","lh":"(C4/q@2 D4/q@1 A3/q@4 D4/q@1)"},
+    {"rh":"(C5/q@4 Bb4/8 A4/8 G4/h)","lh":"(G3/q@5 D4/q Bb3/q D4/q)"},
+    {"rh":"(G4/q@1 D5/q) D5/q D5/q","lh":"(G3+Bb3/q@5+3 D4/q Bb3/q D4/q)"},
+    {"rh":"(D5/q C5/8 Bb4/8 A4/h)","lh":"(A3/q@4 D4/q@1 F#3/q@5 D4/q@1)"},
+    {"rh":"(A4/8@2 Bb4/8 C5/8 A4/8 Bb4/8@3 C5/8 D5/8 Bb4/8@3)","lh":"(C4/q@2 D4/q@1 G3/q@5 D4/q@1)"},
+    {"rh":"A4/q@2 (A4/8 Bb4/8 G4/h)","lh":"(F#3+C4/q@5+2 D4/q@1 G3+Bb3/h@5+3)"}
+  ]
+}

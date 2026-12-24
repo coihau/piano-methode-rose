@@ -1,0 +1,27 @@
+{
+  "id": "l4-p40-08",
+  "level": 4,
+  "page": 40,
+  "number": 8,
+  "title": "Nốt ngân dài, bài 8",
+  "section": "Nốt ngân dài",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 66,
+  "expression": "Mỗi tay có 2 nốt ngân dài",
+  "systemBreaks": [9],
+  "measures": [
+    {"rh":"S/w","rh2":"C4+G4/w@1+5|5+1~","text":{"rh":"Đàn mỗi ô nhịp nhiều lần"},"bar":"double"},
+    {"rh":"D4/q@2|4 E4/q@3|3 F4/q@4|2 E4/q@3|3","rh2":"C4+G4/w~","bar":"double"},
+    {"rh":"D4/q F4/q D4/q F4/q","rh2":"C4+G4/w~","bar":"double"},
+    {"rh":"E4/q@3 F4/q E4/q F4/q","rh2":"C4+G4/w~","bar":"double"},
+    {"rh":"D4/q E4/q D4/q E4/q","rh2":"C4+G4/w~","bar":"double"},
+    {"rh":"F4/q E4/q D4/q E4/q","rh2":"C4+G4/w~","bar":"double"},
+    {"rh":"F4/q D4/q F4/q D4/q","rh2":"C4+G4/w~","bar":"double"},
+    {"rh":"E4/q@3 F4/q E4/q F4/q","rh2":"C4+G4/w~","bar":"double"},
+    {"rh":"D4/q E4/q F4/h","rh2":"C4+G4/w","bar":"double"}
+  ]
+}

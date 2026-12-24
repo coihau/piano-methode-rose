@@ -1,0 +1,27 @@
+{
+  "id": "l5-p50-04",
+  "level": 5,
+  "page": 50,
+  "number": 4,
+  "title": "Giãn ngón tay phải, rút ngón tay trái, bài 4",
+  "kind": "exercise",
+  "section": "Bài tập giãn ngón cho tay phải và rút ngón cho tay trái",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "grand",
+  "defaultBpm": 80,
+  "systemBreaks": [5, 5],
+  "measures": [
+    {"rh":"E4/q@1 G4/q@2 C5/q@5 B4/q","lh":"C3/h@5 E3/h@3"},
+    {"rh":"A4/w","lh":"F3/q@2 G3/q@1 F3/q@3 E3/q@4"},
+    {"rh":"F4/q@1 A4/q@2 D5/q@5 C5/q","lh":"D3/h@5 F3/h@3"},
+    {"rh":"B4/w","lh":"G3/q@2 A3/q@1 G3/q@3 F3/q@4"},
+    {"rh":"G4/q@1 B4/q@2 E5/q@5 D5/q","lh":"E3/h@5 G3/h@3"},
+    {"rh":"C5/w","lh":"A3/q@2 B3/q@1 A3/q@3 G3/q@4"},
+    {"rh":"A4/q@1 C5/q@2 F5/q@5 E5/q","lh":"F3/h@5 A3/h@3"},
+    {"rh":"D5/w","lh":"B3/q@2 C4/q@1 B3/q@3 A3/q@4"},
+    {"rh":"B4/q@1 D5/q@2 G5/q@5 F5/q","lh":"G3/h@5 B3/h@3"},
+    {"rh":"E5/q D5/q C5/h","lh":"C4/q@2 G3/q@5 C4/h@2"}
+  ]
+}

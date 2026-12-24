@@ -1,0 +1,29 @@
+{
+  "id": "l6-p64-10",
+  "level": 6,
+  "page": 64,
+  "number": 10,
+  "title": "Mi♭ trưởng",
+  "subtitle": "3♭",
+  "section": "Âm giai trưởng có dấu ♭",
+  "kind": "scale",
+  "time": "4/4",
+  "hideTimeSig": true,
+  "hideBarlines": true,
+  "key": "Eb",
+  "staves": "grand",
+  "defaultBpm": 60,
+  "systemBreaks": [9],
+  "repeatEnd": [8],
+  "measures": [
+    {"rh":"Eb4/h@2 F4/q@1 G4/q","lh":"Eb3/h@3 F3/q G3/q@1"},
+    {"rh":"Ab4/q Bb4/q@4 C5/q@1 D5/q","lh":"Ab3/q@4 Bb3/q C4/q D4/q@1"},
+    {"rh":"Eb5/h@3 F5/q@1 G5/q","lh":"Eb4/h@3 F4/q G4/q@1"},
+    {"rh":"Ab5/q Bb5/q@4 C6/q@1 D6/q","lh":"Ab4/q@4 Bb4/q C5/q D5/q@1"},
+    {"rh":"Eb6/h@3 D6/q@2 C6/q@1","lh":"Eb5/h@3 D5/q@1 C5/q"},
+    {"rh":"Bb5/q@4 Ab5/q G5/q F5/q@1","lh":"Bb4/q Ab4/q@4 G4/q@1 F4/q"},
+    {"rh":"Eb5/h@3 D5/q C5/q@1","lh":"Eb4/h@3 D4/q@1 C4/q"},
+    {"rh":"Bb4/q@4 Ab4/q G4/q F4/q","lh":"Bb3/q Ab3/q@4 G3/q@1 F3/q"},
+    {"rh":"Eb4/w@2","lh":"Eb3/w@3"}
+  ]
+}

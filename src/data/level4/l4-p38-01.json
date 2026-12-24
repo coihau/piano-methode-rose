@@ -1,0 +1,22 @@
+{
+  "id": "l4-p38-01",
+  "level": 4,
+  "page": 38,
+  "number": 1,
+  "title": "Dấu chấm dôi, bài tập tiết tấu 1",
+  "section": "Bài tập tiết tấu",
+  "kind": "exercise",
+  "tip": "Hãy nhấn mạnh nốt có chấm và giữ thật đúng nhịp",
+  "time": "3/4",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 80,
+  "systemBreaks": [4],
+  "repeatEnd": [4],
+  "measures": [
+    {"rh":"C5/q.@1|5 D5/8 E5/q","text":{"lh":"Đếm: 1 - 2 - 3 -"}},
+    {"rh":"F5/q.@4|2 G5/8 F5/q"},
+    {"rh":"E5/q. D5/8 E5/q"},
+    {"rh":"C5/q G5/q E5/q"}
+  ]
+}

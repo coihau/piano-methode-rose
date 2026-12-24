@@ -87,10 +87,12 @@ export function LessonSwitcher({ current, target, onOpen }: Props) {
                       const body = (
                         <>
                           <span className="drawer-ref">
-                            {l.page}-{l.number}
+                            {l.page}-{l.label ?? l.number}
                           </span>
-                          <span className="drawer-title" title={l.title}>
+                          <span className="drawer-title" title={l.subtitle ? `${l.title} — ${l.subtitle}` : l.title}>
                             {l.title}
+                            {l.kind === 'duet' && <span className="drawer-tag">2 người</span>}
+                            {l.kind === 'scale' && <span className="drawer-tag">âm giai</span>}
                           </span>
                           <span className="drawer-score">{hasNotes(l) ? (best ?? '–') : 'Đang chép nốt'}</span>
                         </>

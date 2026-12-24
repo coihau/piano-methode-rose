@@ -10,7 +10,7 @@ export function LevelSelect() {
   return (
     <main className="page levels-page">
       <h1 className="page-title">Chọn trình độ</h1>
-      <p className="lede">Mỗi trình độ là một phần của sách Methode Rose. Hiện app có trình độ 3.</p>
+      <p className="lede">Mỗi trình độ là một phần của sách Methode Rose. Hiện app có đủ trình độ 0–6.</p>
 
       <div className="level-staff">
         <svg className="staff-lines" viewBox={`0 0 1000 ${BOTTOM_LINE + 40}`} preserveAspectRatio="none" aria-hidden="true">

@@ -1,0 +1,25 @@
+{
+  "id": "l2-p22-02",
+  "level": 2,
+  "page": 22,
+  "number": 2,
+  "title": "Vị trí Sol, bài 2",
+  "section": "Bài tập",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "C",
+  "staves": "single",
+  "defaultBpm": 72,
+  "systemBreaks": [8],
+  "measures": [
+    {"rh":"G4/q@1 B4/q@3|3 A4/q G4/q"},
+    {"rh":"A4/q@2|4 C5/q@4|2 B4/q A4/q"},
+    {"rh":"B4/q@3|3 D5/q@5|1 C5/q B4/q"},
+    {"rh":"A4/q@2|4 C5/q@4|2 B4/q A4/q"},
+    {"rh":"G4/q B4/q A4/q G4/q"},
+    {"rh":"A4/q C5/q B4/q A4/q"},
+    {"rh":"B4/q D5/q C5/q A4/q"},
+    {"rh":"G4/q B4/q G4/h"}
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "l4-p40-07",
+  "level": 4,
+  "page": 40,
+  "number": 7,
+  "title": "Dấu giáng, bài học 7",
+  "section": "Bài học về dấu giáng (Si♭)",
+  "kind": "exercise",
+  "time": "4/4",
+  "timeSymbol": "C",
+  "key": "F",
+  "staves": "grand",
+  "defaultBpm": 72,
+  "systemBreaks": [5, 6],
+  "measures": [
+    {"rh":"F4/q@1 A4/8@3 G4/8 F4/q A4/8@3 Bb4/8!@4","lh":"F3/q@5 C4/q@1 A3/q@3 C4/q@1"},
+    {"rh":"C5/8@5 Bb4/8@4 A4/8@3 Bb4/8 C5/q@5 A4/q","lh":"F3/q@5 C4/q A3/q@3 C4/q"},
+    {"rh":"C5/q Bb4/8 A4/8 G4/q@2 A4/8 G4/8","lh":"E3/q@5 C4/q@1 Bb3/q!@2 C4/q@1"},
+    {"rh":"F4/q@1 G4/8 A4/8 G4/h@2","lh":"F3/q@5 C4/q@1 E3/q@5 C4/q@1"},
+    {"rh":"F4/q@1 A4/8 G4/8 F4/q A4/8@3 Bb4/8@4","lh":"F3/q@5 C4/q A3/q@3 C4/q"},
+    {"rh":"C5/8@5 Bb4/8@4 A4/8@3 Bb4/8@4 C5/q A4/q","lh":"F3/q@5 C4/q A3/q C4/q"},
+    {"rh":"C5/q@5 Bb4/8@4 A4/8@3 G4/8@2 Bb4/8@4 A4/8@3 G4/8","lh":"E3/q@5 C4/q@1 Bb3/q@2 C4/q@1"},
+    {"rh":"F4/q@1 A4/q@3 (G4/8@2 A4/8@3 G4/8 A4/8)","lh":"A3/q@3 C4/q@1 (Bb3/8@2 C4/8@1 Bb3/8 C4/8)"},
+    {"rh":"F4/q@1 A4/q@3 (G4/8@2 A4/8@3 G4/8 A4/8)","lh":"A3/q@3 C4/q@1 (Bb3/8@2 C4/8@1 Bb3/8 C4/8)"},
+    {"rh":"F4/q@1 A4/q@3 C5/q A4/q","lh":"A3/q@3 C4/q@1 A3/q C4/q"},
+    {"rh":"F4/q A4/q F4/h","lh":"A3/q C4/q A3/h"}
+  ]
+}

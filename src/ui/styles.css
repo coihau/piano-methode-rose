@@ -2169,3 +2169,96 @@ a.drawer-row.current:hover {
     opacity: 0;
   }
 }
+
+/* ---------- Ký hiệu và chữ mới của dữ liệu v2 ---------- */
+.sheet .dyn {
+  font: italic 700 16px Georgia, 'Times New Roman', serif;
+  fill: var(--ink);
+}
+.sheet .mark-text {
+  font: italic 500 12px var(--font);
+  fill: var(--ink-2);
+}
+.sheet .volta-label {
+  font: 600 12px var(--font);
+  fill: var(--ink);
+}
+.sheet .part-label {
+  font: 700 11px var(--font);
+  fill: var(--ink-2);
+}
+.sheet .segno-symbol,
+.sheet .coda-symbol {
+  font: 400 22px 'Segoe UI Symbol', 'Noto Music', serif;
+  fill: var(--ink);
+}
+.sheet .hairpin {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+}
+.sheet .slur,
+.sheet .tie {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}
+.sheet .volta-line {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.lesson-section {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--rose-deep);
+}
+.lesson-subtitle {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.lesson-duet {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--rose);
+  background: var(--rose-soft);
+  border-radius: var(--radius-s);
+  font-size: 14px;
+}
+.lesson-tip {
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-style: italic;
+}
+.drawer-tag {
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--rose-soft);
+  color: var(--rose-deep);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.play-section {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--rose-deep);
+}
+.play-subtitle {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.play-duet {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}

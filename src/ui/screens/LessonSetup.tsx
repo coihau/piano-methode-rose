@@ -3,9 +3,10 @@ import { getLesson, hasNotes, writtenMeasureCount } from '../../data/index.ts';
 import type { Difficulty, Hand, PlayMode } from '../../data/types.ts';
 import { BPM_MAX, BPM_MIN, rampStartBpm, TIMING_WINDOW_MS } from '../../engine/config.ts';
 import { clampRange, defaultLoopRange, type LoopRange } from '../../engine/loop.ts';
-import { playedMeasureCount } from '../../engine/timeline.ts';
+import { playedMeasureCount, pulseOf, PULSE_NAME } from '../../engine/timeline.ts';
 import { audioEngine } from '../../audio/AudioEngine.ts';
 import { initialBpm } from '../../play/tempo.ts';
+import { keyName } from '../../music/notes.ts';
 import { getBestScore, getLoopRange, setLastBpm, setLoopRange } from '../../storage/storage.ts';
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { LoopRangeField } from '../components/LoopRangeField.tsx';
@@ -52,7 +53,6 @@ const DIFFICULTIES: { value: Difficulty; label: string }[] = [
   { value: 'hard', label: 'Khó' },
 ];
 
-const KEY_NAMES = { C: 'Đô trưởng', G: 'Sol trưởng' } as const;
 
 function clampBpm(n: number): number {
   return Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(n)));
@@ -86,6 +86,19 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
   };
   const written = writtenMeasureCount(lesson);
   const played = playedMeasureCount(lesson);
+  const pulseName = PULSE_NAME[pulseOf(lesson)];
+  const kindName =
+    lesson.kind === 'duet'
+      ? 'Bài 2 người đàn'
+      : lesson.kind === 'scale'
+        ? 'Âm giai'
+        : lesson.kind === 'piece'
+          ? 'Bài trình diễn'
+          : lesson.kind === 'exercise'
+            ? 'Bài tập'
+            : null;
+  const duetLabel = lesson.duet?.label ?? 'Thầy';
+  const studentLabel = lesson.duet?.studentLabel ?? 'Trò';
 
   return (
     <main className="page setup-page">
@@ -97,13 +110,22 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
             </a>
             <LessonSwitcher current={lesson} target="setup" />
           </div>
+          {lesson.section && <p className="lesson-section">{lesson.section}</p>}
           <p className="lesson-source">
-            Trang {lesson.page}, bài {lesson.number}
+            Trang {lesson.page}
+            {lesson.pageEnd && lesson.pageEnd !== lesson.page ? `–${lesson.pageEnd}` : ''}, bài {lesson.number}
+            {lesson.label ? ` (${lesson.label})` : ''}
           </p>
           <h1 id="lesson-title" className="page-title">
             {lesson.title}
           </h1>
+          {lesson.subtitle && <p className="lesson-subtitle">{lesson.subtitle}</p>}
           {lesson.expression && <p className="expression">{lesson.expression}</p>}
+          {lesson.duet && (
+            <p className="lesson-duet">
+              Bài 2 người đàn: app đánh phần {duetLabel} (đệm), bạn đánh phần {studentLabel}.
+            </p>
+          )}
 
           <dl className="facts">
             <div>
@@ -112,12 +134,18 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
             </div>
             <div>
               <dt>Giọng</dt>
-              <dd>{KEY_NAMES[lesson.key]}</dd>
+              <dd>{keyName(lesson.key)}</dd>
             </div>
             <div>
               <dt>Khuông</dt>
               <dd>{lesson.staves === 'single' ? 'Khuông đơn, hai tay đọc chung' : 'Khuông đôi'}</dd>
             </div>
+            {kindName && (
+              <div>
+                <dt>Loại</dt>
+                <dd>{kindName}</dd>
+              </div>
+            )}
             <div>
               <dt>Số ô</dt>
               <dd>
@@ -144,6 +172,7 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               ))}
             </tbody>
           </table>
+          {lesson.tip && <p className="lesson-tip">{lesson.tip}</p>}
         </section>
 
         <section className="setup-form" aria-label="Thiết lập">
@@ -157,7 +186,7 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               </button>
               <output className="tempo-value" htmlFor="bpm-range">
                 {bpm}
-                <small>nốt đen mỗi phút</small>
+                <small>{pulseName} mỗi phút</small>
               </output>
               <button type="button" className="btn step" onClick={() => changeBpm(bpm + 4)} aria-label="Nhanh hơn">
                 +
