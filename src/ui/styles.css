@@ -1898,11 +1898,6 @@ a.drawer-row.current:hover {
   gap: 10px 24px;
 }
 /* Nền các ô của đoạn lặp trên sheet. */
-/* Không viền, không trong suốt: các ô liền nhau thành một dải, không lộ vạch ở chỗ giáp nhau. */
-.sheet .loop-zone {
-  fill: color-mix(in srgb, var(--rose-soft) 55%, var(--sheet));
-  stroke: none;
-}
 /* Nghe mẫu: nốt đang vang sáng xanh như nốt bấm đúng. */
 .sheet .fb-sound {
   --fb: var(--note-ok);
@@ -2147,4 +2142,12 @@ a.drawer-row.current:hover {
 /* Không chấm (tạm dừng, chuẩn bị): bấm trúng phím gợi ý chỉ tô xám, không xanh như bấm đúng. */
 .piano.hinting.idle .piano-key.white.hint.on {
   background: #cfd2de;
+}
+
+.staff-gap-scale {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--ink-2);
 }

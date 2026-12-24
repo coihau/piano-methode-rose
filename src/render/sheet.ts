@@ -25,7 +25,8 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const SPACE = 10;
 const TOP_PAD = 52; // chỗ cho số ngón tay phải, dấu luyến, FIN/D.C.
 const BOTTOM_PAD = 48; // chỗ cho số ngón tay trái
-const STAFF_GAP = 32; // từ dòng dưới khuông Sol tới dòng trên khuông Fa (đủ cho Đô4 tay phải có dòng kẻ phụ)
+/** Khoảng cách từ dòng dưới khuông Sol tới dòng trên khuông Fa (người dùng tự chỉnh). Nhỏ hơn 20 thì Đô4 hai khuông có thể chạm nhau. */
+export const STAFF_GAP = { min: 10, max: 60, step: 2, default: 24 } as const;
 const SYSTEM_GAP = 14;
 const LEFT = 30;
 const RIGHT = 8;
@@ -79,6 +80,8 @@ export type SheetOptions = {
   showFingering: boolean;
   /** Tay không chơi (tô xám). */
   grayHand?: HandId | null;
+  /** Khoảng cách giữa khuông Sol và khuông Fa (đơn vị của sheet, khe khuông = 10). */
+  staffGap?: number;
 };
 
 const KEY_SHARPS: Record<Lesson['key'], Partial<Record<Step, number>>> = { C: {}, G: { F: 1 } };
@@ -121,7 +124,8 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
   const scale = Math.min(1.6, Math.max(1, opts.width / 1000));
   const width = opts.width / scale;
   const grand = lesson.staves === 'grand';
-  const systemHeight = grand ? TOP_PAD + 4 * SPACE + STAFF_GAP + 4 * SPACE + BOTTOM_PAD : TOP_PAD + 4 * SPACE + BOTTOM_PAD;
+  const staffGap = Math.min(STAFF_GAP.max, Math.max(STAFF_GAP.min, opts.staffGap ?? STAFF_GAP.default));
+  const systemHeight = grand ? TOP_PAD + 4 * SPACE + staffGap + 4 * SPACE + BOTTOM_PAD : TOP_PAD + 4 * SPACE + BOTTOM_PAD;
 
   // Chia ô theo dòng nhạc; ô lấy đà nằm đầu dòng đầu tiên.
   const systemsMeasures: ParsedMeasure[][] = [];
@@ -155,7 +159,7 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
     const sysTop = sys * (systemHeight + SYSTEM_GAP);
     const trebleTopLine = sysTop + TOP_PAD;
     const trebleY = trebleTopLine - 4 * SPACE; // y của Stave tính cả khoảng trống phía trên
-    const bassY = trebleY + 4 * SPACE + STAFF_GAP;
+    const bassY = trebleY + 4 * SPACE + staffGap;
 
     // Đo bề rộng phần đầu dòng (khóa, hóa biểu, số chỉ nhịp).
     const beginWidth = (idx: number) => {

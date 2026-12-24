@@ -134,10 +134,9 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         singleStaffLhOctaves: lhOctaves,
         strictWrong: settings.strictWrong,
       });
-      if (loopMode) feedback.current.markMeasures(timeline.played.map((p) => p.measure));
       setLayoutReady(true);
     },
-    [lesson, timeline, hands, lhOctaves, settings.strictWrong, loopMode],
+    [lesson, timeline, hands, lhOctaves, settings.strictWrong],
   );
 
   // Mỗi lượt chơi là một phiên mới; thiết lập được chốt lúc bắt đầu.
@@ -534,6 +533,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             lesson={lesson}
             timeline={timeline}
             showFingering={settings.showFingering}
+            staffGap={settings.staffGap}
             grayHand={settings.hand === 'both' ? null : settings.hand === 'rh' ? 'lh' : 'rh'}
             onLayout={onLayout}
           />

@@ -89,8 +89,6 @@ export class SheetFeedback {
   private readonly glowed = new Set<number>();
   /** Nghe mẫu: id các nốt đang vang. */
   private sounding = new Set<string>();
-  /** Lặp đoạn: nền các ô của đoạn. */
-  private readonly zone: SVGGElement;
 
   constructor(
     private readonly layout: SheetLayout,
@@ -105,8 +103,6 @@ export class SheetFeedback {
     this.layer = el('g', { class: 'feedback' });
     this.under = el('g', { class: 'feedback-under' });
     this.cursor = el('line', { class: 'cursor', visibility: 'hidden' });
-    this.zone = el('g', { class: 'loop-zones' });
-    this.under.appendChild(this.zone);
     layout.svg.insertBefore(this.under, layout.svg.firstChild);
     layout.svg.appendChild(this.layer);
     layout.svg.appendChild(this.cursor);
@@ -202,18 +198,6 @@ export class SheetFeedback {
     }
     for (const id of this.sounding) if (!ids.has(id)) this.layout.notes.get(id)?.el?.classList.remove('fb-sound');
     this.sounding = ids;
-  }
-
-  /** Lặp đoạn: tô nền các ô của đoạn. */
-  markMeasures(measures: Iterable<number>): void {
-    this.zone.replaceChildren();
-    for (const m of measures) {
-      const geom = this.layout.measures.get(m);
-      if (!geom) continue;
-      const top = geom.staves[0].top - 16;
-      const bottom = geom.staves[geom.staves.length - 1].bottom + 16;
-      this.zone.appendChild(el('rect', { x: geom.x0, y: top, width: geom.x1 - geom.x0, height: bottom - top, class: 'loop-zone' }));
-    }
   }
 
   /** Đặt con trỏ tại phách `beat` (tính từ đầu bài). Trả về dòng nhạc đang chứa con trỏ. */
