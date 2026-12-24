@@ -25,6 +25,8 @@ Web MIDI chỉ chạy trên `localhost` hoặc HTTPS. Khi chưa có đàn, bật
 
 Màn "Kiểm tra đàn" (`#/midi-test`) có khuông nhạc đôi: mỗi phím bấm hiện thành một nốt, kèm tên nốt. Nốt từ Đô4 trở lên nằm ở khuông Sol, thấp hơn nằm ở khuông Fa. Các phím bấm cùng lúc thành hợp âm. Bàn phím ảo trên màn này bấm được bằng chuột hoặc cảm ứng (chạm nhiều ngón, vuốt qua các phím) và luôn có tiếng. Bước kiểm tra Đô giữa chỉ tính phím bấm từ đàn hoặc bàn phím máy tính.
 
+Nút "Các bài" ở màn thiết lập và màn chơi mở panel danh sách bài cùng trình độ để chuyển nhanh. Ở màn chơi, mở panel thì bài đang chơi tạm dừng; chọn bài khác thì bài đó bắt đầu ngay với thiết lập hiện tại.
+
 ## Đối chiếu nốt với sách (chỉ lúc phát triển)
 
 Cần Python 3 với `pypdf`, `pillow` và `numpy`, cùng file sách ở `source/METHODE_ROSE_-_FULL_-_THAIKEYBOARD.pdf`.

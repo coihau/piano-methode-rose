@@ -7,6 +7,7 @@ import { PlaySession, type SessionResult, type SessionView } from '../../play/se
 import { SheetFeedback } from '../../render/feedback.ts';
 import type { SheetLayout } from '../../render/sheet.ts';
 import { getLastBpm, getLatencyOffsetMs, recordScore } from '../../storage/storage.ts';
+import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { SheetView } from '../components/SheetView.tsx';
 import { useMidi, useSettings } from '../hooks.ts';
 import { href, navigate } from '../router.ts';
@@ -143,6 +144,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         <button type="button" className="btn ghost" onClick={() => navigate(href.setup(lesson.id))}>
           Thoát
         </button>
+        <LessonSwitcher current={lesson} target="play" onOpen={() => session.current?.pause('user')} />
         <div className="play-title">
           <h1>{lesson.title}</h1>
           <p>

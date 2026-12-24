@@ -5,6 +5,7 @@ import { BPM_MAX, BPM_MIN, TIMING_WINDOW_MS } from '../../engine/config.ts';
 import { playedMeasureCount } from '../../engine/timeline.ts';
 import { audioEngine } from '../../audio/AudioEngine.ts';
 import { getBestScore, getLastBpm, setLastBpm } from '../../storage/storage.ts';
+import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { useSettings } from '../hooks.ts';
 import { href, navigate } from '../router.ts';
@@ -57,9 +58,12 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
 
   return (
     <main className="page setup-page">
-      <a className="back" href={href.level(lesson.level)}>
-        Trình độ {lesson.level}
-      </a>
+      <div className="setup-nav">
+        <a className="back" href={href.level(lesson.level)}>
+          Trình độ {lesson.level}
+        </a>
+        <LessonSwitcher current={lesson} target="setup" />
+      </div>
 
       <div className="setup-grid">
         <section className="lesson-card" aria-labelledby="lesson-title">
