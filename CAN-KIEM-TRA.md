@@ -35,6 +35,9 @@ Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần �
     - Màu xanh của nốt đúng đổi sang #36a34a cho gần màu Simpia.
     - Màn kết quả không hiện quầng sáng hay chấm bấm nhầm.
     - Khác Simpia: trong video, nốt bị bấm nhầm vẫn giữ màu đen. App vẫn tô đỏ nốt đó theo yêu cầu trước của bạn.
+- [x] **Bỏ mũi tên sớm/muộn và vạch ngắn/dài (24/12/2026):** đặc tả mục 8 có mũi tên ◂/▸ cạnh nốt bấm sớm/muộn và vạch "ngắn"/"dài" dưới nốt giữ phím sai trường độ. Nay sheet không vẽ cả hai: nốt đúng cao độ vẫn chỉ xanh. Việc chấm không đổi:
+  - Sớm/muộn và ngắn/dài vẫn bị trừ điểm, vẫn tính vào tỉ lệ nhịp và tỉ lệ trường độ.
+  - Vẫn ghi trong chú thích khi rê chuột lên nốt và trong danh sách lỗi ở màn kết quả.
 
 ## Các quy tắc chấm mình đã chọn (đặc tả chưa nói rõ)
 

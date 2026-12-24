@@ -1,5 +1,4 @@
-// Lớp phản hồi vẽ đè lên sheet: màu nốt (xanh đúng, đỏ sai nốt, cam bỏ lỡ), mũi tên sớm/muộn,
-// vạch "ngắn"/"dài" và con trỏ. Hiệu ứng lúc bấm phím làm theo cách Simpia hiển thị:
+// Lớp phản hồi vẽ đè lên sheet: màu nốt (xanh đúng, đỏ sai nốt, cam bỏ lỡ) và con trỏ. Hiệu ứng lúc bấm phím làm theo cách Simpia hiển thị:
 // bấm đúng thì nốt chuyển xanh kèm quầng sáng loang ra rồi tắt; bấm nhầm thì một chấm tròn xanh
 // hiện ở cao độ đã bấm, ngay cột của nốt đang cần bấm, rồi tắt, không để lại vết.
 // Tất cả nằm trong nhóm SVG riêng, chia theo ô để xóa khi chơi lại ô đó ở lượt sau.
@@ -265,13 +264,14 @@ export class SheetFeedback {
     note.el?.classList.remove(...HEAD_CLASSES);
     if (head) note.el?.classList.add(head);
 
-    for (const { e, r, v } of entries) {
-      const dy = this.single ? (e.hand === 'rh' ? -9 : 9) : 0;
-      // Khuông đơn, hai tay khác nhau: chấm nhỏ phía tay đó (trên = phải, dưới = trái).
-      if (this.single && this.hands.size > 1 && head !== 'fb-hit' && head !== 'fb-missed' && v !== 'pending') {
+    // Sớm/muộn và ngắn/dài không vẽ gì trên sheet, chỉ ghi trong chú thích và trừ điểm.
+    // Khuông đơn, hai tay khác nhau: chấm nhỏ phía tay đó (trên = phải, dưới = trái).
+    if (this.single && this.hands.size > 1 && head !== 'fb-hit' && head !== 'fb-missed') {
+      for (const { e, v } of entries) {
+        if (v === 'pending') continue;
+        const dy = e.hand === 'rh' ? -9 : 9;
         g.appendChild(el('circle', { cx: note.x, cy: note.y + dy, r: 2.6, class: `side-${v}` }));
       }
-      if (v === 'hit') this.drawDetails(g, note, r, dy, e.hand);
     }
   }
 
@@ -290,17 +290,6 @@ export class SheetFeedback {
     return ys;
   }
 
-  /** Mũi tên sớm/muộn và vạch "ngắn"/"dài". */
-  private drawDetails(g: SVGGElement, note: NoteGeom, r: NoteResult, dy: number, hand: HandId): void {
-    const off = note.headWidth * 0.5 + 6;
-    if (r.timing === 'early') g.appendChild(text(note.x - off, note.y + dy + 3.5, '◂', 'timing', 'end'));
-    if (r.timing === 'late') g.appendChild(text(note.x + off, note.y + dy + 3.5, '▸', 'timing', 'start'));
-    if (r.release === 'short' || r.release === 'long') {
-      const by = note.y + dy + (hand === 'rh' && this.single ? -9 : 9);
-      g.appendChild(el('rect', { x: note.x - 7, y: by - 1.2, width: 14, height: 2.4, rx: 1, class: 'dur-bar' }));
-      g.appendChild(text(note.x + 9, by + 3, r.release === 'short' ? 'ngắn' : 'dài', 'dur-text', 'start'));
-    }
-  }
 }
 
 export function isPerfect(r: NoteResult): boolean {

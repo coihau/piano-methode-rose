@@ -1038,17 +1038,6 @@ a.level-link:hover .level-name {
   }
 }
 
-.sheet .timing {
-  font: 700 11px var(--font);
-  fill: var(--note-ok);
-}
-.sheet .dur-bar {
-  fill: #e07b00;
-}
-.sheet .dur-text {
-  font: 600 8px var(--font);
-  fill: #b86200;
-}
 .sheet .hit-area {
   fill: transparent;
   cursor: help;
