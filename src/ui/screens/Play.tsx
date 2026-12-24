@@ -16,6 +16,7 @@ import { applyTempoRamp, initialBpm, type RampOutcome } from '../../play/tempo.t
 import { WaitSession, type WaitResult, type WaitView } from '../../play/waitSession.ts';
 import { SheetFeedback } from '../../render/feedback.ts';
 import type { SheetLayout } from '../../render/sheet.ts';
+import { systemScrollTop } from '../../render/sheetScroll.ts';
 import { getLatencyOffsetMs, getLoopRange, recordScore, setLastBpm, setLoopRange } from '../../storage/storage.ts';
 import { DebugPanel } from '../components/DebugPanel.tsx';
 import { HintKeyboard, hintMap, hintSignature } from '../components/HintKeyboard.tsx';
@@ -105,8 +106,9 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const scrollToSystem = useCallback((system: number) => {
     const layout = layoutRef.current;
     const box = scroller.current;
-    const sys = layout?.systems[system];
-    if (layout && box && sys) box.scrollTo({ top: Math.max(0, sys.top * layout.scale - 8), behavior: 'smooth' });
+    if (!layout || !box) return;
+    const top = systemScrollTop(layout.systems, system, layout.scale, box.clientHeight);
+    if (top !== null) box.scrollTo({ top, behavior: 'smooth' });
   }, []);
 
   // Khung xanh quanh sheet nháy theo tiếng click (metronome, đếm vào).
@@ -545,6 +547,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             timeline={timeline}
             showFingering={settings.showFingering}
             zoom={settings.sheetZoom}
+            widthPercent={settings.sheetWidth}
             grayHand={settings.hand === 'both' ? null : settings.hand === 'rh' ? 'lh' : 'rh'}
             onLayout={onLayout}
           />

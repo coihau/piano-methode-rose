@@ -120,6 +120,7 @@ export type Settings = {
   debug: boolean; // chế độ gỡ lỗi: nhật ký giải thích vì sao mỗi phím bấm được tính đúng hay sai
   muted: boolean; // màn chơi: tắt âm thanh của app
   sheetZoom: number; // cỡ sheet (%), xem SHEET_ZOOM trong render/sheet.ts
+  sheetWidth: number; // chiều ngang sheet (%), xem SHEET_WIDTH trong render/sheet.ts
   startOnKey: boolean; // theo tempo, lặp đoạn: chờ bấm một phím đàn rồi mới đếm vào
 };
 
@@ -143,6 +144,7 @@ export const DEFAULT_SETTINGS: Settings = {
   debug: false,
   startOnKey: true,
   sheetZoom: 100,
+  sheetWidth: 100,
   muted: false,
 };
 

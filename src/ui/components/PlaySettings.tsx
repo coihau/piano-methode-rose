@@ -3,6 +3,7 @@ import type { Difficulty, Lesson, PlayMode } from '../../data/types.ts';
 import { BPM_MAX, BPM_MIN } from '../../engine/config.ts';
 import type { Settings } from '../../storage/storage.ts';
 import { Segmented } from './Segmented.tsx';
+import { SheetWidthField } from './SheetWidthField.tsx';
 import { SheetZoomField } from './SheetZoomField.tsx';
 
 const MODES: { value: PlayMode; label: string }[] = [
@@ -36,7 +37,7 @@ type Props = {
   /** Áp dụng tempo và các thiết lập cần chơi lại. */
   onApply: (bpm: number, patch: Partial<RunSettings>) => void;
   /** Thiết lập chỉ ảnh hưởng hiển thị: đổi ngay, không chơi lại. */
-  onInstant: (patch: Partial<Pick<Settings, 'showFingering' | 'keyboardHint' | 'sheetZoom'>>) => void;
+  onInstant: (patch: Partial<Pick<Settings, 'showFingering' | 'keyboardHint' | 'sheetZoom' | 'sheetWidth'>>) => void;
   onClose: () => void;
 };
 
@@ -136,6 +137,7 @@ export function PlaySettings({ lesson, settings, bpm, onApply, onInstant, onClos
             />
           )}
           <SheetZoomField value={settings.sheetZoom} onChange={(sheetZoom) => onInstant({ sheetZoom })} />
+          <SheetWidthField value={settings.sheetWidth} onChange={(sheetWidth) => onInstant({ sheetWidth })} />
         </div>
 
         <div className="ps-col ps-switches">

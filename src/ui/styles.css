@@ -1056,6 +1056,7 @@ a.drawer-row.current:hover {
 }
 .sheet svg {
   display: block;
+  margin: 0 auto;
 }
 .sheet .finger {
   font: 700 11px var(--font);
@@ -1197,9 +1198,8 @@ a.drawer-row.current:hover {
   gap: 12px;
   min-height: 0;
   width: 100%;
-  max-width: 1440px;
   margin: 0 auto;
-  padding: 10px 24px 12px;
+  padding: 10px 16px 12px;
 }
 .play-main {
   flex: 1;
@@ -1283,7 +1283,7 @@ a.drawer-row.current:hover {
 .sheet-scroller {
   flex: 1;
   min-height: 0;
-  overflow-y: auto;
+  overflow: auto;
   background: var(--sheet);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);

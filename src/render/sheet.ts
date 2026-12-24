@@ -38,6 +38,8 @@ const STAFF_GAP = 30;
 const PART_GAP = 58;
 /** Cỡ sheet (%) người dùng tự chỉnh: nhỏ hơn thì cả sheet thấp lại (nốt, khuông, khoảng cách đều nhỏ đi), ô nhịp giãn ngang. */
 export const SHEET_ZOOM = { min: 50, max: 150, step: 5, default: 100 } as const;
+/** Chiều ngang sheet (%): lớn hơn 100 thì sheet rộng ra và cuộn ngang được, nhỏ hơn thì hẹp lại. */
+export const SHEET_WIDTH = { min: 50, max: 150, step: 5, default: 100 } as const;
 const SYSTEM_GAP = 18;
 const LEFT = 30;
 const RIGHT = 8;
@@ -108,6 +110,8 @@ export type SheetOptions = {
   grayHand?: HandId | null;
   /** Cỡ sheet (%), xem SHEET_ZOOM. */
   zoom?: number;
+  /** Chiều ngang sheet (%), xem SHEET_WIDTH. */
+  widthPercent?: number;
 };
 
 type Part = 'student' | 'teacher';
@@ -301,8 +305,10 @@ function curvePath(x1: number, y1: number, x2: number, y2: number, dir: 'above' 
 export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Timeline, opts: SheetOptions): SheetLayout {
   container.innerHTML = '';
   const zoom = Math.min(SHEET_ZOOM.max, Math.max(SHEET_ZOOM.min, opts.zoom ?? SHEET_ZOOM.default)) / 100;
+  const widthPercent =
+    Math.min(SHEET_WIDTH.max, Math.max(SHEET_WIDTH.min, opts.widthPercent ?? SHEET_WIDTH.default)) / 100;
   const scale = Math.min(1.6, Math.max(1, opts.width / 1000)) * zoom;
-  const width = opts.width / scale;
+  const width = (opts.width * widthPercent) / scale;
   const grand = lesson.staves === 'grand';
   const duetLesson: DuetPart | undefined = lesson.duet && timeline.duet ? lesson.duet : undefined;
   const duetGrand = duetLesson?.staves === 'grand';
