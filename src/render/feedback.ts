@@ -212,11 +212,11 @@ export class SheetFeedback {
   setCursor(beat: number): number | null {
     const pos = this.locate(beat);
     if (!pos) return null;
-    const sys = this.layout.systems[pos.geom.system];
+    const staves = pos.geom.staves;
     this.cursor.setAttribute('x1', String(pos.x));
     this.cursor.setAttribute('x2', String(pos.x));
-    this.cursor.setAttribute('y1', String(sys.top + 18));
-    this.cursor.setAttribute('y2', String(sys.bottom - 14));
+    this.cursor.setAttribute('y1', String(staves[0].top - 12));
+    this.cursor.setAttribute('y2', String(staves[staves.length - 1].bottom + 12));
     this.cursor.setAttribute('visibility', 'visible');
     return pos.geom.system;
   }

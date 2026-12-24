@@ -108,12 +108,12 @@ function measureWeight(m: ParsedMeasure): number {
 }
 
 /** Vạch nhịp cuối ô và kiểu nối giữa hai khuông. */
-function endBar(lesson: Lesson, num: number, last: number): { bar: BarlineType; conn: StaveConnectorType } {
-  if (lesson.repeatEnd?.includes(num)) return { bar: BarlineType.REPEAT_END, conn: 'boldDoubleRight' };
-  if (lesson.fine === num) return { bar: BarlineType.END, conn: 'boldDoubleRight' };
-  if (lesson.daCapo === num) return { bar: BarlineType.DOUBLE, conn: 'thinDouble' };
-  if (num === last) return { bar: BarlineType.END, conn: 'boldDoubleRight' };
-  return { bar: BarlineType.SINGLE, conn: 'singleRight' };
+function endBar(lesson: Lesson, num: number, last: number): BarlineType {
+  if (lesson.repeatEnd?.includes(num)) return BarlineType.REPEAT_END;
+  if (lesson.fine === num) return BarlineType.END;
+  if (lesson.daCapo === num) return BarlineType.DOUBLE;
+  if (num === last) return BarlineType.END;
+  return BarlineType.SINGLE;
 }
 
 export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Timeline, opts: SheetOptions): SheetLayout {
@@ -192,7 +192,7 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
         st.setBegBarType(
           lesson.repeatStart?.includes(m.number) ? BarlineType.REPEAT_BEGIN : first && grand ? BarlineType.SINGLE : BarlineType.NONE,
         );
-        st.setEndBarType(endBar(lesson, m.number, lastNumber).bar);
+        st.setEndBarType(endBar(lesson, m.number, lastNumber));
         return st.setContext(ctx);
       };
       const rhStave = makeStave(trebleY, 'treble');
@@ -210,14 +210,12 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
         ? { hand: 'lh', clef: 'bass', top: lhStave.getYForLine(0), bottom: lhStave.getYForLine(4) }
         : null;
 
-      if (lhStave) {
+      // Chỉ nối hai khuông ở đầu dòng (ngoặc và vạch đầu dòng); vạch nhịp nằm riêng trong từng khuông,
+      // không kẻ xuyên khoảng giữa khuông Sol và khuông Fa (kẻ xuyên thì thành các ô thừa khi hai khuông sát nhau).
+      if (lhStave && first) {
         const conn = (a: Stave, b: Stave, type: StaveConnectorType) => new StaveConnector(a, b).setType(type).setContext(ctx).draw();
-        if (first) {
-          conn(rhStave, lhStave, 'brace');
-          conn(rhStave, lhStave, 'singleLeft');
-        }
-        if (lesson.repeatStart?.includes(m.number)) conn(rhStave, lhStave, 'boldDoubleLeft');
-        conn(rhStave, lhStave, endBar(lesson, m.number, lastNumber).conn);
+        conn(rhStave, lhStave, 'brace');
+        conn(rhStave, lhStave, 'singleLeft');
       }
 
       // Nốt

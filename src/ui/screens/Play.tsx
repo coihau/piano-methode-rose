@@ -36,6 +36,7 @@ const PAUSE_TEXT = {
   'midi-lost': 'Đã tạm dừng vì mất kết nối với đàn. Cắm lại cáp rồi bấm Tiếp tục.',
 } as const;
 const NO_HINTS: ReadonlyMap<number, KeyHint> = new Map();
+const MODE_NAME = { tempo: 'theo tempo', wait: 'chờ đúng nốt', loop: 'lặp đoạn', listen: 'theo tempo' } as const;
 const HAND_CHOICES: { value: Hand; label: string }[] = [
   { value: 'both', label: 'Hai tay' },
   { value: 'rh', label: 'Tay phải' },
@@ -79,7 +80,9 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const hintSig = useRef('');
   // Tempo chốt lúc bắt đầu mỗi lượt (tempo tăng dần có thể đổi tempo cho lượt sau).
   const [bpm, setBpm] = useState(() => initialBpm(lesson, settings.tempoRamp));
-  const mode = settings.mode;
+  // Nút "Nghe mẫu" trên màn chơi: nghe tạm, không đổi chế độ đã lưu; bấm "Tự đánh" là về chế độ đang tập.
+  const [listenOverride, setListenOverride] = useState(false);
+  const mode = listenOverride ? 'listen' : settings.mode;
   const waitMode = mode === 'wait';
   const loopMode = mode === 'loop';
   const listenMode = mode === 'listen';
@@ -291,9 +294,27 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   };
 
   const switchMode = (m: typeof mode) => {
+    setListenOverride(false);
     update({ mode: m });
     restart();
   };
+
+  const startListen = () => {
+    setListenOverride(true);
+    restart();
+  };
+
+  /** Thôi nghe mẫu: về chế độ đang tập (nếu chế độ đã lưu cũng là nghe mẫu thì về theo tempo). */
+  const backToPractice = () => {
+    if (listenOverride) {
+      setListenOverride(false);
+      restart();
+    } else {
+      switchMode('tempo');
+    }
+  };
+  const practiceMode = listenOverride && settings.mode !== 'listen' ? settings.mode : 'tempo';
+  const practiceName = MODE_NAME[practiceMode];
 
   // Đổi tay được chấm ngay trên màn chơi: lượt đang chơi dừng, bắt đầu lại với tay mới.
   const switchHand = (h: Hand) => {
@@ -346,6 +367,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const applySettings = (newBpm: number, patch: Partial<RunSettings>) => {
     setLastBpm(lesson.id, newBpm);
     if (Object.keys(patch).length) update(patch);
+    if (patch.mode) setListenOverride(false);
     setShowSettings(false);
     restart();
   };
@@ -401,6 +423,15 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
               Dừng
             </button>
           )}
+          {listenMode ? (
+            <button type="button" className="btn" onClick={backToPractice} title={`Về tập ${practiceName}`}>
+              Tự đánh
+            </button>
+          ) : (
+            <button type="button" className="btn" onClick={startListen} title="App đánh mẫu cả bài, nốt sáng theo con trỏ">
+              Nghe mẫu
+            </button>
+          )}
           <button
             type="button"
             className={`btn${showSettings ? ' active' : ''}`}
@@ -420,7 +451,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
       {showSettings && (
         <PlaySettings
           lesson={lesson}
-          settings={settings}
+          settings={listenOverride ? { ...settings, mode } : settings}
           bpm={bpm}
           onApply={applySettings}
           onInstant={update}
@@ -474,15 +505,22 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           <p className="wait-summary">Đã nghe hết bài. Giờ thử tự đánh nhé.</p>
           <div className="results-side">
             <div className="results-actions">
-              <button type="button" className="btn primary" onClick={restart}>
+              <button type="button" className="btn primary" onClick={backToPractice}>
+                Tự đánh ({practiceName})
+              </button>
+              <button type="button" className="btn" onClick={restart}>
                 Nghe lại
               </button>
-              <button type="button" className="btn" onClick={() => switchMode('wait')}>
-                Chờ đúng nốt
-              </button>
-              <button type="button" className="btn" onClick={() => switchMode('tempo')}>
-                Tập theo tempo
-              </button>
+              {practiceMode !== 'wait' && (
+                <button type="button" className="btn" onClick={() => switchMode('wait')}>
+                  Chờ đúng nốt
+                </button>
+              )}
+              {practiceMode !== 'tempo' && (
+                <button type="button" className="btn" onClick={() => switchMode('tempo')}>
+                  Tập theo tempo
+                </button>
+              )}
             </div>
           </div>
         </section>

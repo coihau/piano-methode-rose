@@ -363,7 +363,7 @@ export class PlaySession {
       const now = this.clock.nowMs();
       const beat = now / this.beatMs;
       if (now < this.prepUntil) {
-        const left = Math.ceil((this.prepUntil - now) / 1000);
+        const left = Math.min(Math.ceil((this.cfg.prepMs ?? 0) / 1000), Math.ceil((this.prepUntil - now) / 1000));
         if (this.view.phase !== 'prep' || this.view.prepLeft !== left) this.setView({ phase: 'prep', prepLeft: left, countLabel: null });
         this.raf = requestAnimationFrame(loop);
         return;
