@@ -437,11 +437,8 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
 
   return (
     <main className="play-page">
+      <div className="play-main">
       <header className="play-head">
-        <button type="button" className="btn ghost" onClick={() => navigate(href.setup(lesson.id))}>
-          Thoát
-        </button>
-        <LessonSwitcher current={lesson} target="play" onOpen={pause} />
         <div className="play-title">
           {lesson.section && <p className="play-section">{lesson.section}</p>}
           <h1>
@@ -459,69 +456,6 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             {loopMode && view && !finished && phase !== 'loading' && `, vòng ${view.round}`}
             {waitMode && waitView && !finished && waitView.wrong > 0 && `. Đã bấm sai ${waitView.wrong} lần`}
           </p>
-        </div>
-        <div className="play-controls">
-          <div className="segmented small" role="radiogroup" aria-label={listenMode ? 'Tay app đánh' : 'Tay được chấm'}>
-            {HAND_CHOICES.map((h) => (
-              <button
-                key={h.value}
-                type="button"
-                role="radio"
-                aria-checked={settings.hand === h.value}
-                className={settings.hand === h.value ? 'checked' : undefined}
-                title={listenMode ? undefined : 'Chỉ chấm tay này; bạn vẫn đánh cả hai tay được, phím tay kia được bỏ qua.'}
-                onClick={() => switchHand(h.value)}
-              >
-                {h.label}
-              </button>
-            ))}
-          </div>
-          {!waitMode && (phase === 'playing' || phase === 'count-in' || phase === 'prep') && (
-            <button type="button" className="btn" onClick={pause}>
-              Tạm dừng
-            </button>
-          )}
-          {!waitMode && phase === 'paused' && (
-            <button type="button" className="btn primary" onClick={resume}>
-              Tiếp tục
-            </button>
-          )}
-          {loopMode && !finished && phase !== 'loading' && (
-            <button type="button" className="btn" onClick={stopLoop}>
-              Dừng
-            </button>
-          )}
-          {listenMode ? (
-            <button type="button" className="btn" onClick={backToPractice} title={`Về tập ${practiceName}`}>
-              Tự đánh
-            </button>
-          ) : (
-            <button type="button" className="btn" onClick={startListen} title="App đánh mẫu cả bài, nốt sáng theo con trỏ">
-              Nghe mẫu
-            </button>
-          )}
-          <button
-            type="button"
-            className={`btn${settings.muted ? ' active' : ''}`}
-            aria-pressed={settings.muted}
-            title={settings.muted ? 'Đang tắt tiếng của app (piano, metronome)' : 'Tắt tiếng của app (piano, metronome)'}
-            onClick={() => update({ muted: !settings.muted })}
-          >
-            {settings.muted ? 'Bật âm' : 'Tắt âm'}
-          </button>
-          <button
-            type="button"
-            className={`btn${showSettings ? ' active' : ''}`}
-            aria-expanded={showSettings}
-            onClick={() => (showSettings ? setShowSettings(false) : openSettings())}
-          >
-            Tùy chỉnh
-          </button>
-          {!finished && (
-            <button type="button" className="btn" onClick={restart} title="Phím tắt: phím cách" aria-keyshortcuts="Space">
-              {listenMode ? 'Nghe lại' : 'Chơi lại'}
-            </button>
-          )}
         </div>
       </header>
 
@@ -650,6 +584,77 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         />
       )}
       {settings.debug && !listenMode && <DebugPanel />}
+      </div>
+
+      <aside className="play-side" aria-label="Điều khiển">
+        <button type="button" className="btn ghost" onClick={() => navigate(href.setup(lesson.id))}>
+          Thoát
+        </button>
+        <LessonSwitcher current={lesson} target="play" onOpen={pause} />
+        <div className="play-controls">
+          <div className="segmented small" role="radiogroup" aria-label={listenMode ? 'Tay app đánh' : 'Tay được chấm'}>
+            {HAND_CHOICES.map((h) => (
+              <button
+                key={h.value}
+                type="button"
+                role="radio"
+                aria-checked={settings.hand === h.value}
+                className={settings.hand === h.value ? 'checked' : undefined}
+                title={listenMode ? undefined : 'Chỉ chấm tay này; bạn vẫn đánh cả hai tay được, phím tay kia được bỏ qua.'}
+                onClick={() => switchHand(h.value)}
+              >
+                {h.label}
+              </button>
+            ))}
+          </div>
+          {!waitMode && (phase === 'playing' || phase === 'count-in' || phase === 'prep') && (
+            <button type="button" className="btn" onClick={pause}>
+              Tạm dừng
+            </button>
+          )}
+          {!waitMode && phase === 'paused' && (
+            <button type="button" className="btn primary" onClick={resume}>
+              Tiếp tục
+            </button>
+          )}
+          {loopMode && !finished && phase !== 'loading' && (
+            <button type="button" className="btn" onClick={stopLoop}>
+              Dừng
+            </button>
+          )}
+          {listenMode ? (
+            <button type="button" className="btn" onClick={backToPractice} title={`Về tập ${practiceName}`}>
+              Tự đánh
+            </button>
+          ) : (
+            <button type="button" className="btn" onClick={startListen} title="App đánh mẫu cả bài, nốt sáng theo con trỏ">
+              Nghe mẫu
+            </button>
+          )}
+          <button
+            type="button"
+            className={`btn${settings.muted ? ' active' : ''}`}
+            aria-pressed={settings.muted}
+            title={settings.muted ? 'Đang tắt tiếng của app (piano, metronome)' : 'Tắt tiếng của app (piano, metronome)'}
+            onClick={() => update({ muted: !settings.muted })}
+          >
+            {settings.muted ? 'Bật âm' : 'Tắt âm'}
+          </button>
+          <button
+            type="button"
+            className={`btn${showSettings ? ' active' : ''}`}
+            aria-expanded={showSettings}
+            onClick={() => (showSettings ? setShowSettings(false) : openSettings())}
+          >
+            Tùy chỉnh
+          </button>
+          {!finished && (
+            <button type="button" className="btn" onClick={restart} title="Phím tắt: phím cách" aria-keyshortcuts="Space">
+              {listenMode ? 'Nghe lại' : 'Chơi lại'}
+            </button>
+          )}
+        </div>
+      </aside>
     </main>
   );
 }

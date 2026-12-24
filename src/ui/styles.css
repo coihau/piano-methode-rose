@@ -1193,18 +1193,52 @@ a.drawer-row.current:hover {
 .play-page {
   flex: 1 1 0;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  gap: 12px;
   min-height: 0;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;
   padding: 10px 24px 12px;
 }
+.play-main {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* Cột nút bên phải để sheet rộng và cao hơn. */
+.play-side {
+  flex: 0 0 190px;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-top: 2px;
+}
+.play-side > .btn,
+.play-side .lesson-switch-toggle {
+  width: 100%;
+}
+.play-side > .btn.ghost {
+  border-color: var(--line);
+  background: var(--sheet);
+}
+.play-side .segmented.small {
+  width: 100%;
+}
+.play-side .segmented.small button {
+  flex: 1 1 0;
+  padding: 6px 4px;
+  white-space: nowrap;
+}
 .play-head {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding-bottom: 10px;
+  padding-bottom: 6px;
 }
 .play-title {
   flex: 1;
@@ -1226,7 +1260,11 @@ a.drawer-row.current:hover {
 }
 .play-controls {
   display: flex;
+  flex-direction: column;
   gap: 8px;
+}
+.play-side .play-controls .btn {
+  width: 100%;
 }
 .play-warning {
   margin: 0 0 10px;
@@ -1964,6 +2002,30 @@ a.drawer-row.current:hover {
   }
   .level-num {
     font-size: 44px;
+  }
+  .play-page {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .play-side {
+    flex: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    overflow: visible;
+    padding-top: 0;
+  }
+  .play-side > .btn,
+  .play-side .lesson-switch-toggle,
+  .play-side .play-controls .btn {
+    width: auto;
+  }
+  .play-side .segmented.small {
+    width: auto;
+  }
+  .play-side .play-controls {
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 }
 
