@@ -213,6 +213,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             if (settings.strictWrong) fb.showNote(paired, { key: paired.key, status: 'pending', wrongPressId: stray.id }, strays);
           },
           onEnterMeasure: (playIndex) => feedback.current?.clearMeasure(timeline.played[playIndex].measure),
+          onJumpBack: (playIndex) => feedback.current?.clearAllExcept(timeline.played[playIndex].measure),
           onCursor: moveCursor,
           onFinish: (res) => {
             feedback.current?.hideCursor();
@@ -253,6 +254,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           if (r.status === 'hit') fb.glowHit(e);
         },
         onEnterMeasure: (playIndex) => feedback.current?.clearMeasure(timeline.played[playIndex].measure),
+        onJumpBack: (playIndex) => feedback.current?.clearAllExcept(timeline.played[playIndex].measure),
         onFrame: (beat) => {
           moveCursor(beat);
           showHints(upcomingNotes(timeline.expected, hands, beat));

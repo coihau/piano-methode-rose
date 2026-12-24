@@ -49,6 +49,8 @@ type Listener = {
   onHit: (e: ExpectedNote, wrongBefore: number) => void;
   onWrong: (stray: StrayPress, beat: number, paired: ExpectedNote) => void;
   onEnterMeasure: (playIndex: number) => void;
+  /** Vừa nhảy về để chơi lại (dấu lặp, D.C.) ở ô `playIndex`: xóa đánh dấu của lượt trước trên cả sheet. */
+  onJumpBack: (playIndex: number) => void;
   onCursor: (beat: number) => void;
   onFinish: (r: WaitResult) => void;
 };
@@ -161,6 +163,10 @@ export class WaitSession {
     while (this.playIndex < step.playIndex) {
       this.playIndex++;
       this.listener.onEnterMeasure(this.playIndex);
+      const played = this.timeline.played;
+      if (this.playIndex > 0 && played[this.playIndex].measure <= played[this.playIndex - 1].measure) {
+        this.listener.onJumpBack(this.playIndex);
+      }
     }
     const p = this.timeline.played[step.playIndex];
     if (p) this.setView({ measure: p.measure, pass: p.pass });

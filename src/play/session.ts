@@ -77,6 +77,11 @@ type Listener = {
   onStray: (s: StrayPress, beat: number) => void;
   /** Sắp vào một ô chơi (để xóa đánh dấu cũ của ô đó). */
   onEnterMeasure: (playIndex: number) => void;
+  /**
+   * Con trỏ vừa nhảy về để chơi lại (dấu lặp, D.C., vòng lặp đoạn mới) và đang ở ô `playIndex`:
+   * xóa đánh dấu của lượt trước trên cả sheet.
+   */
+  onJumpBack: (playIndex: number) => void;
   /** Mỗi khung hình: vị trí con trỏ (phách trên sheet theo thứ tự chơi). */
   onFrame: (beat: number) => void;
   onFinish: (result: SessionResult) => void;
@@ -121,6 +126,8 @@ export class PlaySession {
   private raf = 0;
   private viewPos = '';
   private clearPos = '';
+  /** Vị trí chơi (vòng × số ô của đoạn + chỉ số trong `played`) của lần nhảy về gần nhất; nốt trước đó không vẽ nữa. */
+  private shownFrom = 0;
   private pausedAt = 0;
   /** Hết thời gian chuẩn bị lúc này (ms theo đồng hồ bài); trước đó là đang chuẩn bị. */
   private prepUntil = -Infinity;
@@ -282,6 +289,12 @@ export class PlaySession {
     return this.plan ? this.plan.localNote(key) : this.timeline.expected[key];
   }
 
+  /** Vị trí chơi của nốt `key`: tăng dần theo thứ tự chơi, kể cả qua các vòng lặp đoạn. */
+  private playPos(key: number): number {
+    if (!this.plan) return this.timeline.expected[key].playIndex;
+    return this.plan.roundOfKey(key) * this.timeline.played.length + this.plan.localNote(key).playIndex;
+  }
+
   /** Gỡ lỗi: vị trí trong bài của thời điểm `ms` (đồng hồ bài); lặp đoạn thì kèm vòng. */
   private where(ms: number): string {
     const beat = ms / this.beatMs;
@@ -347,6 +360,7 @@ export class PlaySession {
         if (key === undefined) return;
         // Ô đã sang vòng mới thì không vẽ thay đổi muộn của vòng trước (vẫn tính vào điểm vòng đó).
         if (plan && plan.roundOfKey(key) < (this.shownRound[plan.localNote(key).playIndex] ?? 0)) return;
+        if (this.playPos(key) < this.shownFrom) return;
         this.listener.onNote(this.noteFor(key), this.matcher.getResult(key)!, this.matcher.getStrays());
       },
     });
@@ -431,8 +445,15 @@ export class PlaySession {
     const v = this.position(beat);
     const vKey = `${v.round}:${v.index}`;
     if (vKey !== this.viewPos) {
+      const prev = this.viewPos ? this.viewPos.split(':').map(Number) : null;
       this.viewPos = vKey;
-      const p = this.timeline.played[v.index];
+      const played = this.timeline.played;
+      const p = played[v.index];
+      // Nhảy về chơi lại: xóa đánh dấu lượt trước (ô đang vào đã xóa sớm hơn, giữ nốt bấm sớm của lượt mới).
+      if (prev && (v.round > prev[0] || p.measure <= played[prev[1]].measure)) {
+        this.shownFrom = v.round * played.length + v.index;
+        this.listener.onJumpBack(v.index);
+      }
       this.setView({ measure: p.measure, pass: p.pass, round: v.round + 1 });
       this.ensureRounds(v.round + 1);
     }

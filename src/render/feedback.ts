@@ -125,6 +125,14 @@ export class SheetFeedback {
     this.glowed.clear();
   }
 
+  /**
+   * Nhảy về chơi lại: xóa đánh dấu của mọi ô trừ ô `keep` đang vào (ô đó đã xóa từ trước
+   * và có thể đã có nốt bấm sớm của lượt mới).
+   */
+  clearAllExcept(keep: number): void {
+    for (const m of [...this.measureGroups.keys()]) if (m !== keep) this.clearMeasure(m);
+  }
+
   /** Xóa mọi đánh dấu của một ô (khi bắt đầu lượt mới của ô đó). */
   clearMeasure(measure: number): void {
     this.measureGroups.get(measure)?.remove();
