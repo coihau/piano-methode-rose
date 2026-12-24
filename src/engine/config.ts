@@ -33,3 +33,19 @@ export const PENALTY_EXTRA_NOTE = 0.5;
 
 export const BPM_MIN = 40;
 export const BPM_MAX = 160;
+
+/** Tempo tăng dần: bắt đầu ở 60% tempo gợi ý của bài, mỗi lần đạt từ 90 điểm thì tăng 5% (ít nhất 2), tới tempo gợi ý. */
+export const TEMPO_RAMP_START = 0.6;
+export const TEMPO_RAMP_STEP = 0.05;
+export const TEMPO_RAMP_MIN_STEP_BPM = 2;
+export const TEMPO_RAMP_MIN_SCORE = 90;
+
+export function rampStartBpm(target: number): number {
+  return Math.min(BPM_MAX, Math.max(BPM_MIN, Math.round(target * TEMPO_RAMP_START)));
+}
+
+/** Tempo lần sau khi đạt đủ điểm; null nếu đã tới (hoặc vượt) tempo gợi ý. */
+export function nextRampBpm(bpm: number, target: number): number | null {
+  if (bpm >= target) return null;
+  return Math.min(target, Math.max(bpm + TEMPO_RAMP_MIN_STEP_BPM, Math.round(bpm * (1 + TEMPO_RAMP_STEP))));
+}

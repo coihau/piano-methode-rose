@@ -9,6 +9,7 @@ describe('parseHash', () => {
     expect(parseHash('#/lesson/l3-p26-01')).toEqual({ name: 'setup', lessonId: 'l3-p26-01' });
     expect(parseHash('#/play/l3-p26-01')).toEqual({ name: 'play', lessonId: 'l3-p26-01' });
     expect(parseHash('#/midi-test')).toEqual({ name: 'midi-test' });
+    expect(parseHash('#/doc-not')).toEqual({ name: 'reading' });
     expect(parseHash('#/level/abc')).toEqual({ name: 'not-found' });
     expect(parseHash('#/khong-co')).toEqual({ name: 'not-found' });
   });

@@ -27,6 +27,10 @@ Màn "Kiểm tra đàn" (`#/midi-test`) có khuông nhạc đôi: mỗi phím b�
 
 Nút "Các bài" ở màn thiết lập và màn chơi mở panel danh sách bài cùng trình độ để chuyển nhanh. Ở màn chơi, mở panel thì bài đang chơi tạm dừng; chọn bài khác thì bài đó bắt đầu ngay với thiết lập hiện tại.
 
+Ngoài chế độ theo tempo còn có chế độ "Chờ đúng nốt": con trỏ đứng chờ tới khi bạn bấm đủ nốt, chỉ đếm số lần bấm sai. Bàn phím gợi ý dưới sheet tô phím sắp bấm theo tay (xanh dương: tay phải, cam: tay trái) kèm số ngón. Công tắc "Tempo tăng dần" cho bắt đầu ở 60% tempo gợi ý và tự tăng 5% mỗi lần đạt từ 90 điểm.
+
+Trang "Luyện đọc nốt" (`#/doc-not`) hiện từng nốt trên khuông Sol hoặc Fa trong tầm trình độ 3; bấm đúng phím đó (đúng cả quãng tám) trên đàn, bàn phím máy tính hoặc bàn phím ảo. Mỗi lượt 20 nốt, có tính thời gian và lưu kỷ lục.
+
 ## Đối chiếu nốt với sách (chỉ lúc phát triển)
 
 Cần Python 3 với `pypdf`, `pillow` và `numpy`, cùng file sách ở `source/METHODE_ROSE_-_FULL_-_THAIKEYBOARD.pdf`.

@@ -35,6 +35,9 @@ export function TopBar() {
         <span>Methode Rose</span>
       </a>
       <nav className="topbar-actions">
+        <a className="btn ghost" href={href.reading()}>
+          Luyện đọc nốt
+        </a>
         <a className="btn ghost" href={href.midiTest()}>
           Kiểm tra đàn
         </a>

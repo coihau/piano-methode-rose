@@ -15,6 +15,7 @@ import { NotFound } from './screens/NotFound.tsx';
 
 // Màn chơi kéo theo VexFlow (~1 MB): tải riêng khi cần.
 const Play = lazy(() => import('./screens/Play.tsx').then((m) => ({ default: m.Play })));
+const NoteReading = lazy(() => import('./screens/NoteReading.tsx'));
 
 // Trang đối chiếu chỉ có lúc dev; nhánh này bị loại khỏi bản build.
 const Proof = import.meta.env.DEV ? lazy(() => import('./screens/Proof.tsx')) : null;
@@ -86,6 +87,13 @@ export function App() {
       break;
     case 'midi-test':
       screen = <MidiTest />;
+      break;
+    case 'reading':
+      screen = (
+        <Suspense fallback={<main className="page narrow">Đang tải…</main>}>
+          <NoteReading />
+        </Suspense>
+      );
       break;
     case 'proof':
       screen = Proof ? (

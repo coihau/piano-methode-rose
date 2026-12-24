@@ -43,6 +43,29 @@ Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần �
   - Sớm/muộn và ngắn/dài vẫn bị trừ điểm, vẫn tính vào tỉ lệ nhịp và tỉ lệ trường độ.
   - Vẫn ghi trong chú thích khi rê chuột lên nốt và trong danh sách lỗi ở màn kết quả.
 
+## Tính năng cho người mới học (24/12/2026)
+
+- [ ] **Chờ đúng nốt** (đặc tả mục 7b, làm sớm từ giai đoạn 3):
+  - Con trỏ đứng ở thời điểm có nốt mới cho tới khi bấm đủ các nốt đó, thứ tự tự do. Nốt đang ngân không phải bấm lại, dấu lặng tự bỏ qua.
+  - Tính là **bấm sai**: phím không thuộc thời điểm đang chờ, kể cả bấm lại nốt đang ngân hoặc bấm trước nốt của thời điểm sau. Bấm lại nốt đã bấm của thời điểm này thì bỏ qua.
+  - Tập riêng tay: app đánh tay kia khi bạn bấm xong mỗi thời điểm, các nốt nằm giữa hai thời điểm thì phát theo tempo đã chọn.
+  - Không có metronome, không chấm nhịp, không lưu điểm cao. Màn Thiết lập ẩn "Độ khó chấm" và "Metronome" khi chọn chế độ này.
+  - Kết quả: số lần bấm sai, thời gian, số nốt đúng ngay lần đầu, các ô hay sai. Có nút "Tập theo tempo".
+  - Bật "Bấm sai là tính sai luôn" thì nốt đã bấm sai vẫn đỏ khi bấm lại đúng.
+- [ ] **Bàn phím gợi ý** dưới sheet, mặc định bật, tắt được ở màn Thiết lập:
+  - Phím sắp bấm tô xanh dương (tay phải) hoặc cam (tay trái), có số ngón nếu sách ghi số ngón cho nốt đó.
+  - Theo tempo: mỗi tay hiện nốt gần nhất chưa qua; nốt vừa tới lúc bấm vẫn hiện thêm 0,15 phách. Chờ đúng nốt: hiện các nốt đang chờ, bấm xong nốt nào thì nốt đó tắt.
+  - Phím đang giữ tô xám.
+- [ ] **Tempo tăng dần** (công tắc cạnh tempo, mặc định tắt, chỉ ở chế độ theo tempo):
+  - Bắt đầu ở 60% tempo gợi ý của bài (không dưới 40). Bật khi đang ở tempo gợi ý thì tự lùi về 60%.
+  - Mỗi lượt đạt từ 90 điểm thì lần sau tăng 5% (ít nhất 2), dừng ở tempo gợi ý. Dưới 90 điểm thì giữ nguyên.
+  - Màn kết quả ghi tempo lần sau.
+- [ ] **Luyện đọc nốt** (nút trên thanh trên cùng, `#/doc-not`):
+  - Khóa Sol: Đô4–La5. Khóa Fa: Sol2–Đô4. "Thêm Fa thăng" thêm Fa#2, Fa#3, Fa#4, Fa#5. Chỉ là nốt trắng tròn, chưa có dấu hóa khác.
+  - Phải bấm đúng cả quãng tám; đúng tên mà sai quãng tám thì báo riêng nhưng vẫn tính sai.
+  - Mỗi lượt 20 nốt, không hỏi lại đúng nốt vừa hỏi. Sai 2 lần thì hiện tên nốt và tô phím trên bàn phím ảo.
+  - Kỷ lục lưu theo lựa chọn khóa và Fa thăng: nhiều nốt đúng ngay lần đầu hơn, bằng nhau thì nhanh hơn.
+
 ## Các quy tắc chấm mình đã chọn (đặc tả chưa nói rõ)
 
 - [ ] **Bấm sai rồi bấm lại đúng (vẫn trong cửa sổ ±2W):** nốt đúng vẫn được tính điểm. Nốt sai lúc trước chuyển thành **nốt thừa** (trừ 0,5). Nếu không bấm lại đúng, nốt sai vẫn là "sai nốt", không trừ thêm.

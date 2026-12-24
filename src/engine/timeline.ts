@@ -87,6 +87,8 @@ export type ExpectedNote = {
   endBeat: number;
   /** Nốt kết thúc đúng lúc hết bài: không xét "dài". */
   isLast: boolean;
+  /** Số ngón ghi trong sách cho tay này (nếu có). */
+  finger?: number;
 };
 
 export type Timeline = {
@@ -134,11 +136,12 @@ export function buildTimeline(lesson: Lesson, opts: TimelineOptions): Timeline {
           startBeat: p.startBeat + it.startBeat,
           endBeat: p.startBeat + it.startBeat + it.beats,
         };
+        const finger = (f: number | undefined) => (f ? { finger: f } : {});
         if (lesson.staves === 'single') {
-          expected.push({ ...base, hand: 'rh', midi: it.midi });
-          expected.push({ ...base, hand: 'lh', midi: it.midi - 12 * opts.singleStaffLhOctaves });
+          expected.push({ ...base, hand: 'rh', midi: it.midi, ...finger(it.finger) });
+          expected.push({ ...base, hand: 'lh', midi: it.midi - 12 * opts.singleStaffLhOctaves, ...finger(it.fingerLh) });
         } else {
-          expected.push({ ...base, hand: staff, midi: it.midi });
+          expected.push({ ...base, hand: staff, midi: it.midi, ...finger(it.finger) });
         }
       });
     add(m.rh, 'rh');

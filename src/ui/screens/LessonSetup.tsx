@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { getLesson, hasNotes, writtenMeasureCount } from '../../data/index.ts';
 import type { Difficulty, Hand, PlayMode } from '../../data/types.ts';
-import { BPM_MAX, BPM_MIN, TIMING_WINDOW_MS } from '../../engine/config.ts';
+import { BPM_MAX, BPM_MIN, rampStartBpm, TIMING_WINDOW_MS } from '../../engine/config.ts';
 import { playedMeasureCount } from '../../engine/timeline.ts';
 import { audioEngine } from '../../audio/AudioEngine.ts';
-import { getBestScore, getLastBpm, setLastBpm } from '../../storage/storage.ts';
+import { initialBpm } from '../../play/tempo.ts';
+import { getBestScore, setLastBpm } from '../../storage/storage.ts';
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { useSettings } from '../hooks.ts';
@@ -17,14 +18,30 @@ const HANDS: { value: Hand; label: string }[] = [
   { value: 'lh', label: 'Tay trái' },
 ];
 
-// Các chế độ luyện tập (chờ đúng nốt, lặp đoạn, nghe mẫu) có ở giai đoạn 3.
-const READY_MODES = new Set<PlayMode>(['tempo']);
+// Các chế độ lặp đoạn và nghe mẫu có ở giai đoạn 3.
+const READY_MODES = new Set<PlayMode>(['tempo', 'wait']);
 
 const MODES: { value: PlayMode; label: string; hint: string }[] = [
-  { value: 'tempo', label: 'Theo tempo', hint: 'Sheet chạy đều theo tempo, đánh sai hay lỡ vẫn chạy tiếp. Có chấm điểm.' },
-  { value: 'wait', label: 'Chờ đúng nốt', hint: 'Con trỏ dừng ở mỗi nốt cho tới khi bạn bấm đúng. Chỉ đếm số lần bấm sai.' },
-  { value: 'loop', label: 'Lặp đoạn', hint: 'Chọn vài ô để tập đi tập lại. Có điểm từng vòng, không lưu điểm cao.' },
-  { value: 'listen', label: 'Nghe mẫu', hint: 'App đánh bài ở tempo đã chọn, nốt sáng theo con trỏ.' },
+  {
+    value: 'tempo',
+    label: 'Theo tempo',
+    hint: 'Sheet chạy đều theo tempo, đánh sai hay lỡ vẫn chạy tiếp. Có chấm điểm.',
+  },
+  {
+    value: 'wait',
+    label: 'Chờ đúng nốt',
+    hint: 'Con trỏ dừng ở mỗi nốt cho tới khi bạn bấm đúng. Chỉ đếm số lần bấm sai.',
+  },
+  {
+    value: 'loop',
+    label: 'Lặp đoạn',
+    hint: 'Chọn vài ô để tập đi tập lại. Có điểm từng vòng, không lưu điểm cao.',
+  },
+  {
+    value: 'listen',
+    label: 'Nghe mẫu',
+    hint: 'App đánh bài ở tempo đã chọn, nốt sáng theo con trỏ.',
+  },
 ];
 
 const DIFFICULTIES: { value: Difficulty; label: string }[] = [
@@ -42,7 +59,7 @@ function clampBpm(n: number): number {
 export function LessonSetup({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId);
   const { settings, update } = useSettings();
-  const [bpm, setBpm] = useState(() => (lesson ? (getLastBpm(lesson.id) ?? lesson.defaultBpm) : 72));
+  const [bpm, setBpm] = useState(() => (lesson ? initialBpm(lesson, settings.tempoRamp) : 72));
 
   if (!lesson) return <NotFound />;
 
@@ -53,20 +70,21 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
   };
   const ready = hasNotes(lesson);
   const mode = MODES.find((m) => m.value === settings.mode) ?? MODES[0];
+  // Chờ đúng nốt không có đồng hồ: không chấm nhịp, không metronome, không tăng tempo.
+  const waitMode = settings.mode === 'wait';
   const written = writtenMeasureCount(lesson);
   const played = playedMeasureCount(lesson);
 
   return (
     <main className="page setup-page">
-      <div className="setup-nav">
-        <a className="back" href={href.level(lesson.level)}>
-          Trình độ {lesson.level}
-        </a>
-        <LessonSwitcher current={lesson} target="setup" />
-      </div>
-
       <div className="setup-grid">
         <section className="lesson-card" aria-labelledby="lesson-title">
+          <div className="setup-nav">
+            <a className="back" href={href.level(lesson.level)}>
+              Trình độ {lesson.level}
+            </a>
+            <LessonSwitcher current={lesson} target="setup" />
+          </div>
           <p className="lesson-source">
             Trang {lesson.page}, bài {lesson.number}
           </p>
@@ -132,6 +150,32 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               <button type="button" className="btn step" onClick={() => changeBpm(bpm + 4)} aria-label="Nhanh hơn">
                 +
               </button>
+              {!waitMode && (
+                <label className="switch ramp-switch">
+                  <input
+                    type="checkbox"
+                    checked={settings.tempoRamp}
+                    onChange={(e) => {
+                      update({ tempoRamp: e.target.checked });
+                      // Bật khi đang ở tempo gợi ý thì lùi về 60% để có chỗ tăng dần.
+                      if (e.target.checked && bpm >= lesson.defaultBpm) changeBpm(rampStartBpm(lesson.defaultBpm));
+                    }}
+                  />
+                  <span>Tempo tăng dần</span>
+                  <small>
+                    {!settings.tempoRamp
+                      ? 'Bắt đầu chậm, đạt từ 90 điểm thì tự tăng tempo.'
+                      : bpm < lesson.defaultBpm
+                        ? `Đạt từ 90 điểm thì tăng 5%, tới ${lesson.defaultBpm}.`
+                        : 'Đã tới tempo gợi ý của bài. '}
+                    {settings.tempoRamp && bpm >= lesson.defaultBpm && (
+                      <button type="button" className="link" onClick={() => changeBpm(rampStartBpm(lesson.defaultBpm))}>
+                        Tập lại từ {rampStartBpm(lesson.defaultBpm)}
+                      </button>
+                    )}
+                  </small>
+                </label>
+              )}
             </div>
             <input
               id="bpm-range"
@@ -151,7 +195,10 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
           <Segmented
             label="Chế độ"
             value={settings.mode}
-            options={MODES.map((m) => ({ ...m, disabled: !READY_MODES.has(m.value) }))}
+            options={MODES.map((m) => ({
+              ...m,
+              disabled: !READY_MODES.has(m.value),
+            }))}
             onChange={(v) => update({ mode: v })}
             hint={READY_MODES.has(mode.value) ? mode.hint : `${mode.hint} Chế độ này sắp có.`}
           />
@@ -164,13 +211,15 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               onChange={(v) => update({ hand: v })}
               hint={settings.hand === 'both' ? undefined : 'Tay còn lại tô xám, không chấm; app đánh thay.'}
             />
-            <Segmented
-              label="Độ khó chấm"
-              value={settings.difficulty}
-              options={DIFFICULTIES}
-              onChange={(v) => update({ difficulty: v })}
-              hint={`Lệch tối đa ±${TIMING_WINDOW_MS[settings.difficulty]} ms vẫn là đúng nhịp.`}
-            />
+            {!waitMode && (
+              <Segmented
+                label="Độ khó chấm"
+                value={settings.difficulty}
+                options={DIFFICULTIES}
+                onChange={(v) => update({ difficulty: v })}
+                hint={`Lệch tối đa ±${TIMING_WINDOW_MS[settings.difficulty]} ms vẫn là đúng nhịp.`}
+              />
+            )}
           </div>
 
           {lesson.staves === 'single' && (
@@ -186,10 +235,16 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
           )}
 
           <div className="field switches">
-            <label className="switch">
-              <input type="checkbox" checked={settings.metronome} onChange={(e) => update({ metronome: e.target.checked })} />
-              <span>Metronome</span>
-            </label>
+            {!waitMode && (
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={settings.metronome}
+                  onChange={(e) => update({ metronome: e.target.checked })}
+                />
+                <span>Metronome</span>
+              </label>
+            )}
             <label className="switch">
               <input
                 type="checkbox"
@@ -201,14 +256,21 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
             <label className="switch">
               <input
                 type="checkbox"
+                checked={settings.keyboardHint}
+                onChange={(e) => update({ keyboardHint: e.target.checked })}
+              />
+              <span>Bàn phím gợi ý</span>
+              <small>Phím sắp bấm sáng lên, kèm số ngón.</small>
+            </label>
+            <label className="switch">
+              <input
+                type="checkbox"
                 checked={settings.strictWrong}
                 onChange={(e) => update({ strictWrong: e.target.checked })}
               />
               <span>Bấm sai là tính sai luôn</span>
               <small>
-                {settings.strictWrong
-                  ? 'Bấm nhầm phím thì nốt đỏ ngay, bấm lại đúng cũng không được tính.'
-                  : 'Đang tắt: bấm nhầm vẫn bấm lại được khi nốt chưa qua.'}
+                {settings.strictWrong ? 'Bấm nhầm là nốt đỏ, bấm lại không tính.' : 'Tắt: bấm nhầm vẫn bấm lại được.'}
               </small>
             </label>
           </div>

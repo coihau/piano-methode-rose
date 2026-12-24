@@ -3,6 +3,7 @@ import { hasNotes, nextLesson } from '../../data/index.ts';
 import type { Hand, Lesson } from '../../data/types.ts';
 import { errorList, maxPass, pickResults } from '../../play/review.ts';
 import type { SessionResult } from '../../play/session.ts';
+import type { RampOutcome } from '../../play/tempo.ts';
 import type { SheetFeedback } from '../../render/feedback.ts';
 import { getBestScore } from '../../storage/storage.ts';
 import { href, navigate } from '../router.ts';
@@ -12,13 +13,22 @@ type Props = {
   result: SessionResult;
   feedback: SheetFeedback | null;
   hand: Hand;
+  /** Kết quả tempo tăng dần (khi bật). */
+  ramp: RampOutcome | null;
   onReplay: () => void;
   onShowMeasure: (measure: number) => void;
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
-export function Results({ lesson, result, feedback, hand, onReplay, onShowMeasure }: Props) {
+function rampText({ bpm, target, next, passed }: RampOutcome): string {
+  if (bpm >= target) return `Tempo tăng dần: bạn đã chơi ở tempo gợi ý của bài (${target}).`;
+  if (next !== null && next >= target) return `Tempo tăng dần: đạt từ 90 điểm, lần sau chơi ở tempo gợi ý ${target}.`;
+  if (next !== null) return `Tempo tăng dần: đạt từ 90 điểm, lần sau tăng lên ${next} (mục tiêu ${target}).`;
+  return passed ? '' : `Tempo tăng dần: cần từ 90 điểm để tăng tempo. Lần sau vẫn chơi ở ${bpm}.`;
+}
+
+export function Results({ lesson, result, feedback, hand, ramp, onReplay, onShowMeasure }: Props) {
   const { summary, timeline: tl, results, strays, strayBeats } = result;
   const passes = maxPass(tl);
   const [pass, setPass] = useState<number | 'worst'>('worst');
@@ -41,6 +51,9 @@ export function Results({ lesson, result, feedback, hand, onReplay, onShowMeasur
           điểm{best !== undefined && best === summary.score && summary.score > 0 ? ', điểm cao nhất của bạn' : ''}
         </span>
       </div>
+      {ramp && rampText(ramp) && (
+        <p className={`ramp-note${ramp.next !== null || ramp.bpm >= ramp.target ? ' up' : ''}`}>{rampText(ramp)}</p>
+      )}
       <dl className="results-rates">
         <div>
           <dt>Cao độ</dt>

@@ -8,6 +8,7 @@ export type Route =
   | { name: 'setup'; lessonId: string }
   | { name: 'play'; lessonId: string }
   | { name: 'midi-test' }
+  | { name: 'reading' }
   | { name: 'proof'; lessonId?: string } // chỉ lúc dev
   | { name: 'not-found' };
 
@@ -19,6 +20,7 @@ export function parseHash(hash: string): Route {
   if (head === 'lesson' && arg) return { name: 'setup', lessonId: arg };
   if (head === 'play' && arg) return { name: 'play', lessonId: arg };
   if (head === 'midi-test') return { name: 'midi-test' };
+  if (head === 'doc-not') return { name: 'reading' };
   if (head === 'proof') return { name: 'proof', lessonId: arg };
   return { name: 'not-found' };
 }
@@ -29,6 +31,7 @@ export const href = {
   setup: (lessonId: string) => `#/lesson/${encodeURIComponent(lessonId)}`,
   play: (lessonId: string) => `#/play/${encodeURIComponent(lessonId)}`,
   midiTest: () => '#/midi-test',
+  reading: () => '#/doc-not',
 };
 
 export function navigate(hash: string): void {

@@ -2,6 +2,7 @@
 // hoặc hết dung lượng thì app vẫn chạy, chỉ là không nhớ được.
 
 import type { Difficulty, Hand, PlayMode } from '../data/types.ts';
+import { betterReading, type ReadingOptions } from '../engine/reading.ts';
 
 const PREFIX = 'pmr.v1.';
 
@@ -92,6 +93,8 @@ export type Settings = {
   metronome: boolean;
   showFingering: boolean;
   strictWrong: boolean; // bấm sai là chốt sai: nốt đỏ ngay, bấm lại đúng không tính (mặc định tắt)
+  keyboardHint: boolean; // bàn phím gợi ý phím sắp bấm dưới sheet
+  tempoRamp: boolean; // tempo tăng dần: bắt đầu 60% tempo gợi ý, đạt từ 90 điểm thì tăng 5%
   playOwnNotes: boolean; // phát tiếng cho nốt người chơi bấm (mặc định tắt: đàn tự có tiếng)
   keyboardSim: boolean; // giả lập đàn bằng bàn phím máy tính
   singleStaffLhOctaves: 1 | 2; // khuông đơn: tay trái thấp hơn 1 hay 2 quãng tám
@@ -104,6 +107,8 @@ export const DEFAULT_SETTINGS: Settings = {
   metronome: true,
   showFingering: true,
   strictWrong: false,
+  keyboardHint: true,
+  tempoRamp: false,
   playOwnNotes: false,
   keyboardSim: false,
   singleStaffLhOctaves: 1,
@@ -116,4 +121,34 @@ export function getSettings(): Settings {
 
 export function setSettings(settings: Settings): void {
   saveJSON('settings', settings);
+}
+
+// ---- Luyện đọc nốt ----
+
+export function getReadingOptions(): ReadingOptions {
+  const saved = loadJSON<Partial<ReadingOptions>>('readingOptions', {});
+  return {
+    clef: saved.clef === 'bass' || saved.clef === 'both' ? saved.clef : 'treble',
+    sharps: saved.sharps === true,
+  };
+}
+
+export function setReadingOptions(opts: ReadingOptions): void {
+  saveJSON('readingOptions', opts);
+}
+
+export type ReadingBest = { firstTry: number; avgMs: number };
+const readingKey = (o: ReadingOptions) => `${o.clef}${o.sharps ? '-fsharp' : ''}`;
+
+export function getReadingBest(opts: ReadingOptions): ReadingBest | undefined {
+  return loadJSON<Record<string, ReadingBest>>('readingBest', {})[readingKey(opts)];
+}
+
+/** Ghi kỷ lục nếu lượt này tốt hơn. Trả về true nếu là kỷ lục mới. */
+export function recordReadingBest(opts: ReadingOptions, result: ReadingBest): boolean {
+  const all = loadJSON<Record<string, ReadingBest>>('readingBest', {});
+  if (!betterReading(result, all[readingKey(opts)])) return false;
+  all[readingKey(opts)] = result;
+  saveJSON('readingBest', all);
+  return true;
 }
