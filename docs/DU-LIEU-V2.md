@@ -32,7 +32,7 @@ type Clef = 'treble' | 'bass';
 type Key =  // tên hóa biểu, giọng thứ dùng chung hóa biểu với giọng trưởng tương ứng
   | 'C' | 'G' | 'D' | 'A' | 'E' | 'B' | 'F#' | 'C#' | 'F' | 'Bb' | 'Eb' | 'Ab' | 'Db' | 'Gb' | 'Cb'
   | 'Am' | 'Em' | 'Bm' | 'F#m' | 'C#m' | 'G#m' | 'D#m' | 'A#m' | 'Dm' | 'Gm' | 'Cm' | 'Fm' | 'Bbm' | 'Ebm' | 'Abm';
-type TimeSig = '2/4' | '3/4' | '4/4' | '5/4' | '2/2' | '3/8' | '6/8' | '9/8' | '12/8';
+type TimeSig = '2/4' | '3/4' | '4/4' | '5/4' | '6/4' | '2/2' | '3/2' | '3/8' | '6/8' | '9/8' | '12/8';
 
 type Lesson = {
   // …mọi trường cũ (id, level, page, number, title, time, timeSymbol, key, staves, pickupBeats, defaultBpm,
@@ -40,13 +40,15 @@ type Lesson = {
   key: Key;
   time: TimeSig;
   timeSymbol?: 'C' | 'C|';         // C = 4/4, C gạch = 2/2
+  hideTimeSig?: boolean;            // sách không in số chỉ nhịp (vẫn tính phách theo `time`)
+  hideBarlines?: boolean;           // sách không kẻ vạch nhịp giữa các ô (trang 11); vẫn chia ô để chấm
   label?: string;                   // nhãn in trong sách nếu khác `number`
   pageEnd?: number;
   subtitle?: string;                // tên tiếng Việt in dưới tên bài, nếu không gộp vào title
   section?: string;                 // tiêu đề mục trên trang: "Bài tập về tiết tấu", "Vị trí Sol", "Nốt ngân dài"…
   kind?: 'exercise' | 'piece' | 'scale' | 'duet';
   tip?: string;                     // ô lời khuyên in cuối trang ("Hãy nhấn thật sâu các phím đàn")
-  pulse?: 'q' | '8' | 'q.' | 'h';   // đơn vị phách của metronome/đếm. Mặc định: x/4 → 'q', x/8 → '8', 2/2 → 'h'
+  pulse?: 'q' | '8' | 'q.' | 'h';   // đơn vị phách của metronome/đếm. Mặc định: x/4 → 'q', x/8 → '8', 2/2 và 3/2 → 'h'
   defaultBpm: number;               // tính theo đơn vị `pulse` (bài cũ: nốt đen)
   clefs?: { rh?: Clef; lh?: Clef }; // khóa đầu bài. Mặc định khuông đôi Sol/Fa, khuông đơn Sol
   single?: SingleMap;               // khuông đơn: tay nào đánh, lệch bao nhiêu nửa cung so với nốt viết
@@ -93,6 +95,7 @@ type Measure = {
   time?: TimeSig;                           // đổi nhịp ở đầu ô này
   single?: SingleMap;                       // khuông đơn: đổi tay từ ô này (vd. "Riêng tay phải") tới khi đổi lại
   marks?: Mark[];
+  bar?: 'double';                           // vạch kép mảnh ở cuối ô này (không phải dấu lặp)
 };
 
 type Mark = { staff?: 'rh' | 'lh'; beat?: number; text: string };
