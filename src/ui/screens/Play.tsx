@@ -7,6 +7,7 @@ import { buildLoopTimeline, clampRange, defaultLoopRange, loopMeter, type LoopRa
 import type { NoteResult, StrayPress } from '../../engine/matcher.ts';
 import { buildTimeline, type ExpectedNote, type HandId } from '../../engine/timeline.ts';
 import { isTyping } from '../../midi/keyboardSim.ts';
+import { inputHub } from '../../midi/inputHub.ts';
 import { pickOutputId } from '../../midi/midiOut.ts';
 import { debugLog } from '../../play/debugLog.ts';
 import { ListenSession, type ListenView } from '../../play/listenSession.ts';
@@ -108,8 +109,11 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     if (layout && box && sys) box.scrollTo({ top: Math.max(0, sys.top * layout.scale - 8), behavior: 'smooth' });
   }, []);
 
+  /** Phách con trỏ đang đứng (cho chấm bấm phím lúc chưa chơi). */
+  const cursorBeat = useRef(0);
   const moveCursor = useCallback(
     (beat: number) => {
+      cursorBeat.current = beat;
       const sys = feedback.current?.setCursor(beat);
       if (sys != null && sys !== currentSystem.current) {
         currentSystem.current = sys;
@@ -144,6 +148,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     if (!layoutReady || needsGesture) return;
     currentSystem.current = -1;
+    cursorBeat.current = 0;
     feedback.current?.clearAll();
     hintSig.current = '';
     setHints(NO_HINTS);
@@ -383,6 +388,18 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     : listenMode
       ? `Nghe mẫu, ${bpm} nốt đen mỗi phút, ${handText}${listenView?.midiOut ? `, gửi ra ${listenView.midiOut}` : ''}`
       : `${loopMode ? `Lặp ${rangeName(loopRange)}, ` : ''}${bpm} nốt đen mỗi phút, ${handText}, độ khó ${DIFF_LABEL[settings.difficulty]}`;
+
+  // Chưa chơi (chưa bắt đầu, đang chuẩn bị, tạm dừng): bấm phím vẫn hiện chấm xanh thoáng qua trên sheet.
+  const idle = !finished && (needsGesture || (timed && (phase === 'loading' || phase === 'prep' || phase === 'paused')));
+  const idleRef = useRef(idle);
+  idleRef.current = idle;
+  useEffect(
+    () =>
+      inputHub.subscribe((ev) => {
+        if (ev.type === 'on' && idleRef.current) feedback.current?.flashIdle(ev.midi, cursorBeat.current);
+      }),
+    [],
+  );
 
   const pause = () => (listenMode ? listen.current?.pause() : session.current?.pause('user'));
 

@@ -87,6 +87,8 @@ export class SheetFeedback {
   private readonly strictWrong: boolean;
   private readonly flashed = new Set<number>();
   private readonly glowed = new Set<number>();
+  /** Mã phím bấm lúc chưa chơi (số âm, không trùng mã của bộ ghép nốt). */
+  private idleId = -1;
   /** Nghe mẫu: id các nốt đang vang. */
   private sounding = new Set<string>();
 
@@ -173,6 +175,15 @@ export class SheetFeedback {
     if (isBlackKey(s.midi)) g.appendChild(text(x - PRESS_DOT_R - 2, y + 3.5, '♯', 'dot-acc', 'end'));
     this.layer.appendChild(g);
     setTimeout(() => g.remove(), PRESS_DOT_MS);
+  }
+
+  /**
+   * Bấm phím lúc chưa chơi (chưa bắt đầu, đang chuẩn bị, tạm dừng): chấm xanh thoáng qua ở cao độ đã bấm,
+   * tại con trỏ, để biết phím đàn đã nhận. Từ Đô giữa trở lên tính là tay phải.
+   */
+  flashIdle(midi: number, beat: number): void {
+    const hand: HandId = midi >= 60 ? 'rh' : 'lh';
+    this.flashPress({ id: this.idleId--, midi, time: 0, hand, kind: 'extra' }, beat);
   }
 
   /** Bấm đúng: quầng sáng xanh loang ra quanh đầu nốt rồi tắt. Mỗi nốt cần bấm chỉ sáng một lần. */
