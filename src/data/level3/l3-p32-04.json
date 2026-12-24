@@ -8,7 +8,16 @@
   "timeSymbol": "C",
   "key": "C",
   "staves": "grand",
-  "defaultBpm": 72,
+  "defaultBpm": 76,
   "systemBreaks": [8],
-  "measures": []
+  "measures": [
+    {"rh":"R/h G4/q@5 E4/q","lh":"C3/q@5 E3/q R/h"},
+    {"rh":"R/h G4/q F4/q","lh":"C3/q E3/q R/h"},
+    {"rh":"R/h G4/q F4/q","lh":"D3/q@4 F3/q R/h"},
+    {"rh":"R/h E4/q D4/q","lh":"C3/q@5 D3/q@4 R/h"},
+    {"rh":"R/h G4/q E4/q","lh":"C3/q@5 E3/q R/h"},
+    {"rh":"R/h G4/q F4/q","lh":"C3/q E3/q R/h"},
+    {"rh":"R/h G4/q F4/q","lh":"D3/q@4 F3/q R/h"},
+    {"rh":"E4/q D4/q C4/h","lh":"G3/h@1 C3/h@5"}
+  ]
 }

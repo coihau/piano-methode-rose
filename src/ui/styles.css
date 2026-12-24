@@ -1622,6 +1622,342 @@ a.drawer-row.current:hover {
   background: #fff;
 }
 
+/* ---------- Cân chỉnh độ trễ ---------- */
+
+.calib-entry {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  padding: 14px 18px;
+  border-radius: var(--radius-m);
+  border: 1px solid var(--line);
+  background: var(--sheet);
+}
+.calib-entry p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+.calib-entry strong {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.calib-page {
+  padding-top: 16px;
+}
+.calib-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+  gap: 28px;
+  align-items: start;
+}
+.calib-run {
+  display: grid;
+  gap: 18px;
+  padding: 22px 24px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.calib-stage {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.calib-lamp {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex: none;
+  width: 120px;
+  height: 120px;
+  padding-top: 30px;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  background: var(--paper);
+  overflow: hidden;
+}
+.calib-lamp.warmup {
+  border-style: dashed;
+}
+.calib-flash {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--rose);
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+.calib-flash.on {
+  opacity: 0.85;
+  transition: none;
+}
+.calib-count {
+  position: relative;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.calib-lamp small {
+  position: relative;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.calib-phase {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+.calib-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calib-dots li {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  background: var(--sheet);
+}
+.calib-dots li.warmup {
+  border-style: dashed;
+}
+.calib-dots li.past {
+  background: var(--line);
+}
+.calib-dots li.tapped {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+.calib-dots li.warmup.tapped {
+  border-color: var(--ink-3);
+  background: var(--paper);
+}
+.calib-actions {
+  display: flex;
+  gap: 12px;
+}
+.calib-result {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.calib-result p {
+  margin: 0;
+}
+.calib-result.bad p {
+  color: var(--err);
+}
+.calib-value {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.calib-value small {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.calib-warn {
+  padding: 8px 12px;
+  border-radius: var(--radius-s);
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+.calib-notice {
+  margin: 0;
+  color: var(--ok);
+  font-weight: 600;
+}
+.calib-strip {
+  margin: 0;
+}
+.calib-strip svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.calib-strip .axis {
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.calib-strip .click {
+  stroke: var(--ink-3);
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+.calib-strip .median {
+  stroke: var(--rose);
+  stroke-width: 3;
+}
+.calib-strip circle {
+  fill: var(--ok);
+  fill-opacity: 0.75;
+}
+.calib-strip circle.warmup {
+  fill: var(--ink-3);
+  fill-opacity: 0.35;
+}
+.calib-strip circle.outlier,
+.calib-strip circle.far {
+  fill: none;
+  stroke: var(--err);
+  stroke-width: 2;
+}
+.calib-strip figcaption {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.calib-side {
+  display: grid;
+  gap: 16px;
+}
+.calib-current {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 16px 20px;
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.calib-current span {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.calib-current strong {
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.calib-current small {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.calib-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-2);
+}
+@media (max-width: 1100px) {
+  .calib-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Lặp đoạn và nghe mẫu ---------- */
+
+.loop-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 10px;
+}
+.loop-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+}
+.btn.chip {
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.btn.chip.checked {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+.midi-out-field {
+  display: grid;
+  gap: 10px;
+}
+.midi-out-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 24px;
+}
+/* Nền các ô của đoạn lặp trên sheet. */
+.sheet .loop-zone {
+  fill: var(--rose-soft);
+  opacity: 0.55;
+}
+/* Nghe mẫu: nốt đang vang sáng xanh như nốt bấm đúng. */
+.sheet .fb-sound {
+  --fb: var(--note-ok);
+}
+.sheet .vf-stavenote.fb-sound :is(.vf-notehead, .vf-flag) :is(path, text) {
+  fill: var(--fb);
+}
+.sheet .vf-stavenote.fb-sound .vf-stem path {
+  stroke: var(--fb);
+}
+.loop-rounds {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  margin: 0 0 8px;
+}
+.loop-rounds .hint {
+  margin: 0;
+}
+.loop-rounds.in-results {
+  grid-area: errors;
+  margin: 0;
+}
+.round-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.round-list li {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--sheet);
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.round-list li b {
+  font-size: 16px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.round-list li.last {
+  border-color: var(--rose);
+  background: var(--rose-soft);
+}
+.listen-done {
+  grid-template-columns: 1fr auto;
+  grid-template-areas: 'rates side';
+}
+
 /* ---------- Màn hình nhỏ hơn 1366 (không phải mục tiêu chính) ---------- */
 
 @media (max-width: 1100px) {

@@ -7,8 +7,25 @@
   "time": "3/4",
   "key": "G",
   "staves": "grand",
-  "defaultBpm": 72,
+  "defaultBpm": 88,
   "expression": "Duyên dáng",
   "systemBreaks": [7, 9],
-  "measures": []
+  "measures": [
+    {"rh":"(D5/h@5 B4/q@3","lh":"G2/q@5 B2/q@3 D3/q@1"},
+    {"rh":"D5/h B4/q)","lh":"G2/q B2/q D3/q"},
+    {"rh":"(A4/q@2 G4/q A4/q","lh":"C3/q@2 B2/q A2/q"},
+    {"rh":"B4/h G4/q)","lh":"G2/q B2/q D3/q"},
+    {"rh":"(D5/h@5 B4/q","lh":"G2/q B2/q D3/q"},
+    {"rh":"D5/h B4/q)","lh":"G2/q B2/q D3/q"},
+    {"rh":"(A4/q@2 B4/q A4/q","lh":"(C3/q@2 D3/q C3/q"},
+    {"rh":"G4/h.)","lh":"B2/h) D3/q"},
+    {"rh":"A4/q@2 (A4/q B4/q","lh":"F#2/h@5 D3/q"},
+    {"rh":"C5/h A4/q)","lh":"F#2/h D3/q"},
+    {"rh":"B4/q (B4/q C5/q","lh":"G2/h@5 D3/q"},
+    {"rh":"D5/h B4/q)","lh":"G2/h D3/q"},
+    {"rh":"(D5/h B4/q","lh":"G2/q B2/q D3/q"},
+    {"rh":"D5/h B4/q)","lh":"G2/q B2/q D3/q"},
+    {"rh":"(C5/q@4 B4/q A4/q","lh":"(F#2/q@5 D3/q@1 C3/q@2"},
+    {"rh":"G4/h.)","lh":"B2/h.)"}
+  ]
 }

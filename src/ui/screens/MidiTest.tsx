@@ -1,9 +1,12 @@
 import { lazy, Suspense, useCallback, useState } from 'react';
+import { formatOffset } from '../../engine/latency.ts';
 import type { NoteEvent } from '../../midi/parse.ts';
 import { solfegeName } from '../../music/notes.ts';
+import { getLatencyOffsetMs } from '../../storage/storage.ts';
 import { MidiPanel } from '../components/MidiPanel.tsx';
 import { PianoKeyboard } from '../components/PianoKeyboard.tsx';
 import { useHeldNotes, useInputEvents } from '../hooks.ts';
+import { href } from '../router.ts';
 
 const MIDDLE_C = 60;
 
@@ -66,6 +69,15 @@ export function MidiTest() {
                 Kiểm tra lại
               </button>
             )}
+          </div>
+          <div className="calib-entry">
+            <p>
+              Thấy app chấm sớm hoặc muộn dù bạn bấm đúng nhịp? Cân chỉnh độ trễ của đàn và máy. Đang dùng:{' '}
+              <strong>{formatOffset(getLatencyOffsetMs())}</strong>.
+            </p>
+            <a className="btn" href={href.calibrate()}>
+              Cân chỉnh độ trễ
+            </a>
           </div>
         </section>
 

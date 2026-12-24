@@ -11,5 +11,14 @@
   "defaultBpm": 72,
   "systemBreaks": [8],
   "repeatEnd": [8],
-  "measures": []
+  "measures": [
+    {"rh":"C5/q@1|5 G5/q@5|1 F#5/q@4|2 G5/q@5|1"},
+    {"rh":"D5/q@2|4 G5/q F#5/q G5/q"},
+    {"rh":"E5/q G5/q F5/q E5/q"},
+    {"rh":"D5/q E5/q F5/q D5/q"},
+    {"rh":"C5/q G5/q F#5/q G5/q"},
+    {"rh":"D5/q G5/q F#5/q G5/q"},
+    {"rh":"E5/q G5/q F5/q E5/q"},
+    {"rh":"D5/q E5/q C5/h"}
+  ]
 }

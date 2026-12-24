@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { hasNotes, nextLesson } from '../../data/index.ts';
 import type { Hand, Lesson } from '../../data/types.ts';
+import { errorSpan, type LoopRange } from '../../engine/loop.ts';
 import { errorList, maxPass, pickResults } from '../../play/review.ts';
 import type { SessionResult } from '../../play/session.ts';
 import type { RampOutcome } from '../../play/tempo.ts';
@@ -17,9 +18,13 @@ type Props = {
   ramp: RampOutcome | null;
   onReplay: () => void;
   onShowMeasure: (measure: number) => void;
+  /** Mở chế độ lặp đoạn với đoạn từ ô có lỗi đầu tiên tới ô có lỗi cuối cùng. */
+  onPracticeErrors: (range: LoopRange) => void;
 };
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
+const rangeName = ({ from, to }: LoopRange) =>
+  from === to ? (from === 0 ? 'ô lấy đà' : `ô ${from}`) : `${from === 0 ? 'ô lấy đà' : `ô ${from}`} tới ô ${to}`;
 
 function rampText({ bpm, target, next, passed }: RampOutcome): string {
   if (bpm >= target) return `Tempo tăng dần: bạn đã chơi ở tempo gợi ý của bài (${target}).`;
@@ -28,11 +33,12 @@ function rampText({ bpm, target, next, passed }: RampOutcome): string {
   return passed ? '' : `Tempo tăng dần: cần từ 90 điểm để tăng tempo. Lần sau vẫn chơi ở ${bpm}.`;
 }
 
-export function Results({ lesson, result, feedback, hand, ramp, onReplay, onShowMeasure }: Props) {
+export function Results({ lesson, result, feedback, hand, ramp, onReplay, onShowMeasure, onPracticeErrors }: Props) {
   const { summary, timeline: tl, results, strays, strayBeats } = result;
   const passes = maxPass(tl);
   const [pass, setPass] = useState<number | 'worst'>('worst');
   const errors = useMemo(() => errorList(tl, results, strays, strayBeats), [tl, results, strays, strayBeats]);
+  const errorRange = useMemo(() => errorSpan(errors.map((e) => e.measure)), [errors]);
   const best = getBestScore(lesson.id, hand);
   const next = nextLesson(lesson.id);
 
@@ -99,7 +105,13 @@ export function Results({ lesson, result, feedback, hand, ramp, onReplay, onShow
           <button type="button" className="btn primary" onClick={onReplay}>
             Chơi lại
           </button>
-          <button type="button" className="btn" disabled title="Chế độ lặp đoạn có ở giai đoạn 3">
+          <button
+            type="button"
+            className="btn"
+            disabled={!errorRange}
+            title={errorRange ? `Lặp ${rangeName(errorRange)}` : 'Không có lỗi để luyện'}
+            onClick={() => errorRange && onPracticeErrors(errorRange)}
+          >
             Luyện đoạn sai
           </button>
           <button

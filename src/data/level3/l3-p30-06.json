@@ -10,5 +10,14 @@
   "staves": "grand",
   "defaultBpm": 72,
   "systemBreaks": [8],
-  "measures": []
+  "measures": [
+    {"rh":"F#5/h@3 D5/q@1 E5/q@2","lh":"D3/q@5 E3/q@4 F#3/h!@3"},
+    {"rh":"F#5/h!@3 A5/q@5 G5/q@4","lh":"A3/q@1 G3/q@2 F#3/h!@3"},
+    {"rh":"F#5/h!@3 D5/q@1 E5/q@2","lh":"D3/q@5 E3/q@4 F#3/q@3 G3/q@2"},
+    {"rh":"F#5/q@3 G5/q A5/q G5/q","lh":"A3/q@1 G3/q@2 F#3/q@3 E3/q@4"},
+    {"rh":"F#5/q@3 E5/q D5/q E5/q","lh":"D3/q@5 E3/q@4 F#3/h@3"},
+    {"rh":"F#5/h@3 A5/q@5 G5/q@4","lh":"A3/q@1 G3/q F#3/h@3"},
+    {"rh":"F#5/q@3 E5/q@2 D5/q@1 E5/q@2","lh":"D3/q@5 E3/q@4 F#3/q@3 G3/q@2"},
+    {"rh":"F#5/q@3 E5/q@2 D5/h@1","lh":"A3/q@1 G3/q@2 F#3/h@3"}
+  ]
 }

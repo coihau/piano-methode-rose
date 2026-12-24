@@ -11,5 +11,11 @@
   "defaultBpm": 72,
   "systemBreaks": [5],
   "repeatEnd": [4],
-  "measures": []
+  "measures": [
+    {"rh":"(G4/q@1|5 A4/q B4/q C5/q"},
+    {"rh":"D5/q@5|1 F#4/q@1|5 D5/q@5|1 F#4/q@1|5)"},
+    {"rh":"(D5/q@5|1 C5/q B4/q A4/q"},
+    {"rh":"G4/q@1|5 D5/q@5|1 G4/q D5/q)"},
+    {"rh":"G4/w"}
+  ]
 }

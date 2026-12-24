@@ -7,6 +7,7 @@ import { getSettings, setSettings, type Settings } from '../storage/storage.ts';
 import { TopBar } from './components/TopBar.tsx';
 import { SettingsContext } from './hooks.ts';
 import { useRoute } from './router.ts';
+import { Calibrate } from './screens/Calibrate.tsx';
 import { LessonSelect } from './screens/LessonSelect.tsx';
 import { LessonSetup } from './screens/LessonSetup.tsx';
 import { LevelSelect } from './screens/LevelSelect.tsx';
@@ -87,6 +88,9 @@ export function App() {
       break;
     case 'midi-test':
       screen = <MidiTest />;
+      break;
+    case 'calibrate':
+      screen = <Calibrate />;
       break;
     case 'reading':
       screen = (

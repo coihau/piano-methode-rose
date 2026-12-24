@@ -14,5 +14,14 @@
   "hardSections": [
     [6, 8]
   ],
-  "measures": []
+  "measures": [
+    {"rh":"C5/q@1|5 G5/q@5|1 C5/q G5/q"},
+    {"rh":"B4/q@1|5 G5/q@5|1 B4/q G5/q"},
+    {"rh":"C5/q@1|5 G5/q@5|1 D5/q@2|4 G5/q@5|1"},
+    {"rh":"E5/q@3|3 G5/q D5/q G5/q"},
+    {"rh":"C5/q G5/q C5/q G5/q"},
+    {"rh":"B4/q@1|5 G5/q@5|1 B4/q G5/q"},
+    {"rh":"C5/q@1|5 G5/q@5|1 B4/q@1|5 G5/q@5|1"},
+    {"rh":"C5/w@1|5"}
+  ]
 }

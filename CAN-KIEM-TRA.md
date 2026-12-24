@@ -89,6 +89,131 @@ Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần �
 - [ ] **27-2, ô 8, tay trái:** số ngón "1" và "2" có ngoặc nối bên dưới. App lưu mỗi nốt một số ngón (3, 1, 2, 4) và không vẽ ngoặc.
 - [ ] **Dấu nối (tie) cùng cao độ:** ở ảnh thu nhỏ chưa thấy. Nếu gặp, đề xuất cú pháp `~` sau nốt; nốt được nối không phải bấm lại.
 
-## Tempo mặc định
+## Giai đoạn 3: các chế độ luyện tập (24/12/2026)
 
-- [ ] 26 bài chưa chép đang tạm để 72 BPM. Đề xuất tempo riêng sẽ có khi chép nốt ở giai đoạn 4.
+### Tập riêng tay
+- [ ] Công tắc **"Phát tiếng tay app đánh thay"** ở màn Thiết lập, mặc định bật, lưu trong thiết lập. Chỉ hiện khi chọn tay phải hoặc trái, ở chế độ theo tempo, chờ đúng nốt và lặp đoạn.
+- [ ] Đã kiểm tra lại: tay kia không được chấm (bộ ghép nốt chỉ chấm tay đã chọn; phím đoán là của tay kia thì bỏ qua). Khuông đôi: nốt tay kia tô xám. Khuông đơn: hai tay chung đầu nốt nên chỉ số ngón của tay kia tô xám (giữ như cũ).
+
+### Lặp đoạn
+- [ ] Chọn đoạn ở màn Thiết lập: hai ô chọn "Từ ô / đến ô" (có "lấy đà" nếu bài có ô lấy đà), nút chọn nhanh "Đoạn khó ô a–b" lấy từ `hardSections`, và nút "Cả bài". **Chưa làm bấm chọn trên sheet** (màn Thiết lập không có sheet).
+- [ ] Đoạn lưu riêng cho từng bài. Đoạn mặc định: đoạn khó đầu tiên của bài, không có thì 4 ô đầu.
+- [ ] **Bài có lặp hoặc D.C.:** đoạn tính theo ô viết và chơi thẳng các ô từ ô đầu tới ô cuối theo thứ tự in, mỗi ô một lượt. Dấu lặp, D.C. và FIN nằm trong đoạn được bỏ qua. Mọi lượt của một ô có cùng nốt, nên làm vậy giống hệt lượt đầu tiên đi liền qua các ô đó.
+- [ ] Công tắc "Đếm vào giữa các vòng" (mặc định bật): đếm 1 ô trước mỗi vòng (nhịp 2/4 thì 2 ô), có hiện số đếm. Tắt thì vào vòng sau ngay. Vòng đầu luôn có đếm vào. Đoạn bắt đầu ở ô lấy đà thì đếm thêm cho đủ ô như khi chơi cả bài.
+- [ ] Chấm như chế độ theo tempo, trên cùng một đồng hồ chạy liên tục, nên bấm sớm nốt đầu vòng sau (trong cửa sổ ±2W) vẫn được tính.
+- [ ] Nốt kết thúc đúng lúc hết đoạn không xét "dài", giống nốt cuối bài.
+- [ ] Nốt thừa bấm lúc đếm vào giữa hai vòng được tính cho vòng sau.
+- [ ] Điểm mỗi vòng có sau khi qua hết cửa sổ ghép nốt của nốt cuối vòng (khoảng nửa giây sau khi hết vòng). Màn chơi hiện 12 vòng gần nhất.
+- [ ] Nút **Dừng** kết thúc lượt lặp. Vòng đang dở không được chấm. Sau khi dừng có tổng kết: điểm cao nhất, điểm trung bình, danh sách điểm các vòng, nút "Lặp tiếp", "Tập cả bài theo tempo", "Đổi đoạn". Không lưu điểm cao. Tạm dừng và tiếp tục vẫn như chế độ theo tempo.
+- [ ] Trên sheet, các ô của đoạn có nền hồng nhạt. Khi sang vòng mới, màu nốt của ô đó được xóa để hiện vòng mới.
+
+### Luyện đoạn sai
+- [ ] Nút ở màn Kết quả mở chế độ lặp với **một đoạn liên tục từ ô có lỗi đầu tiên tới ô có lỗi cuối cùng**. Lỗi gồm mọi mục trong danh sách lỗi: sai nốt, bỏ lỡ, sớm/muộn, ngắn/dài, nốt thừa. Bài có lặp thì tính theo ô viết. Không có lỗi thì nút bị tắt. Nếu lỗi nằm rải từ đầu tới cuối bài thì đoạn sẽ dài gần cả bài (cách đơn giản nhất, có thể đổi sau thành "cụm lỗi nhiều nhất").
+
+### Nghe mẫu
+- [ ] App đánh **tay đã chọn**: cả hai tay, hoặc chỉ tay phải hay tay trái (tay kia tô xám, không phát). Có đếm vào 1 ô, metronome theo công tắc. Nốt đang vang chuyển xanh, kèm quầng sáng lúc bắt đầu vang. Bàn phím gợi ý sáng các phím đang vang. Không nhận phím, không chấm điểm.
+- [ ] Tạm dừng rồi tiếp tục: chạy tiếp sau khoảng 0,35 giây, không đếm vào. Nốt đang vang lúc dừng được đánh lại cho hết phần còn lại. Ẩn tab cũng tạm dừng. Nghe hết bài thì có nút "Nghe lại", "Chờ đúng nốt", "Tập theo tempo".
+- [ ] **Gửi ra MIDI Out** (mặc định tắt). Cổng mặc định: cổng đã chọn trước đó; không có thì cổng trùng tên với đàn đang nối; không có nữa thì cổng đầu tiên.
+  - Nốt được hẹn giờ theo cùng đồng hồ với tiếng click trên máy (đổi giờ AudioContext sang performance.now).
+  - Kênh MIDI 1, lực bấm 80.
+  - Khi dừng hoặc thoát: tắt từng nốt đã gửi và gửi "All Notes Off". Lặp lại một lần sau 0,25 giây cho các nốt đã hẹn giờ trước đó.
+  - Không mở được cổng thì phát trên máy và báo trên màn chơi.
+- [ ] Khi gửi MIDI Out thì **tắt tiếng nốt trên máy** (tiếng click đếm vào và metronome vẫn phát trên máy). Có công tắc "Vẫn phát tiếng trên máy" (mặc định tắt).
+
+### Màn Thiết lập
+- [ ] Mở cả 4 chế độ. Tùy chọn ẩn hoặc hiện theo chế độ:
+  - Tempo tăng dần: chỉ ở chế độ theo tempo.
+  - Độ khó chấm: theo tempo và lặp đoạn.
+  - Metronome: mọi chế độ trừ chờ đúng nốt.
+  - "Bấm sai là tính sai luôn": ẩn ở nghe mẫu.
+  - Đoạn lặp: chỉ ở lặp đoạn.
+  - MIDI Out: chỉ ở nghe mẫu.
+- [ ] Ở chế độ nghe mẫu, nút "Bắt đầu" đổi thành "Nghe".
+
+### Sửa thêm (ngoài yêu cầu)
+- [ ] **Chế độ theo tempo:** trước đây màu nốt cũ của một ô bị xóa đúng lúc con trỏ vào ô đó. Nốt đầu ô bấm sớm vài chục ms thì đã kịp xanh rồi bị xóa mất. Nay xóa sớm hơn một khoảng bằng cửa sổ ghép nốt (2W). Dòng "Ô …" trên màn chơi vẫn đổi đúng lúc vào ô.
+
+### Cân chỉnh độ trễ (`#/can-chinh`)
+- [ ] Route `#/can-chinh`. Lối vào: một ô "Cân chỉnh độ trễ" trên màn Kiểm tra đàn (hiện giá trị đang dùng). Thanh trên cùng KHÔNG thêm nút để đỡ chật; có muốn thêm không?
+- [ ] 16 click, 96 BPM (625 ms/click), click mạnh ở click 1, 5, 9, 13. Click đầu vang sau 1 giây kể từ lúc bấm "Bắt đầu".
+- [ ] "Bỏ 4 lần đầu" hiểu là bỏ các lần bấm ứng với **4 click đầu** (không phải 4 lần bấm đầu), nên nếu người chơi vào muộn thì không mất mẫu tốt.
+- [ ] Ghép mỗi lần bấm với click gần nhất; nhiều phím cùng một click (hợp âm, bấm đúp) chỉ lấy lần sớm nhất.
+- [ ] Lọc lạc: bỏ lần lệch quá nửa khoảng click, rồi bỏ lần ngoài trung vị ± max(2,5 × 1,4826 × MAD, 20 ms). Ngưỡng sàn 20 ms để lần bấm rất đều không bị loại vì lệch vài ms.
+- [ ] Cần ≥ 6 lần bấm hợp lệ mới cho Lưu; thiếu thì báo làm lại. Độ lệch lưu làm tròn ms, giới hạn ±300 ms.
+- [ ] Độ phân tán hiển thị là độ lệch chuẩn (±… ms) của các lần được dùng; trên 50 ms thì khuyên làm lại.
+- [ ] Dấu: dương = bấm muộn → session trừ đi (`t = perfToSongMs(time) − offset`), khớp với session.ts. Giá trị đo là độ lệch thô, KHÔNG cộng dồn với độ lệch đang lưu.
+- [ ] Thời điểm bấm quy đổi bằng chính `SongClock.perfToSongMs` của playback.ts (getOutputTimestamp, dự phòng trừ outputLatency), giống hệt lúc chấm. Đèn nháy cũng theo "giờ đang nghe thấy" nên nháy cùng tiếng click.
+- [ ] Không tính phím bấm trên bàn phím ảo trên màn hình (độ trễ chuột/cảm ứng khác). Bàn phím máy tính (giả lập) thì tính.
+- [ ] Chỉ lưu một giá trị chung cho mọi thiết bị (đàn hay bàn phím máy tính). Màn có nhắc "nên cân chỉnh bằng đúng thiết bị bạn dùng để chơi". Có muốn lưu riêng theo thiết bị không?
+- [ ] Chuyển tab giữa chừng thì dừng hẳn (không tạm dừng), báo đo lại.
+- [ ] Đã thử trên trình duyệt với bàn phím giả lập: chạy đủ 16 click, đếm, chấm, Lưu, Đặt về 0 hoạt động. Lần đo đầu tiên ngay sau khi tạo AudioContext vẫn đúng với người thật (họ bấm theo tiếng), nhưng nên thử bằng đàn thật xem kết quả có ổn định giữa các lần không.
+
+## Giai đoạn 4: 26 bài còn lại (24/12/2026)
+
+Mỗi cặp trang do một người chép: cắt từng dòng nhạc thành 3–4 mảnh để đọc ở độ phân giải đầy đủ, rồi đọc lại lần hai.
+Sau đó **người thứ ba soát độc lập**: tự đọc ảnh trước rồi mới so từng nốt. Lượt soát không phát hiện nốt nào sai, nên không phải sửa.
+Test dữ liệu qua hết với cả 29 bài:
+- Mỗi ô trên mỗi khuông đủ số phách.
+- Số ô viết và số ô chơi khớp bảng.
+- Cao độ nằm trong F#2–A5.
+- Bài giọng Sol không có Fa thường.
+- Dấu luyến mở và đóng khớp nhau.
+
+**So với bảng mục 10:** cả 26 bài khớp ảnh về nhịp, giọng, khuông, số ô, ô mỗi dòng, lặp, FIN/D.C. và đoạn khó. Không có bài nào cần cú pháp mới
+(không gặp dấu nối cùng cao độ, móc đơn, hợp âm hay hai bè).
+
+- [ ] **Ký hiệu nhịp C:** đã xem ở độ phân giải đầy đủ, khớp với ghi chú ở mục dưới. 30-4, 31-2, 32-2 in 3/4; 32-3 in 2/4.
+- [ ] **Chữ trong sách, cách ghi thống nhất:**
+  - Giữ chỉ dẫn tính chất (`expression`) và chữ chỉ dẫn động tác hay vị trí tay ("nhấc tay", "Vị trí Sol", "chậm lại", "Fa#").
+  - Bỏ dòng "ĐẾM: 1-2-3-4" (28-1…28-4, 32-5, 33-1).
+  - Bỏ câu giải thích lý thuyết: "Nhịp 4 phách / Dấu lặng 4 phách" (32-1…32-3), "Dấu lặng trắng có trường độ…" (32-4), "Dấu lặng đen…" (32-5).
+
+### Trang 26–27
+- [ ] **26-2, 26-3 (khuông đơn):** nốt nào có số ngón thì sách in cả số trên lẫn số dưới → luôn ghi `@phải|trái`.
+- [ ] **26-5, ô 7:**
+  - Tay phải: Mi5–Rê5–Mi5 nốt đen, khác ô 3 (Mi5 trắng + Đô5).
+  - Tay trái: Si2–Fa3–Sol3, giống ô 6.
+- [ ] **26-5, luyến tay phải:** ô 1 → 4 và ô 5 → 8.
+- [ ] **27-1:** dòng 3 (ô 17–24) giống hệt dòng 1, chỉ in ít số ngón hơn.
+  - Ô 16 tay trái là Sol3 (1), Fa3 (2), **Rê3** (4).
+  - Dấu luyến tay trái ô 15 bắt đầu sát đuôi nốt Đô3, nên đã ghi luyến từ Đô3.
+- [ ] **27-2, ô 9, tay trái:** nốt trắng nằm trên dòng 2 khóa Fa, nên là **Si2** (ngón 5), không phải Sol2. Hai người đã đo bằng pixel.
+  Chữ "Vị trí Sol" là nói tay phải.
+- [ ] **27-2, ô 15, tay trái:** nốt đầu là **Rê3 ngón 3**, đã đo bằng pixel. Ngón 3 hơi lạ so với vị trí Đô, nhưng sách in như vậy.
+- [ ] **27-2:** cung nét đứt ô 8–9 (đoạn khó) nằm trên khuông tay trái. Ô 8 và ô 12 tay phải là nốt trắng + lặng trắng, có chữ "nhấc tay".
+- [ ] **Tempo:** 26-2: 72 · 26-3: 72 · 26-5: 80 · 27-1: 80 ("Liền tiếng và duyên dáng") · 27-2: 76 ("Rất đơn sơ, nhẹ nhàng").
+
+### Trang 28–29
+- [ ] **28-1, ô 2:** Sol5 trắng chấm không có số ngón, ghi đúng như sách.
+- [ ] **28-4, ô 3, tay trái:** Đô3 trắng chấm + Đô3 đen. Hai nốt cùng cao độ nhưng không có dấu nối, nên bấm lại.
+- [ ] **28-5, ô 3–4:** có hai cung nét đứt (trên tay phải, dưới tay trái), ghi chung là một đoạn khó.
+- [ ] **29-1:** luyến tay phải ở ô 6, ô 7 và ô 10 → 11. Tay trái không có luyến.
+- [ ] **29-2 (giọng Sol):** cả bài không có nốt Fa nào.
+  - Cung Si4 → Sol4 ở ô 4 và ô 12 nối hai cao độ khác nhau, nên là luyến, không phải dấu nối.
+  - Luyến dài: tay phải ô 10 → 11 và ô 14 → 16; tay trái ô 15 → 16.
+- [ ] **Tempo:** 28-1: 72 · 28-2: 72 · 28-3: 76 · 28-4: 76 · 28-5: 72 · 29-1: 69 ("Rất nhẹ nhàng, du dương") · 29-2: 66 ("Âu yếm").
+
+### Trang 30–31
+- [ ] **30-1, ô 2:** Fa thứ hai trong ô không in dấu thăng, nhưng đã ghi `F#4` vì dấu thăng có hiệu lực đến hết ô.
+  App cũng không vẽ lại ♯ ở nốt này, giống sách.
+- [ ] **30-3, ô 3, 4, 7:** Fa5 không có dấu → Fa thường. Dấu thăng ở ô trước không kéo sang ô sau.
+- [ ] **30-4:**
+  - Chữ "Fa#" dưới khuông tay trái ở ô 3 và ô 7, chữ "chậm lại" ở ô 16. Tempo vẫn giữ nguyên khi chấm.
+  - Ô 15 tay trái: Sol2 không có số ngón, trong khi các ô tương tự đều in 5. Đã ghi đúng như sách.
+- [ ] **30-6:** dấu thăng nhắc trong ngoặc ở tay phải ô 2, 3 và tay trái ô 1, 2.
+  Tên in "Luân khúc - Đáp ca" có gạch nối; dữ liệu giữ "Luân khúc, Đáp ca".
+- [ ] **31-1, ô 5, tay trái: có thể sách in sai.** Sách in rõ số ngón **1** dưới Sol2, nhưng các ô cùng hình đều in 5. Hai người phóng to đều đọc là "1".
+  Dữ liệu giữ `G2/q@1` như sách. Bạn muốn đổi thành 5 không?
+- [ ] **31-1:** có vạch kép sau ô 8. App chưa vẽ vạch kép giữa bài; việc này không ảnh hưởng chơi hay chấm. Muốn giống sách thì thêm trường `doubleBars`.
+- [ ] **31-2:** luyến tay phải ở ô 9 và ô 11 bắt đầu từ nốt thứ 2 của ô.
+- [ ] **Tempo:** 30-1, 30-2, 30-3, 30-5, 30-6: 72 · 30-4: 80 · 31-1: 84 ("Hiên ngang") · 31-2: 88 ("Duyên dáng").
+
+### Trang 32–33
+- [ ] **Dấu lặng:**
+  - Mọi dấu lặng tròn ghi là lặng cả ô (`R/m`), kể cả trong nhịp 3/4 (32-2) và 2/4 (32-3).
+  - Lặng trắng có ở 32-4 (tay phải phách 1–2, tay trái phách 3–4) và ở tay trái 32-5.
+  - Lặng đen có ở 32-5.
+- [ ] **Số ngón:** sách chỉ in ở nốt đầu mỗi nhóm. Các nốt sau để trống, không tự suy ra.
+  Ô 8 tay trái của 32-1 (Đô3 Sol3 Đô3) không có số ngón nào.
+- [ ] **32-5 (giọng Sol):** tay trái có Fa#3 ở ô 2 và ô 6. Có một luyến tay phải từ Si4 (phách 2 ô 7) tới Sol4 trắng ô 8.
+- [ ] **Tempo:** 32-1: 76 · 32-2: 84 · 32-3: 76 · 32-4: 76 · 32-5: 80 · 33-1: 80 ("Nhấn mạnh ngón tay").

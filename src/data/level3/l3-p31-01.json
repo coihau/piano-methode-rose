@@ -8,12 +8,31 @@
   "timeSymbol": "C",
   "key": "G",
   "staves": "grand",
-  "defaultBpm": 72,
+  "defaultBpm": 84,
   "expression": "Hiên ngang",
   "systemBreaks": [5, 5, 8],
   "hardSections": [
     [3, 4],
     [9, 10]
   ],
-  "measures": []
+  "measures": [
+    {"rh":"B4/q@3 D5/q@5 D5/q D5/q","lh":"G2/q@5 D3/q@1 B2/q@3 D3/q@1"},
+    {"rh":"B4/q D5/q D5/q D5/q","lh":"G2/q@5 D3/q B2/q D3/q"},
+    {"rh":"B4/q@3 D5/q@5 A4/q@2 D5/q@5","lh":"G2/q@5 D3/q F#2/q@5 D3/q"},
+    {"rh":"B4/q@3 G4/q@1 A4/h@2","lh":"G2/q@5 B2/q@3 D3/h@1"},
+    {"rh":"B4/q@3 D5/q D5/q D5/q","lh":"G2/q@1 D3/q B2/q D3/q"},
+    {"rh":"B4/q D5/q D5/q D5/q","lh":"G2/q D3/q B2/q D3/q"},
+    {"rh":"B4/q@3 D5/q@5 C5/q A4/q","lh":"G2/q@5 D3/q F#2/q@5 D3/q"},
+    {"rh":"G4/q B4/q G4/h","lh":"G2/q@5 D3/q G2/h"},
+    {"rh":"A4/q@2 C5/q@4 C5/q C5/q","lh":"C3/q@2 D3/q@1 A2/q@4 D3/q@1"},
+    {"rh":"A4/q@2 C5/q C5/q C5/q","lh":"F#2/q@5 D3/q@1 A2/q@4 D3/q"},
+    {"rh":"B4/q@3 A4/q G4/q B4/q","lh":"G2/q D3/q B2/q D3/q"},
+    {"rh":"D5/q@5 B4/q@3 A4/h@2","lh":"G2/q@5 D3/q F#2/q@5 D3/q"},
+    {"rh":"B4/q@3 D5/q@5 D5/q D5/q","lh":"G2/q@5 D3/q B2/q D3/q"},
+    {"rh":"B4/q D5/q D5/q D5/q","lh":"G2/q D3/q B2/q D3/q"},
+    {"rh":"B4/q@3 D5/q@5 C5/q A4/q","lh":"G2/q@5 D3/q F#2/q@5 D3/q"},
+    {"rh":"G4/q B4/q G4/h","lh":"G2/q@5 D3/q G2/h"},
+    {"rh":"G4/q@1 B4/q@3 D5/q@5 B4/q","lh":"G2/q@5 D3/q@1 B2/q@3 D3/q"},
+    {"rh":"G4/w","lh":"G2/w"}
+  ]
 }

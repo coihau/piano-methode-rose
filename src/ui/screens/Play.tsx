@@ -3,16 +3,20 @@ import { audioEngine } from '../../audio/AudioEngine.ts';
 import { getLesson, hasNotes } from '../../data/index.ts';
 import type { Lesson } from '../../data/types.ts';
 import { upcomingNotes } from '../../engine/hints.ts';
+import { buildLoopTimeline, clampRange, defaultLoopRange, loopMeter, type LoopRange } from '../../engine/loop.ts';
 import type { NoteResult, StrayPress } from '../../engine/matcher.ts';
 import { buildTimeline, type ExpectedNote, type HandId } from '../../engine/timeline.ts';
-import { PlaySession, type SessionResult, type SessionView } from '../../play/session.ts';
+import { pickOutputId } from '../../midi/midiOut.ts';
+import { ListenSession, type ListenView } from '../../play/listenSession.ts';
+import { PlaySession, type RoundScore, type SessionResult, type SessionView } from '../../play/session.ts';
 import { applyTempoRamp, initialBpm, type RampOutcome } from '../../play/tempo.ts';
 import { WaitSession, type WaitResult, type WaitView } from '../../play/waitSession.ts';
 import { SheetFeedback } from '../../render/feedback.ts';
 import type { SheetLayout } from '../../render/sheet.ts';
-import { getLatencyOffsetMs, recordScore } from '../../storage/storage.ts';
+import { getLatencyOffsetMs, getLoopRange, recordScore, setLoopRange } from '../../storage/storage.ts';
 import { HintKeyboard, hintMap, hintSignature } from '../components/HintKeyboard.tsx';
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
+import { LoopRounds } from '../components/LoopRounds.tsx';
 import type { KeyHint } from '../components/PianoKeyboard.tsx';
 import { SheetView } from '../components/SheetView.tsx';
 import { useMidi, useSettings } from '../hooks.ts';
@@ -30,6 +34,9 @@ const PAUSE_TEXT = {
 } as const;
 const NO_HINTS: ReadonlyMap<number, KeyHint> = new Map();
 
+const measureName = (m: number) => (m === 0 ? 'ô lấy đà' : `ô ${m}`);
+const rangeName = ({ from, to }: LoopRange) => (from === to ? measureName(from) : `${measureName(from)}–${to}`);
+
 export function Play({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId);
   if (!lesson || !hasNotes(lesson)) return <NotFound />;
@@ -38,17 +45,24 @@ export function Play({ lessonId }: { lessonId: string }) {
 
 function PlayRun({ lesson }: { lesson: Lesson }) {
   const { settings, update } = useSettings();
-  const { status } = useMidi();
+  const { status, outputs } = useMidi();
   const [run, setRun] = useState(0);
   const [view, setView] = useState<SessionView | null>(null);
   const [result, setResult] = useState<SessionResult | null>(null);
   const [ramp, setRamp] = useState<RampOutcome | null>(null);
   const [waitView, setWaitView] = useState<WaitView | null>(null);
   const [waitResult, setWaitResult] = useState<WaitResult | null>(null);
+  const [rounds, setRounds] = useState<readonly RoundScore[]>([]);
+  const [loopStopped, setLoopStopped] = useState(false);
+  const [listenView, setListenView] = useState<ListenView | null>(null);
   const [hints, setHints] = useState<ReadonlyMap<number, KeyHint>>(NO_HINTS);
   const [needsGesture, setNeedsGesture] = useState(() => audioEngine.context?.state !== 'running');
   const [layoutReady, setLayoutReady] = useState(false);
+  const [loopRange, setLoopRangeState] = useState<LoopRange>(() =>
+    clampRange(lesson, getLoopRange(lesson.id) ?? defaultLoopRange(lesson)),
+  );
   const session = useRef<PlaySession | null>(null);
+  const listen = useRef<ListenSession | null>(null);
   const feedback = useRef<SheetFeedback | null>(null);
   const layoutRef = useRef<SheetLayout | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
@@ -56,13 +70,23 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const hintSig = useRef('');
   // Tempo chốt lúc bắt đầu mỗi lượt (tempo tăng dần có thể đổi tempo cho lượt sau).
   const [bpm, setBpm] = useState(() => initialBpm(lesson, settings.tempoRamp));
-  const waitMode = settings.mode === 'wait';
+  const mode = settings.mode;
+  const waitMode = mode === 'wait';
+  const loopMode = mode === 'loop';
+  const listenMode = mode === 'listen';
   const lhOctaves = settings.singleStaffLhOctaves;
   const hands = useMemo(
     () => new Set<HandId>(settings.hand === 'both' ? ['rh', 'lh'] : [settings.hand]),
     [settings.hand],
   );
-  const timeline = useMemo(() => buildTimeline(lesson, { singleStaffLhOctaves: lhOctaves }), [lesson, lhOctaves]);
+  // Lặp đoạn: dòng thời gian của đoạn (một vòng), con trỏ và đánh dấu đều tính trong đoạn.
+  const timeline = useMemo(
+    () =>
+      loopMode
+        ? buildLoopTimeline(lesson, { singleStaffLhOctaves: lhOctaves }, loopRange)
+        : buildTimeline(lesson, { singleStaffLhOctaves: lhOctaves }),
+    [lesson, lhOctaves, loopMode, loopRange],
+  );
 
   const scrollToSystem = useCallback((system: number) => {
     const layout = layoutRef.current;
@@ -98,9 +122,10 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         singleStaffLhOctaves: lhOctaves,
         strictWrong: settings.strictWrong,
       });
+      if (loopMode) feedback.current.markMeasures(timeline.played.map((p) => p.measure));
       setLayoutReady(true);
     },
-    [lesson, timeline, hands, lhOctaves, settings.strictWrong],
+    [lesson, timeline, hands, lhOctaves, settings.strictWrong, loopMode],
   );
 
   // Mỗi lượt chơi là một phiên mới; thiết lập được chốt lúc bắt đầu.
@@ -111,12 +136,47 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     hintSig.current = '';
     setHints(NO_HINTS);
 
+    if (listenMode) {
+      const inputName = status.kind === 'connected' ? status.device.name : undefined;
+      const l = new ListenSession(
+        lesson,
+        timeline,
+        {
+          bpm,
+          hand: settings.hand,
+          metronome: settings.metronome,
+          midiOutId: settings.midiOut ? pickOutputId(outputs, settings.midiOutId, inputName) : null,
+          midiOutLocal: settings.midiOutLocal,
+        },
+        {
+          onView: setListenView,
+          onFrame: (beat, sounding) => {
+            moveCursor(beat);
+            feedback.current?.setSounding(sounding);
+            showHints(sounding);
+          },
+          onFinish: () => {
+            feedback.current?.hideCursor();
+            feedback.current?.setSounding([]);
+            showHints([]);
+          },
+        },
+      );
+      listen.current = l;
+      void l.start();
+      return () => {
+        l.dispose();
+        feedback.current?.setSounding([]);
+        if (listen.current === l) listen.current = null;
+      };
+    }
+
     if (waitMode) {
       const strays: StrayPress[] = [];
       const lastWrong = new Map<number, number>();
       const w = new WaitSession(
         timeline,
-        { bpm, hand: settings.hand, autoHandAudible: true },
+        { bpm, hand: settings.hand, autoHandAudible: settings.autoHandAudible },
         {
           onView: setWaitView,
           onStep: (_, pending) => showHints(pending),
@@ -163,27 +223,26 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         metronome: settings.metronome,
         singleStaffLhOctaves: lhOctaves,
         latencyOffsetMs: getLatencyOffsetMs(),
-        autoHandAudible: true,
+        autoHandAudible: settings.autoHandAudible,
+        ...(loopMode ? { loop: { countInBetween: settings.loopCountIn, meter: loopMeter(lesson, loopRange) } } : {}),
       },
       {
         onView: setView,
-        onMatch: (change, matcher, strayBeat) => {
+        // Bấm nhầm: chấm xanh thoáng qua ở cao độ đã bấm; nốt trong bài chưa đổi màu để còn bấm lại
+        // (bật "bấm sai là tính sai luôn" thì nốt đỏ ngay).
+        onStray: (stray, beat) => feedback.current?.flashPress(stray, beat),
+        onNote: (e, r, strays) => {
           const fb = feedback.current;
           if (!fb) return;
-          // Bấm nhầm: chấm xanh thoáng qua ở cao độ đã bấm; nốt trong bài chưa đổi màu để còn bấm lại
-          // (bật "bấm sai là tính sai luôn" thì nốt đỏ ngay).
-          if (change.type === 'stray') fb.flashPress(matcher.getStrays()[change.id], strayBeat ?? 0);
-          const key = change.type === 'note' ? change.key : matcher.getStrays()[change.id].pairedKey;
-          if (key === undefined) return;
-          const r = matcher.getResult(key)!;
-          fb.showNote(timeline.expected[key], r, matcher.getStrays());
-          if (r.status === 'hit') fb.glowHit(timeline.expected[key]);
+          fb.showNote(e, r, strays);
+          if (r.status === 'hit') fb.glowHit(e);
         },
         onEnterMeasure: (playIndex) => feedback.current?.clearMeasure(timeline.played[playIndex].measure),
         onFrame: (beat) => {
           moveCursor(beat);
           showHints(upcomingNotes(timeline.expected, hands, beat));
         },
+        onRound: setRounds,
         onFinish: (res) => {
           feedback.current?.hideCursor();
           showHints([]);
@@ -212,14 +271,53 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     setView(null);
     setWaitResult(null);
     setWaitView(null);
+    setRounds([]);
+    setLoopStopped(false);
+    setListenView(null);
     setBpm(initialBpm(lesson, settings.tempoRamp));
     setRun((r) => r + 1);
   };
 
-  const phase = view?.phase ?? 'loading';
-  const finished = waitMode ? !!waitResult : !!result;
+  const switchMode = (m: typeof mode) => {
+    update({ mode: m });
+    restart();
+  };
+
+  const practiceErrors = (range: LoopRange) => {
+    const r = clampRange(lesson, range);
+    setLoopRange(lesson.id, r);
+    setLoopRangeState(r);
+    switchMode('loop');
+  };
+
+  const stopLoop = () => {
+    session.current?.stop();
+    feedback.current?.hideCursor();
+    showHints([]);
+    setLoopStopped(true);
+  };
+
+  const showMeasure = (m: number) => {
+    const geom = layoutRef.current?.measures.get(m);
+    if (geom) scrollToSystem(geom.system);
+  };
+
+  // Theo tempo và lặp đoạn dùng PlaySession; chờ đúng nốt và nghe mẫu có phiên riêng.
+  const timed = !waitMode && !listenMode;
+  const phase = listenMode ? (listenView?.phase ?? 'loading') : (view?.phase ?? 'loading');
+  const finished = waitMode ? !!waitResult : listenMode ? phase === 'finished' : loopMode ? loopStopped : !!result;
   const midiOk = status.kind === 'connected' || settings.keyboardSim;
-  const where = waitMode ? waitView : view && phase !== 'loading' ? view : null;
+  const where = waitMode ? waitView : listenMode ? (phase !== 'loading' ? listenView : null) : view && phase !== 'loading' ? view : null;
+  const countLabel = listenMode ? listenView?.countLabel : view?.countLabel;
+  const handText = HAND_LABEL[settings.hand];
+  const subtitle = waitMode
+    ? `Chờ đúng nốt, ${handText}`
+    : listenMode
+      ? `Nghe mẫu, ${bpm} nốt đen mỗi phút, ${handText}${listenView?.midiOut ? `, gửi ra ${listenView.midiOut}` : ''}`
+      : `${loopMode ? `Lặp ${rangeName(loopRange)}, ` : ''}${bpm} nốt đen mỗi phút, ${handText}, độ khó ${DIFF_LABEL[settings.difficulty]}`;
+
+  const pause = () => (listenMode ? listen.current?.pause() : session.current?.pause('user'));
+  const resume = () => (listenMode ? listen.current?.resume() : session.current?.resume());
 
   return (
     <main className="play-page">
@@ -227,46 +325,52 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         <button type="button" className="btn ghost" onClick={() => navigate(href.setup(lesson.id))}>
           Thoát
         </button>
-        <LessonSwitcher current={lesson} target="play" onOpen={() => session.current?.pause('user')} />
+        <LessonSwitcher current={lesson} target="play" onOpen={pause} />
         <div className="play-title">
           <h1>{lesson.title}</h1>
           <p>
-            {waitMode
-              ? `Chờ đúng nốt, ${HAND_LABEL[settings.hand]}`
-              : `${bpm} nốt đen mỗi phút, ${HAND_LABEL[settings.hand]}, độ khó ${DIFF_LABEL[settings.difficulty]}`}
-            {settings.strictWrong && ', bấm sai là tính sai luôn'}
+            {subtitle}
+            {settings.strictWrong && !listenMode && ', bấm sai là tính sai luôn'}
             {where &&
               !finished &&
               `. ${where.measure === 0 ? 'Ô lấy đà' : `Ô ${where.measure}`}${where.pass > 1 ? `, lượt ${where.pass}` : ''}`}
+            {loopMode && view && !finished && phase !== 'loading' && `, vòng ${view.round}`}
             {waitMode && waitView && !finished && waitView.wrong > 0 && `. Đã bấm sai ${waitView.wrong} lần`}
           </p>
         </div>
         <div className="play-controls">
           {!waitMode && (phase === 'playing' || phase === 'count-in') && (
-            <button type="button" className="btn" onClick={() => session.current?.pause('user')}>
+            <button type="button" className="btn" onClick={pause}>
               Tạm dừng
             </button>
           )}
           {!waitMode && phase === 'paused' && (
-            <button type="button" className="btn primary" onClick={() => session.current?.resume()}>
+            <button type="button" className="btn primary" onClick={resume}>
               Tiếp tục
+            </button>
+          )}
+          {loopMode && !finished && phase !== 'loading' && (
+            <button type="button" className="btn" onClick={stopLoop}>
+              Dừng
             </button>
           )}
           {!finished && (
             <button type="button" className="btn" onClick={restart}>
-              Chơi lại
+              {listenMode ? 'Nghe lại' : 'Chơi lại'}
             </button>
           )}
         </div>
       </header>
 
-      {!midiOk && !finished && (
+      {!midiOk && !finished && !listenMode && (
         <p className="play-warning">
           Chưa nối đàn. Bấm nút trạng thái đàn ở góc phải trên để kết nối, hoặc bật “Dùng bàn phím máy tính thay đàn”.
         </p>
       )}
-      {!waitMode && phase === 'paused' && view?.pauseReason && (
-        <p className="play-warning">{PAUSE_TEXT[view.pauseReason]}</p>
+      {timed && phase === 'paused' && view?.pauseReason && <p className="play-warning">{PAUSE_TEXT[view.pauseReason]}</p>}
+      {listenMode && phase === 'paused' && <p className="play-warning">Đã tạm dừng.</p>}
+      {listenMode && listenView?.midiOutFailed && (
+        <p className="play-warning">Không mở được cổng MIDI Out, đang phát tiếng trên máy.</p>
       )}
 
       {result && (
@@ -277,10 +381,8 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           hand={settings.hand}
           ramp={ramp}
           onReplay={restart}
-          onShowMeasure={(m) => {
-            const geom = layoutRef.current?.measures.get(m);
-            if (geom) scrollToSystem(geom.system);
-          }}
+          onShowMeasure={showMeasure}
+          onPracticeErrors={practiceErrors}
         />
       )}
       {waitResult && (
@@ -288,15 +390,36 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           lesson={lesson}
           result={waitResult}
           onReplay={restart}
-          onTempoMode={() => {
-            update({ mode: 'tempo' });
-            restart();
-          }}
-          onShowMeasure={(m) => {
-            const geom = layoutRef.current?.measures.get(m);
-            if (geom) scrollToSystem(geom.system);
-          }}
+          onTempoMode={() => switchMode('tempo')}
+          onShowMeasure={showMeasure}
         />
+      )}
+      {loopMode && (
+        <LoopRounds
+          rounds={rounds}
+          stopped={loopStopped}
+          onAgain={restart}
+          onTempoMode={() => switchMode('tempo')}
+          onSetup={() => navigate(href.setup(lesson.id))}
+        />
+      )}
+      {listenMode && finished && (
+        <section className="results listen-done" aria-label="Đã nghe xong">
+          <p className="wait-summary">Đã nghe hết bài. Giờ thử tự đánh nhé.</p>
+          <div className="results-side">
+            <div className="results-actions">
+              <button type="button" className="btn primary" onClick={restart}>
+                Nghe lại
+              </button>
+              <button type="button" className="btn" onClick={() => switchMode('wait')}>
+                Chờ đúng nốt
+              </button>
+              <button type="button" className="btn" onClick={() => switchMode('tempo')}>
+                Tập theo tempo
+              </button>
+            </div>
+          </div>
+        </section>
       )}
 
       <div className="sheet-area">
@@ -309,9 +432,9 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             onLayout={onLayout}
           />
         </div>
-        {!waitMode && phase === 'count-in' && view?.countLabel != null && (
+        {!waitMode && phase === 'count-in' && countLabel != null && (
           <div className="count-in" aria-live="assertive">
-            {view.countLabel}
+            {countLabel}
           </div>
         )}
         {needsGesture && (
@@ -324,7 +447,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
                 setNeedsGesture(false);
               }}
             >
-              Bắt đầu
+              {listenMode ? 'Nghe' : 'Bắt đầu'}
             </button>
           </div>
         )}

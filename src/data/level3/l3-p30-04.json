@@ -7,10 +7,27 @@
   "time": "3/4",
   "key": "G",
   "staves": "grand",
-  "defaultBpm": 72,
+  "defaultBpm": 80,
   "expression": "Tập tay trái nhiều lần. Chú ý nốt Fa#",
   "systemBreaks": [8, 8],
   "fine": 8,
   "daCapo": 16,
-  "measures": []
+  "measures": [
+    {"rh":"(B4/h@3 G4/q","lh":"G2/q@5 B2/q@3 D3/q@1"},
+    {"rh":"B4/q D5/q B4/q","lh":"G2/q@5 B2/q D3/q"},
+    {"rh":"A4/q@2 B4/q A4/q","lh":"F#2/q@5 D3/h","text":{"lh":"Fa#"}},
+    {"rh":"G4/h A4/q)","lh":"G2/q@5 D3/h"},
+    {"rh":"(B4/h@3 G4/q","lh":"G2/q@5 B2/q@3 D3/q@1"},
+    {"rh":"B4/q D5/q B4/q","lh":"G2/q@5 B2/q D3/q"},
+    {"rh":"A4/q B4/q A4/q","lh":"F#2/q@5 D3/h","text":{"lh":"Fa#"}},
+    {"rh":"G4/h.)","lh":"G2/h."},
+    {"rh":"(A4/q B4/q C5/q","lh":"(C3/q@2 B2/q A2/q"},
+    {"rh":"B4/h D5/q)","lh":"G2/q@5) D3/h@1"},
+    {"rh":"(C5/q B4/q A4/q","lh":"F#2/q@5 D3/h@1"},
+    {"rh":"B4/q A4/q G4/q)","lh":"G2/q@5 D3/h@1"},
+    {"rh":"(A4/q B4/q C5/q","lh":"(C3/q@2 B2/q A2/q"},
+    {"rh":"B4/h D5/q)","lh":"G2/q@5) D3/h@1"},
+    {"rh":"(D5/q B4/q G4/q","lh":"G2/q D3/h"},
+    {"rh":"A4/h.)","lh":"(F#2/q@5 C3/q@2 D3/q@1)","text":{"lh":"chậm lại"}}
+  ]
 }

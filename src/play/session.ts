@@ -1,11 +1,14 @@
 // Một lượt chơi theo tempo: đếm vào, chạy đồng hồ AudioContext, nhận phím, chấm điểm, báo kết quả.
+// Lặp đoạn: đoạn được chơi đi lại mãi trên cùng một đồng hồ (mỗi vòng thêm nốt vào bộ ghép nốt),
+// chấm điểm từng vòng, tới khi bấm dừng.
 
 import { audioEngine } from '../audio/AudioEngine.ts';
 import { Playback, SongClock, type AudioEvent } from '../audio/playback.ts';
 import type { Difficulty, Hand, Lesson } from '../data/types.ts';
-import { Matcher, type MatchChange, type NoteResult, type StrayPress } from '../engine/matcher.ts';
+import { LoopPlan } from '../engine/loop.ts';
+import { Matcher, type NoteResult, type StrayPress } from '../engine/matcher.ts';
 import { computeScore, type ScoreSummary } from '../engine/score.ts';
-import { beatLabel, buildTimeline, countInLabels, type HandId, type Timeline } from '../engine/timeline.ts';
+import { beatLabel, buildTimeline, countInLabels, type ExpectedNote, type HandId, type Timeline } from '../engine/timeline.ts';
 import { inputHub } from '../midi/inputHub.ts';
 import { midiService } from '../midi/MidiService.ts';
 import { buildAudioEvents } from './events.ts';
@@ -21,6 +24,11 @@ export type SessionConfig = {
   latencyOffsetMs: number;
   /** Phát tiếng tay app đánh thay (khi tập riêng một tay). */
   autoHandAudible: boolean;
+  /**
+   * Lặp đoạn: `timeline` là dòng thời gian của đoạn, chơi đi lại tới khi gọi stop().
+   * `meter`: nhịp và ô lấy đà của đoạn (cho đếm vào và nhãn phách).
+   */
+  loop?: { countInBetween: boolean; meter: Pick<Lesson, 'time' | 'pickupBeats'> };
 };
 
 export type PauseReason = 'user' | 'hidden' | 'midi-lost';
@@ -33,6 +41,8 @@ export type SessionView = {
   /** Ô đang chơi và lượt. */
   measure: number;
   pass: number;
+  /** Lặp đoạn: vòng đang chơi (từ 1). */
+  round: number;
 };
 
 export type SessionResult = {
@@ -45,15 +55,25 @@ export type SessionResult = {
   hands: Set<HandId>;
 };
 
+/** Điểm một vòng lặp đoạn. */
+export type RoundScore = { round: number; summary: ScoreSummary };
+
 type Listener = {
   onView: (v: SessionView) => void;
-  onMatch: (change: MatchChange, matcher: Matcher, strayBeat?: number) => void;
-  /** Bắt đầu một ô chơi mới (để xóa đánh dấu cũ của ô đó). */
+  /** Kết quả một nốt thay đổi. `e` là nốt trên sheet (lặp đoạn: nốt trong đoạn, mang key của vòng). */
+  onNote: (e: ExpectedNote, r: NoteResult, strays: readonly StrayPress[]) => void;
+  /** Phím bấm lạc (sai nốt hoặc nốt thừa) tại phách `beat` trên sheet. */
+  onStray: (s: StrayPress, beat: number) => void;
+  /** Sắp vào một ô chơi (để xóa đánh dấu cũ của ô đó). */
   onEnterMeasure: (playIndex: number) => void;
-  /** Mỗi khung hình: vị trí con trỏ (phách tuyệt đối). */
+  /** Mỗi khung hình: vị trí con trỏ (phách trên sheet theo thứ tự chơi). */
   onFrame: (beat: number) => void;
   onFinish: (result: SessionResult) => void;
+  /** Lặp đoạn: chấm xong một vòng (mọi vòng đã chấm, theo thứ tự). */
+  onRound?: (rounds: readonly RoundScore[]) => void;
 };
+
+type Meter = Pick<Lesson, 'time' | 'pickupBeats'>;
 
 const START_LEAD_MS = 150;
 const END_MARGIN_MS = 400;
@@ -66,17 +86,27 @@ export class PlaySession {
   private readonly clock: SongClock;
   private playback: Playback | null = null;
   private readonly events: AudioEvent[];
+  private readonly meter: Meter;
+  private readonly autoHands: Set<HandId>;
   private readonly countInBeats: number;
+  /** Lặp đoạn (null ở chế độ theo tempo). */
+  private readonly plan: LoopPlan | null;
+  /** Vòng cuối đã thêm nốt và âm thanh. */
+  private appendedRound = 0;
+  private readonly rounds: RoundScore[] = [];
+  /** Lặp đoạn: vòng đang hiện trên sheet của mỗi ô trong đoạn (thay đổi muộn của vòng trước thì không vẽ). */
+  private readonly shownRound: number[] = [];
   private view: SessionView;
   private raf = 0;
-  private playIndex = -1;
+  private viewPos = '';
+  private clearPos = '';
   private pausedAt = 0;
   private strayBeats = new Map<number, number>();
   private unsubs: (() => void)[] = [];
   private disposed = false;
 
   constructor(
-    private readonly lesson: Lesson,
+    lesson: Lesson,
     private readonly cfg: SessionConfig,
     private readonly listener: Listener,
     timeline?: Timeline,
@@ -84,18 +114,14 @@ export class PlaySession {
     this.timeline = timeline ?? buildTimeline(lesson, { singleStaffLhOctaves: cfg.singleStaffLhOctaves });
     this.hands = new Set<HandId>(cfg.hand === 'both' ? ['rh', 'lh'] : [cfg.hand]);
     this.beatMs = 60000 / cfg.bpm;
-    const autoHands = new Set<HandId>(
-      cfg.hand === 'both' || !cfg.autoHandAudible ? [] : [cfg.hand === 'rh' ? 'lh' : 'rh'],
-    );
-    this.events = buildAudioEvents(lesson, this.timeline, {
-      bpm: cfg.bpm,
-      autoHands,
-      metronome: cfg.metronome,
-      countIn: true,
-    });
-    this.countInBeats = countInLabels(lesson).length;
+    this.autoHands = new Set<HandId>(cfg.hand === 'both' || !cfg.autoHandAudible ? [] : [cfg.hand === 'rh' ? 'lh' : 'rh']);
+    this.meter = cfg.loop?.meter ?? lesson;
+    this.countInBeats = countInLabels(this.meter).length;
+    this.plan = cfg.loop ? new LoopPlan(this.timeline, cfg.loop.countInBetween ? this.countInBeats : 0) : null;
+    this.events = this.plan ? this.roundEvents(0) : this.baseEvents(true);
     this.clock = new SongClock(audioEngine.ensure());
-    this.view = { phase: 'loading', countLabel: null, pauseReason: null, measure: this.timeline.played[0]?.measure ?? 1, pass: 1 };
+    const first = this.timeline.played[0];
+    this.view = { phase: 'loading', countLabel: null, pauseReason: null, measure: first?.measure ?? 1, pass: 1, round: 1 };
   }
 
   /** Gọi trong thao tác của người dùng (để AudioContext được phép chạy). */
@@ -108,6 +134,7 @@ export class PlaySession {
     }
     if (this.disposed) return;
     this.resetMatcher();
+    this.ensureRounds(1);
     this.unsubs.push(
       inputHub.subscribe((ev) => {
         if (this.view.phase !== 'count-in' && this.view.phase !== 'playing') return;
@@ -141,10 +168,20 @@ export class PlaySession {
     const leadClicks: AudioEvent[] = [];
     for (let i = bpm; i >= 1; i--) {
       const b = firstBeat - i;
-      leadClicks.push({ kind: 'click', ms: b * this.beatMs, accent: beatLabel(this.lesson, b) === 1 });
+      leadClicks.push({ kind: 'click', ms: b * this.beatMs, accent: this.labelAt(b) === 1 });
     }
     const rest = this.events.filter((e) => e.ms >= resumeAt);
     this.runFrom(leadClicks[0].ms, [...leadClicks, ...rest], resumeAt);
+  }
+
+  /** Lặp đoạn: dừng hẳn. Vòng đang chơi dở không được chấm. */
+  stop(): void {
+    if (this.view.phase === 'finished') return;
+    this.playback?.stop();
+    cancelAnimationFrame(this.raf);
+    for (const u of this.unsubs) u();
+    this.unsubs = [];
+    this.setView({ phase: 'finished', countLabel: null, pauseReason: null });
   }
 
   dispose(): void {
@@ -159,21 +196,78 @@ export class PlaySession {
     return this.view;
   }
 
+  getRounds(): readonly RoundScore[] {
+    return this.rounds;
+  }
+
+  private baseEvents(countIn: boolean): AudioEvent[] {
+    return buildAudioEvents(this.meter, this.timeline, {
+      bpm: this.cfg.bpm,
+      autoHands: this.autoHands,
+      metronome: this.cfg.metronome,
+      countIn,
+    });
+  }
+
+  /** Âm thanh của một vòng lặp đoạn: có đếm vào trước vòng đầu, và trước mọi vòng nếu bật đếm vào giữa các vòng. */
+  private roundEvents(round: number): AudioEvent[] {
+    const plan = this.plan!;
+    const offset = plan.roundStart(round) * this.beatMs;
+    return this.baseEvents(round === 0 || plan.gapBeats > 0).map((e) =>
+      e.kind === 'click' ? { ...e, ms: e.ms + offset } : { ...e, ms: e.ms + offset, endMs: e.endMs + offset },
+    );
+  }
+
+  /** Lặp đoạn: thêm nốt và âm thanh cho tới vòng `upTo` (luôn đi trước vòng đang chơi một vòng). */
+  private ensureRounds(upTo: number): void {
+    const plan = this.plan;
+    if (!plan) return;
+    while (this.appendedRound < upTo) {
+      const r = ++this.appendedRound;
+      this.matcher.append(plan.roundNotes(r));
+      const events = this.roundEvents(r);
+      this.events.push(...events);
+      this.playback?.append(events);
+    }
+  }
+
+  /** Nhãn phách (1…n) của phách tuyệt đối `beat`; lặp đoạn thì tính trong vòng. */
+  private labelAt(beat: number): number {
+    return beatLabel(this.meter, this.plan ? this.plan.localBeat(beat) : beat);
+  }
+
+  private noteFor(key: number): ExpectedNote {
+    return this.plan ? this.plan.localNote(key) : this.timeline.expected[key];
+  }
+
   private resetMatcher(): void {
     this.strayBeats = new Map();
-    this.matcher = new Matcher(this.timeline.expected, {
+    const plan = this.plan;
+    this.matcher = new Matcher(plan ? plan.roundNotes(0) : this.timeline.expected, {
       bpm: this.cfg.bpm,
       difficulty: this.cfg.difficulty,
       hands: this.hands,
       strictWrong: this.cfg.strictWrong,
       onChange: (change) => {
-        let beat: number | undefined;
+        let key: number | undefined;
         if (change.type === 'stray') {
           const s = this.matcher.getStrays()[change.id];
-          beat = s.time / this.beatMs;
+          const beat = s.time / this.beatMs;
           this.strayBeats.set(s.id, beat);
+          if (plan) {
+            const local = s.pairedKey === undefined ? s : { ...s, pairedKey: plan.localKey(s.pairedKey) };
+            this.listener.onStray(local, Math.max(0, plan.localBeat(beat)));
+          } else {
+            this.listener.onStray(s, beat);
+          }
+          key = s.pairedKey;
+        } else {
+          key = change.key;
         }
-        this.listener.onMatch(change, this.matcher, beat);
+        if (key === undefined) return;
+        // Ô đã sang vòng mới thì không vẽ thay đổi muộn của vòng trước (vẫn tính vào điểm vòng đó).
+        if (plan && plan.roundOfKey(key) < (this.shownRound[plan.localNote(key).playIndex] ?? 0)) return;
+        this.listener.onNote(this.noteFor(key), this.matcher.getResult(key)!, this.matcher.getStrays());
       },
     });
   }
@@ -184,37 +278,88 @@ export class PlaySession {
     this.playback = new Playback(this.clock, events);
     this.playback.start(fromMs);
     const countBeats = events.filter((e) => e.kind === 'click' && e.ms < musicAt);
+    const plan = this.plan;
     const loop = () => {
       const now = this.clock.nowMs();
-      if (now < musicAt) {
-        const passed = countBeats.filter((e) => e.ms <= now);
-        const last = passed[passed.length - 1];
-        const label = last ? beatLabel(this.lesson, Math.round(last.ms / this.beatMs)) : null;
+      const beat = now / this.beatMs;
+      // Lặp đoạn: phần đếm vào giữa hai vòng cũng hiện số đếm.
+      const between = !!plan && now >= musicAt && plan.roundAt(beat) > 0 && plan.localBeat(beat) < 0;
+      if (now < musicAt || between) {
+        let label: number | null;
+        if (between) {
+          label = this.labelAt(Math.floor(beat + 1e-6));
+        } else {
+          const passed = countBeats.filter((e) => e.ms <= now);
+          const last = passed[passed.length - 1];
+          label = last ? this.labelAt(Math.round(last.ms / this.beatMs)) : null;
+        }
         if (this.view.phase !== 'count-in' || this.view.countLabel !== label) this.setView({ phase: 'count-in', countLabel: label, pauseReason: null });
       } else if (this.view.phase !== 'playing') {
         this.setView({ phase: 'playing', countLabel: null, pauseReason: null });
       }
-      this.matcher.advance(now - this.cfg.latencyOffsetMs - 60);
-      const beat = Math.max(0, now / this.beatMs);
-      this.trackMeasure(beat);
-      this.listener.onFrame(now < 0 ? 0 : beat);
-      if (now > this.timeline.totalBeats * this.beatMs + 2 * this.matcher.windowMs + END_MARGIN_MS) {
-        this.finish(now);
-        return;
+      const t = now - this.cfg.latencyOffsetMs;
+      this.matcher.advance(t - 60);
+      this.trackMeasure(Math.max(0, beat));
+      if (plan) {
+        this.scoreRounds(t - 60);
+        this.listener.onFrame(Math.max(0, plan.localBeat(Math.max(0, beat))));
+      } else {
+        this.listener.onFrame(Math.max(0, beat));
+        if (now > this.timeline.totalBeats * this.beatMs + 2 * this.matcher.windowMs + END_MARGIN_MS) {
+          this.finish(now);
+          return;
+        }
       }
       this.raf = requestAnimationFrame(loop);
     };
     this.raf = requestAnimationFrame(loop);
   }
 
-  private trackMeasure(beat: number): void {
+  /** Vòng và ô (chỉ số trong `played`) ở phách `beat`. Lúc đếm vào giữa hai vòng thì vẫn là ô cuối của vòng trước. */
+  private position(beat: number): { round: number; index: number } {
     const played = this.timeline.played;
-    let idx = this.playIndex < 0 ? 0 : this.playIndex;
-    while (idx + 1 < played.length && played[idx + 1].startBeat <= beat) idx++;
-    if (idx !== this.playIndex) {
-      this.playIndex = idx;
-      this.listener.onEnterMeasure(idx);
-      this.setView({ measure: played[idx].measure, pass: played[idx].pass });
+    let round = 0;
+    let local = beat;
+    if (this.plan) {
+      round = this.plan.roundAt(beat);
+      local = this.plan.localBeat(beat);
+      if (local < 0 && round > 0) return { round: round - 1, index: played.length - 1 };
+    }
+    let index = 0;
+    while (index + 1 < played.length && played[index + 1].startBeat <= local) index++;
+    return { round, index };
+  }
+
+  private trackMeasure(beat: number): void {
+    // Xóa đánh dấu cũ của ô sớm hơn 2W, để nốt bấm sớm ở đầu ô không bị xóa mất.
+    const lead = (2 * this.matcher.windowMs) / this.beatMs;
+    const c = this.position(beat + lead);
+    const cKey = `${c.round}:${c.index}`;
+    if (cKey !== this.clearPos) {
+      this.clearPos = cKey;
+      this.shownRound[c.index] = c.round;
+      this.listener.onEnterMeasure(c.index);
+    }
+    const v = this.position(beat);
+    const vKey = `${v.round}:${v.index}`;
+    if (vKey !== this.viewPos) {
+      this.viewPos = vKey;
+      const p = this.timeline.played[v.index];
+      this.setView({ measure: p.measure, pass: p.pass, round: v.round + 1 });
+      this.ensureRounds(v.round + 1);
+    }
+  }
+
+  /** Lặp đoạn: chấm các vòng đã qua hết cửa sổ ghép nốt (tính tới thời điểm `t` đã chốt của bộ ghép nốt). */
+  private scoreRounds(t: number): void {
+    const plan = this.plan!;
+    for (;;) {
+      const r = this.rounds.length;
+      const end = (plan.roundStart(r) + plan.segmentBeats) * this.beatMs + 2 * this.matcher.windowMs + END_MARGIN_MS;
+      if (t <= end) return;
+      this.matcher.settle((k) => plan.roundOfKey(k) === r, t);
+      this.rounds.push({ round: r + 1, summary: plan.roundScore(r, this.matcher.getResults(), this.matcher.getStrays(), this.beatMs) });
+      this.listener.onRound?.([...this.rounds]);
     }
   }
 

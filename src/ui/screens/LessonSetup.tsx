@@ -2,11 +2,14 @@ import { useState } from 'react';
 import { getLesson, hasNotes, writtenMeasureCount } from '../../data/index.ts';
 import type { Difficulty, Hand, PlayMode } from '../../data/types.ts';
 import { BPM_MAX, BPM_MIN, rampStartBpm, TIMING_WINDOW_MS } from '../../engine/config.ts';
+import { clampRange, defaultLoopRange, type LoopRange } from '../../engine/loop.ts';
 import { playedMeasureCount } from '../../engine/timeline.ts';
 import { audioEngine } from '../../audio/AudioEngine.ts';
 import { initialBpm } from '../../play/tempo.ts';
-import { getBestScore, setLastBpm } from '../../storage/storage.ts';
+import { getBestScore, getLoopRange, setLastBpm, setLoopRange } from '../../storage/storage.ts';
 import { LessonSwitcher } from '../components/LessonSwitcher.tsx';
+import { LoopRangeField } from '../components/LoopRangeField.tsx';
+import { MidiOutField } from '../components/MidiOutField.tsx';
 import { Segmented } from '../components/Segmented.tsx';
 import { useSettings } from '../hooks.ts';
 import { href, navigate } from '../router.ts';
@@ -17,9 +20,6 @@ const HANDS: { value: Hand; label: string }[] = [
   { value: 'rh', label: 'Tay phải' },
   { value: 'lh', label: 'Tay trái' },
 ];
-
-// Các chế độ lặp đoạn và nghe mẫu có ở giai đoạn 3.
-const READY_MODES = new Set<PlayMode>(['tempo', 'wait']);
 
 const MODES: { value: PlayMode; label: string; hint: string }[] = [
   {
@@ -35,12 +35,12 @@ const MODES: { value: PlayMode; label: string; hint: string }[] = [
   {
     value: 'loop',
     label: 'Lặp đoạn',
-    hint: 'Chọn vài ô để tập đi tập lại. Có điểm từng vòng, không lưu điểm cao.',
+    hint: 'Chọn vài ô để tập đi tập lại, chấm như theo tempo. Có điểm từng vòng, không lưu điểm cao.',
   },
   {
     value: 'listen',
     label: 'Nghe mẫu',
-    hint: 'App đánh bài ở tempo đã chọn, nốt sáng theo con trỏ.',
+    hint: 'App đánh bài ở tempo đã chọn, nốt sáng theo con trỏ. Không chấm điểm.',
   },
 ];
 
@@ -60,6 +60,9 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
   const lesson = getLesson(lessonId);
   const { settings, update } = useSettings();
   const [bpm, setBpm] = useState(() => (lesson ? initialBpm(lesson, settings.tempoRamp) : 72));
+  const [loopRange, setLoopRangeState] = useState<LoopRange>(() =>
+    lesson ? clampRange(lesson, getLoopRange(lesson.id) ?? defaultLoopRange(lesson)) : { from: 1, to: 1 },
+  );
 
   if (!lesson) return <NotFound />;
 
@@ -70,8 +73,15 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
   };
   const ready = hasNotes(lesson);
   const mode = MODES.find((m) => m.value === settings.mode) ?? MODES[0];
-  // Chờ đúng nốt không có đồng hồ: không chấm nhịp, không metronome, không tăng tempo.
+  // Chờ đúng nốt không có đồng hồ: không chấm nhịp, không metronome. Nghe mẫu không nhận phím.
+  // Tempo tăng dần chỉ ở chế độ theo tempo.
   const waitMode = settings.mode === 'wait';
+  const listenMode = settings.mode === 'listen';
+  const scored = settings.mode === 'tempo' || settings.mode === 'loop';
+  const changeLoopRange = (r: LoopRange) => {
+    setLoopRangeState(r);
+    setLoopRange(lesson.id, r);
+  };
   const written = writtenMeasureCount(lesson);
   const played = playedMeasureCount(lesson);
 
@@ -150,7 +160,7 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               <button type="button" className="btn step" onClick={() => changeBpm(bpm + 4)} aria-label="Nhanh hơn">
                 +
               </button>
-              {!waitMode && (
+              {settings.mode === 'tempo' && (
                 <label className="switch ramp-switch">
                   <input
                     type="checkbox"
@@ -195,13 +205,20 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
           <Segmented
             label="Chế độ"
             value={settings.mode}
-            options={MODES.map((m) => ({
-              ...m,
-              disabled: !READY_MODES.has(m.value),
-            }))}
+            options={MODES}
             onChange={(v) => update({ mode: v })}
-            hint={READY_MODES.has(mode.value) ? mode.hint : `${mode.hint} Chế độ này sắp có.`}
+            hint={mode.hint}
           />
+
+          {settings.mode === 'loop' && (
+            <LoopRangeField
+              lesson={lesson}
+              range={loopRange}
+              onChange={changeLoopRange}
+              countIn={settings.loopCountIn}
+              onCountIn={(on) => update({ loopCountIn: on })}
+            />
+          )}
 
           <div className="form-pair">
             <Segmented
@@ -209,9 +226,15 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               value={settings.hand}
               options={HANDS}
               onChange={(v) => update({ hand: v })}
-              hint={settings.hand === 'both' ? undefined : 'Tay còn lại tô xám, không chấm; app đánh thay.'}
+              hint={
+                settings.hand === 'both'
+                  ? undefined
+                  : listenMode
+                    ? 'App chỉ đánh tay này; tay còn lại tô xám.'
+                    : 'Tay còn lại tô xám, không chấm; app đánh thay.'
+              }
             />
-            {!waitMode && (
+            {scored && (
               <Segmented
                 label="Độ khó chấm"
                 value={settings.difficulty}
@@ -234,7 +257,20 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
             />
           )}
 
+          {listenMode && <MidiOutField />}
+
           <div className="field switches">
+            {settings.hand !== 'both' && !listenMode && (
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={settings.autoHandAudible}
+                  onChange={(e) => update({ autoHandAudible: e.target.checked })}
+                />
+                <span>Phát tiếng tay app đánh thay</span>
+                <small>{settings.autoHandAudible ? 'Nghe tay kia để giữ nhịp.' : 'Tắt: chỉ nghe tiếng đàn của bạn.'}</small>
+              </label>
+            )}
             {!waitMode && (
               <label className="switch">
                 <input
@@ -260,26 +296,28 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
                 onChange={(e) => update({ keyboardHint: e.target.checked })}
               />
               <span>Bàn phím gợi ý</span>
-              <small>Phím sắp bấm sáng lên, kèm số ngón.</small>
+              <small>{listenMode ? 'Phím app đang đánh sáng lên.' : 'Phím sắp bấm sáng lên, kèm số ngón.'}</small>
             </label>
-            <label className="switch">
-              <input
-                type="checkbox"
-                checked={settings.strictWrong}
-                onChange={(e) => update({ strictWrong: e.target.checked })}
-              />
-              <span>Bấm sai là tính sai luôn</span>
-              <small>
-                {settings.strictWrong ? 'Bấm nhầm là nốt đỏ, bấm lại không tính.' : 'Tắt: bấm nhầm vẫn bấm lại được.'}
-              </small>
-            </label>
+            {!listenMode && (
+              <label className="switch">
+                <input
+                  type="checkbox"
+                  checked={settings.strictWrong}
+                  onChange={(e) => update({ strictWrong: e.target.checked })}
+                />
+                <span>Bấm sai là tính sai luôn</span>
+                <small>
+                  {settings.strictWrong ? 'Bấm nhầm là nốt đỏ, bấm lại không tính.' : 'Tắt: bấm nhầm vẫn bấm lại được.'}
+                </small>
+              </label>
+            )}
           </div>
 
           <div className="start-row">
             <button
               type="button"
               className="btn primary big"
-              disabled={!ready || !READY_MODES.has(settings.mode)}
+              disabled={!ready}
               onClick={() => {
                 // Mở âm thanh ngay trong thao tác bấm (chính sách tự phát âm thanh của Chrome).
                 audioEngine.ensure();
@@ -287,7 +325,7 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
                 navigate(href.play(lesson.id));
               }}
             >
-              Bắt đầu
+              {listenMode ? 'Nghe' : 'Bắt đầu'}
             </button>
             {!ready && <p className="hint">Bài này đang được chép nốt từ sách, chưa chơi được.</p>}
           </div>

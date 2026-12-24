@@ -2,6 +2,7 @@
 // hoặc hết dung lượng thì app vẫn chạy, chỉ là không nhớ được.
 
 import type { Difficulty, Hand, PlayMode } from '../data/types.ts';
+import type { LoopRange } from '../engine/loop.ts';
 import { betterReading, type ReadingOptions } from '../engine/reading.ts';
 
 const PREFIX = 'pmr.v1.';
@@ -62,6 +63,19 @@ export function setLastBpm(lessonId: string, bpm: number): void {
   saveJSON('lastBpm', all);
 }
 
+// ---- Đoạn lặp theo bài (số ô viết) ----
+
+export function getLoopRange(lessonId: string): LoopRange | undefined {
+  const r = loadJSON<Record<string, LoopRange>>('loopRange', {})[lessonId];
+  return r && Number.isFinite(r.from) && Number.isFinite(r.to) ? r : undefined;
+}
+
+export function setLoopRange(lessonId: string, range: LoopRange): void {
+  const all = loadJSON<Record<string, LoopRange>>('loopRange', {});
+  all[lessonId] = { from: range.from, to: range.to };
+  saveJSON('loopRange', all);
+}
+
 // ---- Thiết bị MIDI đã chọn ----
 
 export type SavedDevice = { id: string; name: string };
@@ -98,6 +112,11 @@ export type Settings = {
   playOwnNotes: boolean; // phát tiếng cho nốt người chơi bấm (mặc định tắt: đàn tự có tiếng)
   keyboardSim: boolean; // giả lập đàn bằng bàn phím máy tính
   singleStaffLhOctaves: 1 | 2; // khuông đơn: tay trái thấp hơn 1 hay 2 quãng tám
+  autoHandAudible: boolean; // tập riêng một tay: phát tiếng tay app đánh thay
+  loopCountIn: boolean; // lặp đoạn: đếm vào giữa các vòng
+  midiOut: boolean; // nghe mẫu: gửi nốt ra MIDI Out để đàn phát tiếng
+  midiOutId: string | null; // cổng MIDI Out đã chọn
+  midiOutLocal: boolean; // khi gửi MIDI Out vẫn phát tiếng trên máy (mặc định tắt, tránh hai tiếng)
 };
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -112,6 +131,11 @@ export const DEFAULT_SETTINGS: Settings = {
   playOwnNotes: false,
   keyboardSim: false,
   singleStaffLhOctaves: 1,
+  autoHandAudible: true,
+  loopCountIn: true,
+  midiOut: false,
+  midiOutId: null,
+  midiOutLocal: false,
 };
 
 export function getSettings(): Settings {

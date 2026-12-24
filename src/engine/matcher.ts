@@ -70,16 +70,32 @@ export class Matcher {
   private lo = 0;
   private readonly onChange?: (change: MatchChange) => void;
   private readonly strictWrong: boolean;
+  private readonly hands: ReadonlySet<HandId>;
 
   constructor(expected: readonly ExpectedNote[], opts: MatcherOptions) {
     this.beatMs = 60000 / opts.bpm;
     this.windowMs = timingWindowMs(opts.difficulty, opts.bpm);
     this.onChange = opts.onChange;
     this.strictWrong = opts.strictWrong ?? false;
-    this.all = expected.map((e) => ({ ...e, startMs: e.startBeat * this.beatMs, endMs: e.endBeat * this.beatMs }));
-    for (const e of this.all) this.byKey.set(e.key, e);
-    this.scored = this.all.filter((e) => opts.hands.has(e.hand));
-    for (const e of this.scored) this.results.set(e.key, { key: e.key, status: 'pending' });
+    this.hands = opts.hands;
+    this.all = [];
+    this.scored = [];
+    this.append(expected);
+  }
+
+  /**
+   * Thêm nốt phải bấm vào sau các nốt đã có (chế độ lặp đoạn: mỗi vòng thêm một lượt).
+   * Key phải chưa dùng, thời điểm không sớm hơn nốt cuối đã có.
+   */
+  append(expected: readonly ExpectedNote[]): void {
+    for (const src of expected) {
+      const e: Timed = { ...src, startMs: src.startBeat * this.beatMs, endMs: src.endBeat * this.beatMs };
+      this.all.push(e);
+      this.byKey.set(e.key, e);
+      if (!this.hands.has(e.hand)) continue;
+      this.scored.push(e);
+      this.results.set(e.key, { key: e.key, status: 'pending' });
+    }
   }
 
   noteOn(midi: number, t: number): void {
@@ -187,6 +203,22 @@ export class Matcher {
       const r = this.results.get(key)!;
       if (r.release) continue;
       r.release = this.byKey.get(key)!.isLast ? 'ok' : this.judgeRelease(this.byKey.get(key)!, t);
+      this.onChange?.({ type: 'note', key });
+    }
+  }
+
+  /**
+   * Chốt trường độ các nốt đang giữ có key thỏa `pick` như khi hết bài (chế độ lặp đoạn: chấm xong một vòng
+   * trong lúc nốt cuối vòng còn đang giữ). Phím đó coi như đã nhả.
+   */
+  settle(pick: (key: number) => boolean, t: number): void {
+    for (const [midi, key] of [...this.held]) {
+      if (key === null || !pick(key)) continue;
+      this.held.delete(midi);
+      const e = this.byKey.get(key)!;
+      const r = this.results.get(key)!;
+      if (r.release) continue;
+      r.release = e.isLast ? 'ok' : this.judgeRelease(e, t);
       this.onChange?.({ type: 'note', key });
     }
   }

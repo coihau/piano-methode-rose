@@ -8,11 +8,28 @@
   "timeSymbol": "C",
   "key": "C",
   "staves": "grand",
-  "defaultBpm": 72,
+  "defaultBpm": 76,
   "expression": "Rất đơn sơ, nhẹ nhàng",
   "systemBreaks": [7, 9],
   "hardSections": [
     [8, 9]
   ],
-  "measures": []
+  "measures": [
+    {"rh":"C5/q@1 C5/q C5/q D5/q@2","lh":"C3/q@5 G3/q@1 E3/q@3 G3/q"},
+    {"rh":"(E5/h@3 D5/h@2)","lh":"C3/q G3/q F3/q G3/q"},
+    {"rh":"C5/q@1 E5/q@3 D5/q D5/q","lh":"E3/q@3 G3/q F3/h"},
+    {"rh":"C5/w","lh":"E3/q G3/q E3/q G3/q"},
+    {"rh":"C5/q@1 C5/q C5/q D5/q","lh":"C3/q@5 G3/q E3/q G3/q"},
+    {"rh":"(E5/h D5/h)","lh":"C3/q G3/q F3/q G3/q"},
+    {"rh":"C5/q E5/q D5/q D5/q","lh":"E3/q@3 G3/q F3/h"},
+    {"rh":"C5/h@1 R/h","lh":"E3/q@3 G3/q@1 E3/q@2 C3/q@4","text":{"rh":"nhấc tay"}},
+    {"rh":"D5/q@5 D5/q D5/q D5/q","lh":"B2/h@5 G3/h@1","text":{"rh":"Vị trí Sol"}},
+    {"rh":"A4/h@2 A4/h","lh":"C3/q@5 G3/q C3/q G3/q"},
+    {"rh":"D5/q@5 C5/q@4 B4/q@3 A4/q@2","lh":"D3/w@4"},
+    {"rh":"G4/h@1 R/h","lh":"(G3/q@1 F3/q E3/q D3/q)","text":{"rh":"nhấc tay"}},
+    {"rh":"C5/q@1 C5/q C5/q D5/q","lh":"(C3/q@5 G3/q@1 E3/q@3 F3/q@2","text":{"rh":"Vị trí Do"}},
+    {"rh":"(E5/h@3 D5/h)","lh":"G3/h@1 F3/h)"},
+    {"rh":"C5/q E5/q D5/q D5/q","lh":"(D3/q@3 G3/q F3/h"},
+    {"rh":"C5/w","lh":"E3/q@3 G3/q C3/h)"}
+  ]
 }

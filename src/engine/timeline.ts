@@ -110,12 +110,13 @@ export type TimelineOptions = {
   singleStaffLhOctaves: 1 | 2;
 };
 
-export function buildTimeline(lesson: Lesson, opts: TimelineOptions): Timeline {
+/** `order`: thứ tự ô chơi khác với thứ tự của bài (chế độ lặp đoạn); bỏ trống thì tính theo dấu lặp, D.C. */
+export function buildTimeline(lesson: Lesson, opts: TimelineOptions, order?: readonly PlayedMeasure[]): Timeline {
   const measures = parseLesson(lesson);
   const measureByNumber = new Map(measures.map((m) => [m.number, m]));
   const played: PlayedMeasureInfo[] = [];
   let beat = 0;
-  for (const p of measurePlayOrder(lesson)) {
+  for (const p of order ?? measurePlayOrder(lesson)) {
     const m = measureByNumber.get(p.measure);
     if (!m) throw new Error(`${lesson.id}: thiếu dữ liệu ô ${p.measure}`);
     played.push({ ...p, startBeat: beat, beats: m.beats });

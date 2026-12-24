@@ -87,6 +87,10 @@ export class SheetFeedback {
   private readonly strictWrong: boolean;
   private readonly flashed = new Set<number>();
   private readonly glowed = new Set<number>();
+  /** Nghe mẫu: id các nốt đang vang. */
+  private sounding = new Set<string>();
+  /** Lặp đoạn: nền các ô của đoạn. */
+  private readonly zone: SVGGElement;
 
   constructor(
     private readonly layout: SheetLayout,
@@ -101,6 +105,8 @@ export class SheetFeedback {
     this.layer = el('g', { class: 'feedback' });
     this.under = el('g', { class: 'feedback-under' });
     this.cursor = el('line', { class: 'cursor', visibility: 'hidden' });
+    this.zone = el('g', { class: 'loop-zones' });
+    this.under.appendChild(this.zone);
     layout.svg.insertBefore(this.under, layout.svg.firstChild);
     layout.svg.appendChild(this.layer);
     layout.svg.appendChild(this.cursor);
@@ -174,6 +180,32 @@ export class SheetFeedback {
     const g = el('circle', { cx: note.x, cy: note.y, r: note.headWidth * 0.7, class: 'hit-glow' });
     this.under.appendChild(g);
     setTimeout(() => g.remove(), HIT_GLOW_MS);
+  }
+
+  /** Nghe mẫu: các nốt đang vang sáng lên (xanh, kèm quầng sáng lúc bắt đầu vang). */
+  setSounding(notes: readonly ExpectedNote[]): void {
+    const ids = new Set<string>();
+    for (const e of notes) {
+      if (ids.has(e.noteId)) continue;
+      ids.add(e.noteId);
+      if (this.sounding.has(e.noteId)) continue;
+      this.layout.notes.get(e.noteId)?.el?.classList.add('fb-sound');
+      this.glowHit(e);
+    }
+    for (const id of this.sounding) if (!ids.has(id)) this.layout.notes.get(id)?.el?.classList.remove('fb-sound');
+    this.sounding = ids;
+  }
+
+  /** Lặp đoạn: tô nền các ô của đoạn. */
+  markMeasures(measures: Iterable<number>): void {
+    this.zone.replaceChildren();
+    for (const m of measures) {
+      const geom = this.layout.measures.get(m);
+      if (!geom) continue;
+      const top = geom.staves[0].top - 16;
+      const bottom = geom.staves[geom.staves.length - 1].bottom + 16;
+      this.zone.appendChild(el('rect', { x: geom.x0, y: top, width: geom.x1 - geom.x0, height: bottom - top, class: 'loop-zone' }));
+    }
   }
 
   /** Đặt con trỏ tại phách `beat` (tính từ đầu bài). Trả về dòng nhạc đang chứa con trỏ. */

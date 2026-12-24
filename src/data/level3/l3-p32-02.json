@@ -7,9 +7,26 @@
   "time": "3/4",
   "key": "C",
   "staves": "grand",
-  "defaultBpm": 72,
+  "defaultBpm": 84,
   "systemBreaks": [8, 8],
   "fine": 8,
   "daCapo": 16,
-  "measures": []
+  "measures": [
+    {"rh":"C4/q@1 E4/q@3 G4/q@5","lh":"R/m"},
+    {"rh":"R/m","lh":"C3/q@5 E3/q@3 G3/q@1"},
+    {"rh":"D4/q@2 F4/q@4 G4/q@5","lh":"R/m"},
+    {"rh":"R/m","lh":"D3/q@4 F3/q@2 G3/q@1"},
+    {"rh":"C4/q E4/q G4/q","lh":"R/m"},
+    {"rh":"R/m","lh":"C3/q@5 E3/q G3/q"},
+    {"rh":"F4/q@4 G4/q F4/q","lh":"B2/h@5 G3/q@1"},
+    {"rh":"E4/h.","lh":"C3/h.@5"},
+    {"rh":"D4/q@2 E4/q F4/q","lh":"R/m"},
+    {"rh":"R/m","lh":"D3/q@4 E3/q F3/q"},
+    {"rh":"E4/q@3 F4/q G4/q","lh":"R/m"},
+    {"rh":"R/m","lh":"E3/q@3 F3/q G3/q"},
+    {"rh":"F4/q@4 G4/q E4/q","lh":"R/m"},
+    {"rh":"R/m","lh":"F3/q@2 G3/q E3/q"},
+    {"rh":"D4/q@2 E4/q F4/q","lh":"R/m"},
+    {"rh":"G4/h.","lh":"G3/q@1 F3/q@2 D3/q@4"}
+  ]
 }

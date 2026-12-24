@@ -12,7 +12,8 @@ export type EventOptions = {
   countIn: boolean;
 };
 
-export function buildAudioEvents(lesson: Lesson, tl: Timeline, opts: EventOptions): AudioEvent[] {
+/** `lesson`: chỉ cần nhịp và ô lấy đà (lặp đoạn truyền nhịp của đoạn). */
+export function buildAudioEvents(lesson: Pick<Lesson, 'time' | 'pickupBeats'>, tl: Timeline, opts: EventOptions): AudioEvent[] {
   const beatMs = 60000 / opts.bpm;
   const events: AudioEvent[] = [];
   if (opts.countIn) {
