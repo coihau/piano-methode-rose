@@ -48,6 +48,8 @@ export type MatcherOptions = {
   difficulty: Difficulty;
   /** Tay được chấm. Nốt của tay kia vẫn dùng để đoán tay của nốt bấm, nhưng không chấm. */
   hands: ReadonlySet<HandId>;
+  /** Bấm sai là chốt sai: nốt đã có phím sai đi cặp không nhận lần bấm đúng sau đó nữa. */
+  strictWrong?: boolean;
   onChange?: (change: MatchChange) => void;
 };
 
@@ -67,11 +69,13 @@ export class Matcher {
   /** Chỉ số nốt chấm đầu tiên có thể còn đang chờ. */
   private lo = 0;
   private readonly onChange?: (change: MatchChange) => void;
+  private readonly strictWrong: boolean;
 
   constructor(expected: readonly ExpectedNote[], opts: MatcherOptions) {
     this.beatMs = 60000 / opts.bpm;
     this.windowMs = timingWindowMs(opts.difficulty, opts.bpm);
     this.onChange = opts.onChange;
+    this.strictWrong = opts.strictWrong ?? false;
     this.all = expected.map((e) => ({ ...e, startMs: e.startBeat * this.beatMs, endMs: e.endBeat * this.beatMs }));
     for (const e of this.all) this.byKey.set(e.key, e);
     this.scored = this.all.filter((e) => opts.hands.has(e.hand));
@@ -91,6 +95,11 @@ export class Matcher {
       if (e.midi !== midi || this.results.get(e.key)!.status !== 'pending') continue;
       if (Math.abs(e.startMs - t) > W2) continue;
       if (!best || Math.abs(e.startMs - t) < Math.abs(best.startMs - t)) best = e;
+    }
+    if (best && this.strictWrong && this.results.get(best.key)!.wrongPressId !== undefined) {
+      // Đã chốt sai: lần bấm đúng này không tính gì, cũng không thành nốt thừa.
+      this.held.set(midi, null);
+      return;
     }
     if (best) {
       const delta = t - best.startMs;

@@ -194,6 +194,19 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               />
               <span>Hiện số ngón</span>
             </label>
+            <label className="switch">
+              <input
+                type="checkbox"
+                checked={settings.strictWrong}
+                onChange={(e) => update({ strictWrong: e.target.checked })}
+              />
+              <span>Bấm sai là tính sai luôn</span>
+              <small>
+                {settings.strictWrong
+                  ? 'Bấm nhầm phím thì nốt đỏ ngay, bấm lại đúng cũng không được tính.'
+                  : 'Đang tắt: bấm nhầm vẫn bấm lại được khi nốt chưa qua.'}
+              </small>
+            </label>
           </div>
 
           <div className="start-row">

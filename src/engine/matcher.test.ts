@@ -22,7 +22,7 @@ function lesson(partial: Partial<Lesson> & Pick<Lesson, 'measures' | 'systemBrea
   };
 }
 
-type Setup = { bpm?: number; difficulty?: Difficulty; hands?: HandId[]; lhOctaves?: 1 | 2 };
+type Setup = { bpm?: number; difficulty?: Difficulty; hands?: HandId[]; lhOctaves?: 1 | 2; strictWrong?: boolean };
 
 function setup(l: Lesson, s: Setup = {}) {
   const bpm = s.bpm ?? 60;
@@ -31,6 +31,7 @@ function setup(l: Lesson, s: Setup = {}) {
     bpm,
     difficulty: s.difficulty ?? 'medium',
     hands: new Set(s.hands ?? ['rh', 'lh']),
+    strictWrong: s.strictWrong,
   });
   const beatMs = 60000 / bpm;
   const ms = (e: ExpectedNote) => ({ start: e.startBeat * beatMs, end: e.endBeat * beatMs });
@@ -283,6 +284,20 @@ describe('Matcher và điểm', () => {
     expect(ctx.m.getStrays()[0].pairedKey).toBeUndefined();
     expect(ctx.m.getResult(0)).toMatchObject({ status: 'hit' });
     expect(ctx.m.getResult(0)!.wrongPressId).toBeUndefined();
+  });
+
+  it('bấm sai là chốt sai: bấm lại đúng không được tính, nốt vẫn là sai nốt', () => {
+    const ctx = setup(lesson({ systemBreaks: [1], measures: [{ rh: 'C5/w', lh: 'R/m' }] }), { strictWrong: true });
+    ctx.m.noteOn(74, -30);
+    ctx.m.noteOff(74, 0);
+    ctx.m.noteOn(72, 40);
+    ctx.m.noteOff(72, 3900);
+    expect(ctx.m.getStrays()).toHaveLength(1);
+    expect(ctx.m.getStrays()[0]).toMatchObject({ kind: 'wrong', pairedKey: 0 });
+    expect(ctx.m.getResult(0)).toMatchObject({ status: 'pending', wrongPressId: 0 });
+    ctx.m.finish(5000);
+    expect(ctx.m.getResult(0)).toMatchObject({ status: 'wrong' });
+    expect(computeScore(ctx.m.getResults(), ctx.m.getStrays()).wrong).toBe(1);
   });
 
   it('mỗi nốt chờ chỉ nhận một nốt sai đi cặp', () => {

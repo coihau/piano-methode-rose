@@ -91,6 +91,7 @@ export type Settings = {
   difficulty: Difficulty;
   metronome: boolean;
   showFingering: boolean;
+  strictWrong: boolean; // bấm sai là chốt sai: nốt đỏ ngay, bấm lại đúng không tính (mặc định tắt)
   playOwnNotes: boolean; // phát tiếng cho nốt người chơi bấm (mặc định tắt: đàn tự có tiếng)
   keyboardSim: boolean; // giả lập đàn bằng bàn phím máy tính
   singleStaffLhOctaves: 1 | 2; // khuông đơn: tay trái thấp hơn 1 hay 2 quãng tám
@@ -102,6 +103,7 @@ export const DEFAULT_SETTINGS: Settings = {
   difficulty: 'medium',
   metronome: true,
   showFingering: true,
+  strictWrong: false,
   playOwnNotes: false,
   keyboardSim: false,
   singleStaffLhOctaves: 1,

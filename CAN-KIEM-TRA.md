@@ -23,18 +23,22 @@ Soát nốt bằng trang đối chiếu `#/proof` (chạy `npm run dev`, cần �
 
 ## Thay đổi so với đặc tả (theo yêu cầu của bạn)
 
-- [x] **Hiển thị nốt sai (24/12/2026):** đặc tả mục 8 ghi "chấm đỏ mờ đúng cao độ đã bấm… không đổi màu nốt trong bài". Nay đổi thành:
-  - Nốt trong bài bị bấm sai cao độ thì **đầu nốt chuyển đỏ** ngay lúc bấm, chuyển lại xanh nếu bấm lại đúng kịp.
+- [x] **Hiển thị nốt sai và bỏ lỡ (24/12/2026):** đặc tả mục 8 ghi "chấm đỏ mờ đúng cao độ đã bấm… không đổi màu nốt trong bài", bỏ lỡ màu cam. Nay đổi thành:
+  - **Bấm sai cao độ:** nốt trong bài **chưa đổi màu**, để còn bấm lại. Bấm lại đúng khi nốt chưa qua thì nốt vẫn chuyển xanh. "Chưa qua" là trong cửa sổ ghép nốt, tới 2W sau thời điểm của nốt (độ khó Vừa: tới 360 ms; Dễ: 500 ms; Khó: 220 ms; tempo chậm thì W không vượt 40% phách).
+  - **Qua rồi mà chưa bấm đúng thì cả nốt chuyển đỏ**, dù là bỏ lỡ (không bấm gì) hay chỉ bấm sai. Không còn màu cam.
   - **Không vẽ vết** của nốt bấm sai/thừa ở cao độ đã bấm.
-  - Nốt thừa vẫn bị trừ điểm và vẫn có trong danh sách lỗi ở màn kết quả.
-  - Bỏ lỡ vẫn là màu cam.
-  - Khuông đơn: đầu nốt đỏ nếu có tay bấm sai; chấm nhỏ trên/dưới cho biết tay nào đúng (xanh), sai (đỏ), lỡ (cam).
+  - Việc chấm không đổi: sai nốt, bỏ lỡ, nốt thừa vẫn bị trừ điểm như cũ và vẫn tách riêng trong danh sách lỗi ở màn kết quả. Chú thích khi rê chuột vẫn ghi "sai nốt" hay "bỏ lỡ".
+  - Khuông đơn: nốt đỏ nếu có tay chưa bấm đúng; nếu hai tay khác kết quả thì chấm nhỏ trên/dưới cho biết tay nào đúng (xanh), tay nào chưa đúng (đỏ).
+  - **Công tắc "Bấm sai là tính sai luôn"** ở màn Thiết lập, mặc định tắt. Khi bật:
+    - Bấm sai cao độ thì nốt trong bài **đỏ ngay** lúc bấm.
+    - Bấm lại đúng sau đó **không chuyển xanh và không được tính**: nốt vẫn là "sai nốt" ở màn kết quả và trong điểm. Lần bấm lại đó cũng không bị tính là nốt thừa.
+    - Dòng phụ ở màn Chơi ghi thêm "bấm sai là tính sai luôn". Điểm cao nhất vẫn lưu chung, không tách theo công tắc này.
   - Hiệu ứng lúc bấm phím làm theo video Simpia bạn gửi (24/12/2026):
     - **Bấm đúng:** cả nốt (đầu nốt, thân, đuôi) chuyển xanh, kèm quầng sáng xanh mờ loang ra quanh đầu nốt rồi tắt sau khoảng 0,4 giây. Dấu chấm dôi vẫn giữ màu đen.
     - **Bấm nhầm** (sai nốt hoặc thừa): một **chấm tròn xanh** hơi trong, to khoảng 1,5 khe khuông, hiện đúng cao độ đã bấm (có dòng kẻ phụ, ♯ nếu phím đen). Chấm nằm ở cột của nốt đang cần bấm, hoặc ở con trỏ nếu gần đó không có nốt nào. Viền hiện trước, lòng chấm loang từ tâm ra, rồi chấm tắt hẳn sau khoảng 0,45 giây.
     - Màu xanh của nốt đúng đổi sang #36a34a cho gần màu Simpia.
     - Màn kết quả không hiện quầng sáng hay chấm bấm nhầm.
-    - Khác Simpia: trong video, nốt bị bấm nhầm vẫn giữ màu đen. App vẫn tô đỏ nốt đó theo yêu cầu trước của bạn.
+    - Như Simpia: lúc bấm nhầm, nốt trong bài vẫn giữ màu đen.
 - [x] **Bỏ mũi tên sớm/muộn và vạch ngắn/dài (24/12/2026):** đặc tả mục 8 có mũi tên ◂/▸ cạnh nốt bấm sớm/muộn và vạch "ngắn"/"dài" dưới nốt giữ phím sai trường độ. Nay sheet không vẽ cả hai: nốt đúng cao độ vẫn chỉ xanh. Việc chấm không đổi:
   - Sớm/muộn và ngắn/dài vẫn bị trừ điểm, vẫn tính vào tỉ lệ nhịp và tỉ lệ trường độ.
   - Vẫn ghi trong chú thích khi rê chuột lên nốt và trong danh sách lỗi ở màn kết quả.

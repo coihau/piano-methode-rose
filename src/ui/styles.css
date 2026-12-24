@@ -660,7 +660,9 @@ a.level-link:hover .level-name {
 
 .switches {
   display: flex;
-  gap: 28px;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 12px 28px;
 }
 
 .form-pair {
@@ -936,16 +938,13 @@ a.level-link:hover .level-name {
 .sheet .fb-hit {
   --fb: var(--note-ok);
 }
-.sheet .fb-wrong {
+.sheet .fb-fail {
   --fb: #d32f2f;
 }
-.sheet .fb-missed {
-  --fb: #e07b00;
-}
-.sheet .vf-stavenote:is(.fb-hit, .fb-wrong, .fb-missed) :is(.vf-notehead, .vf-flag) :is(path, text) {
+.sheet .vf-stavenote:is(.fb-hit, .fb-fail) :is(.vf-notehead, .vf-flag) :is(path, text) {
   fill: var(--fb);
 }
-.sheet .vf-stavenote:is(.fb-hit, .fb-wrong, .fb-missed) .vf-stem path {
+.sheet .vf-stavenote:is(.fb-hit, .fb-fail) .vf-stem path {
   stroke: var(--fb);
 }
 .sheet .cursor {
@@ -957,11 +956,8 @@ a.level-link:hover .level-name {
 .sheet .side-hit {
   fill: var(--note-ok);
 }
-.sheet .side-wrong {
+.sheet .side-fail {
   fill: #d32f2f;
-}
-.sheet .side-missed {
-  fill: #e07b00;
 }
 /*
  * Hiệu ứng lúc bấm phím, đo theo video Simpia (30 khung hình/giây):

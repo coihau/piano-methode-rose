@@ -1,4 +1,5 @@
-// Lớp phản hồi vẽ đè lên sheet: màu nốt (xanh đúng, đỏ sai nốt, cam bỏ lỡ) và con trỏ. Hiệu ứng lúc bấm phím làm theo cách Simpia hiển thị:
+// Lớp phản hồi vẽ đè lên sheet: màu nốt (xanh khi bấm đúng, đỏ khi qua rồi mà chưa bấm đúng) và con trỏ.
+// Hiệu ứng lúc bấm phím làm theo cách Simpia hiển thị:
 // bấm đúng thì nốt chuyển xanh kèm quầng sáng loang ra rồi tắt; bấm nhầm thì một chấm tròn xanh
 // hiện ở cao độ đã bấm, ngay cột của nốt đang cần bấm, rồi tắt, không để lại vết.
 // Tất cả nằm trong nhóm SVG riêng, chia theo ô để xóa khi chơi lại ô đó ở lượt sau.
@@ -11,7 +12,7 @@ import { beatToX, type MeasureGeom, type NoteGeom, type SheetLayout, type StaffG
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const HAND_NAME: Record<HandId, string> = { rh: 'tay phải', lh: 'tay trái' };
-const HEAD_CLASSES = ['fb-hit', 'fb-wrong', 'fb-missed'] as const;
+const HEAD_CLASSES = ['fb-hit', 'fb-fail'] as const;
 const STEP_INDEX: Record<Step, number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
 /** Thời gian chấm "bấm nhầm" hiện rồi tắt (ms); khớp với animation `press-dot` trong CSS. */
 const PRESS_DOT_MS = 450;
@@ -28,24 +29,28 @@ function diatonic(midi: number): number {
 /** Bậc của dòng kẻ dưới cùng: khóa Sol = Mi4, khóa Fa = Sol2. */
 const BOTTOM_LINE = { treble: diatonic(64), bass: diatonic(43) };
 
-/** Kết luận hiển thị của một tay: sai nốt hiện ngay khi bấm, không chờ hết cửa sổ. */
-type Verdict = 'pending' | 'hit' | 'wrong' | 'missed';
+/**
+ * Kết luận hiển thị của một tay. Bấm sai lúc nốt còn trong cửa sổ chưa tô gì, để còn bấm lại cho đúng.
+ * Hết cửa sổ mà chưa bấm đúng (bỏ lỡ, hoặc chỉ bấm sai) thì là "fail".
+ */
+type Verdict = 'pending' | 'hit' | 'fail';
 
-function verdict(r: NoteResult): Verdict {
-  if (r.status === 'pending') return r.wrongPressId !== undefined ? 'wrong' : 'pending';
-  return r.status;
+/** `strictWrong`: bấm sai là chốt sai, nốt đỏ ngay lúc bấm. */
+function verdict(r: NoteResult, strictWrong: boolean): Verdict {
+  if (r.status === 'pending') return strictWrong && r.wrongPressId !== undefined ? 'fail' : 'pending';
+  return r.status === 'hit' ? 'hit' : 'fail';
 }
 
 export function describeNote(e: ExpectedNote, r: NoteResult, strays?: readonly StrayPress[]): string {
   const head = `Ô ${e.measure}, ${HAND_NAME[e.hand]}`;
   const need = solfegeName(e.midi);
-  switch (verdict(r)) {
+  if (r.status === 'wrong' || (r.status === 'pending' && r.wrongPressId !== undefined)) {
+    const s = strays?.find((x) => x.id === r.wrongPressId);
+    return `${head}: cần ${need}, bạn bấm ${s ? solfegeName(s.midi) : '?'} (sai nốt)`;
+  }
+  switch (r.status) {
     case 'missed':
       return `${head}: bỏ lỡ ${need}`;
-    case 'wrong': {
-      const s = strays?.find((x) => x.id === r.wrongPressId);
-      return `${head}: cần ${need}, bạn bấm ${s ? solfegeName(s.midi) : '?'} (sai nốt)`;
-    }
     case 'pending':
       return `${head}: ${need}`;
     case 'hit': {
@@ -79,6 +84,7 @@ export class SheetFeedback {
   /** Tay được chấm (khuông đơn: đầu nốt xanh khi mọi tay được chấm đều đúng). */
   private readonly hands: ReadonlySet<HandId>;
   private readonly lhShift: number;
+  private readonly strictWrong: boolean;
   private readonly flashed = new Set<number>();
   private readonly glowed = new Set<number>();
 
@@ -86,11 +92,12 @@ export class SheetFeedback {
     private readonly layout: SheetLayout,
     lesson: Lesson,
     private readonly timeline: Timeline,
-    opts: { hands: ReadonlySet<HandId>; singleStaffLhOctaves: 1 | 2 },
+    opts: { hands: ReadonlySet<HandId>; singleStaffLhOctaves: 1 | 2; strictWrong: boolean },
   ) {
     this.single = lesson.staves === 'single';
     this.hands = opts.hands;
     this.lhShift = 12 * opts.singleStaffLhOctaves;
+    this.strictWrong = opts.strictWrong;
     this.layer = el('g', { class: 'feedback' });
     this.under = el('g', { class: 'feedback-under' });
     this.cursor = el('line', { class: 'cursor', visibility: 'hidden' });
@@ -247,7 +254,7 @@ export class SheetFeedback {
 
     const entries = (['rh', 'lh'] as const)
       .filter((h) => state[h] && this.hands.has(h))
-      .map((h) => ({ ...state[h]!, v: verdict(state[h]!.r) }));
+      .map((h) => ({ ...state[h]!, v: verdict(state[h]!.r, this.strictWrong) }));
     const tips = entries.map(({ e, r }) => describeNote(e, r, strays));
     if (tips.length) g.appendChild(title(tips.join('\n')));
     // Vùng rê chuột trùm lên đầu nốt có lỗi để hiện chú thích.
@@ -255,18 +262,17 @@ export class SheetFeedback {
       g.appendChild(el('circle', { cx: note.x, cy: note.y, r: 9, class: 'hit-area' }));
     }
 
-    // Màu đầu nốt: đỏ nếu có tay bấm sai nốt; xanh khi mọi tay được chấm đều đúng; cam khi mọi tay đều lỡ.
+    // Màu cả nốt: đỏ khi có tay hết cửa sổ mà chưa bấm đúng; xanh khi mọi tay được chấm đều bấm đúng.
     const complete = entries.length === this.hands.size || !this.single;
     let head: (typeof HEAD_CLASSES)[number] | null = null;
-    if (entries.some(({ v }) => v === 'wrong')) head = 'fb-wrong';
+    if (entries.some(({ v }) => v === 'fail')) head = 'fb-fail';
     else if (complete && entries.length > 0 && entries.every(({ v }) => v === 'hit')) head = 'fb-hit';
-    else if (complete && entries.length > 0 && entries.every(({ v }) => v === 'missed')) head = 'fb-missed';
     note.el?.classList.remove(...HEAD_CLASSES);
     if (head) note.el?.classList.add(head);
 
     // Sớm/muộn và ngắn/dài không vẽ gì trên sheet, chỉ ghi trong chú thích và trừ điểm.
-    // Khuông đơn, hai tay khác nhau: chấm nhỏ phía tay đó (trên = phải, dưới = trái).
-    if (this.single && this.hands.size > 1 && head !== 'fb-hit' && head !== 'fb-missed') {
+    // Khuông đơn, hai tay khác nhau, mỗi tay một kết quả: chấm nhỏ phía tay đó (trên = phải, dưới = trái).
+    if (this.single && this.hands.size > 1 && head !== 'fb-hit' && !entries.every(({ v }) => v === 'fail')) {
       for (const { e, v } of entries) {
         if (v === 'pending') continue;
         const dy = e.hand === 'rh' ? -9 : 9;

@@ -14,6 +14,8 @@ export type SessionConfig = {
   bpm: number;
   hand: Hand;
   difficulty: Difficulty;
+  /** Bấm sai là chốt sai (xem MatcherOptions). */
+  strictWrong: boolean;
   metronome: boolean;
   singleStaffLhOctaves: 1 | 2;
   latencyOffsetMs: number;
@@ -163,6 +165,7 @@ export class PlaySession {
       bpm: this.cfg.bpm,
       difficulty: this.cfg.difficulty,
       hands: this.hands,
+      strictWrong: this.cfg.strictWrong,
       onChange: (change) => {
         let beat: number | undefined;
         if (change.type === 'stray') {

@@ -59,10 +59,14 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     (layout: SheetLayout) => {
       layoutRef.current = layout;
       feedback.current?.dispose();
-      feedback.current = new SheetFeedback(layout, lesson, timeline, { hands, singleStaffLhOctaves: lhOctaves });
+      feedback.current = new SheetFeedback(layout, lesson, timeline, {
+        hands,
+        singleStaffLhOctaves: lhOctaves,
+        strictWrong: settings.strictWrong,
+      });
       setLayoutReady(true);
     },
-    [lesson, timeline, hands, lhOctaves],
+    [lesson, timeline, hands, lhOctaves, settings.strictWrong],
   );
 
   // Mỗi lượt chơi là một PlaySession mới; thiết lập được chốt lúc bắt đầu.
@@ -76,6 +80,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         bpm,
         hand: settings.hand,
         difficulty: settings.difficulty,
+        strictWrong: settings.strictWrong,
         metronome: settings.metronome,
         singleStaffLhOctaves: lhOctaves,
         latencyOffsetMs: getLatencyOffsetMs(),
@@ -86,7 +91,8 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         onMatch: (change, matcher, strayBeat) => {
           const fb = feedback.current;
           if (!fb) return;
-          // Bấm nhầm: chấm xanh thoáng qua ở cao độ đã bấm; nốt trong bài đi cặp (nếu có) chuyển đỏ.
+          // Bấm nhầm: chấm xanh thoáng qua ở cao độ đã bấm; nốt trong bài chưa đổi màu để còn bấm lại
+          // (bật "bấm sai là tính sai luôn" thì nốt đỏ ngay).
           if (change.type === 'stray') fb.flashPress(matcher.getStrays()[change.id], strayBeat ?? 0);
           const key = change.type === 'note' ? change.key : matcher.getStrays()[change.id].pairedKey;
           if (key === undefined) return;
@@ -141,6 +147,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           <h1>{lesson.title}</h1>
           <p>
             {bpm} nốt đen mỗi phút, {HAND_LABEL[settings.hand]}, độ khó {DIFF_LABEL[settings.difficulty]}
+            {settings.strictWrong && ', bấm sai là tính sai luôn'}
             {view &&
               phase !== 'loading' &&
               !result &&
