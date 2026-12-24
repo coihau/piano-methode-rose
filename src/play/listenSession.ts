@@ -132,8 +132,9 @@ export class ListenSession {
       const now = this.clock.nowMs();
       const beat = now / this.beatMs;
       if (now < 0) {
-        const idx = Math.floor(beat + this.countLabels.length + 1e-6);
-        const label = this.countLabels[idx] ?? null;
+        // Đếm ngược số phách còn lại tới lúc vào bài.
+        const left = -Math.floor(beat + 1e-6);
+        const label = left >= 1 && left <= this.countLabels.length ? left : null;
         if (this.view.phase !== 'count-in' || this.view.countLabel !== label) this.setView({ phase: 'count-in', countLabel: label });
       } else if (this.view.phase !== 'playing') {
         this.setView({ phase: 'playing', countLabel: null });

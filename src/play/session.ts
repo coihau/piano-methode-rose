@@ -382,16 +382,16 @@ export class PlaySession {
         this.raf = requestAnimationFrame(loop);
         return;
       }
-      // Lặp đoạn: phần đếm vào giữa hai vòng cũng hiện số đếm.
+      // Đếm ngược số phách còn lại tới lúc vào bài. Lặp đoạn: phần đếm vào giữa hai vòng cũng hiện số đếm.
       const between = !!plan && now >= musicAt && plan.roundAt(beat) > 0 && plan.localBeat(beat) < 0;
       if (now < musicAt || between) {
         let label: number | null;
         if (between) {
-          label = this.labelAt(Math.floor(beat + 1e-6));
+          label = -Math.floor(plan.localBeat(beat) + 1e-6);
         } else {
           const passed = countBeats.filter((e) => e.ms <= now);
           const last = passed[passed.length - 1];
-          label = last ? this.labelAt(Math.round(last.ms / this.beatMs)) : null;
+          label = last ? Math.ceil((musicAt - last.ms) / this.beatMs - 1e-6) : null;
         }
         if (this.view.phase !== 'count-in' || this.view.countLabel !== label) {
           this.setView({ phase: 'count-in', countLabel: label, pauseReason: null, prepLeft: null });
