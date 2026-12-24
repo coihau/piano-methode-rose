@@ -1,6 +1,7 @@
 // Chuyển byte MIDI thành sự kiện nốt. Thuần TS, không phụ thuộc trình duyệt.
 
-export type InputSource = 'midi' | 'keyboard';
+/** Đàn MIDI, bàn phím máy tính (giả lập) hoặc bàn phím ảo trên màn hình (chuột/cảm ứng). */
+export type InputSource = 'midi' | 'keyboard' | 'screen';
 
 export type NoteEvent = {
   type: 'on' | 'off';

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
 import type { NoteEvent } from '../../midi/parse.ts';
 import { solfegeName } from '../../music/notes.ts';
 import { MidiPanel } from '../components/MidiPanel.tsx';
@@ -6,6 +6,9 @@ import { PianoKeyboard } from '../components/PianoKeyboard.tsx';
 import { useHeldNotes, useInputEvents } from '../hooks.ts';
 
 const MIDDLE_C = 60;
+
+// Khuông nhạc dùng VexFlow (khá nặng) nên tải riêng, trang hiện ngay không phải chờ.
+const LiveSheet = lazy(() => import('../components/LiveSheet.tsx'));
 
 type CheckResult =
   | { kind: 'waiting' }
@@ -19,12 +22,19 @@ export function checkMiddleC(midi: number): CheckResult {
   return { kind: 'other', midi };
 }
 
+const SOURCE_TEXT: Record<NoteEvent['source'], string> = {
+  midi: '',
+  keyboard: ', từ bàn phím máy tính',
+  screen: ', từ bàn phím ảo',
+};
+
 export function MidiTest() {
   const { held, last } = useHeldNotes();
   const [check, setCheck] = useState<CheckResult>({ kind: 'waiting' });
 
   const onEvent = useCallback((ev: NoteEvent) => {
-    if (ev.type !== 'on') return;
+    // Kiểm tra Đô giữa là kiểm tra đàn thật, không tính phím bấm trên bàn phím ảo.
+    if (ev.type !== 'on' || ev.source === 'screen') return;
     setCheck((prev) => (prev.kind === 'ok' ? prev : checkMiddleC(ev.midi)));
   }, []);
   useInputEvents(onEvent);
@@ -34,27 +44,10 @@ export function MidiTest() {
       <h1 className="page-title">Kiểm tra đàn</h1>
 
       <div className="midi-test-grid">
-        <section aria-label="Kết nối">
+        <section className="midi-test-side" aria-label="Kết nối">
           <MidiPanel />
-        </section>
-
-        <section className="readout" aria-live="polite">
-          <div className="last-note">
-            {last ? (
-              <>
-                <span className="last-name">{solfegeName(last.midi)}</span>
-                <span className="last-meta">
-                  MIDI {last.midi}, lực bấm {last.velocity}
-                  {last.source === 'keyboard' ? ', từ bàn phím máy tính' : ''}
-                </span>
-              </>
-            ) : (
-              <span className="last-empty">Bấm một phím bất kỳ</span>
-            )}
-          </div>
-
-          <div className={`middle-c-check check-${check.kind}`}>
-            {check.kind === 'waiting' && <p>Bấm phím Đô giữa (Đô4) để kiểm tra quãng tám của đàn.</p>}
+          <div className={`middle-c-check check-${check.kind}`} aria-live="polite">
+            {check.kind === 'waiting' && <p>Bấm phím Đô giữa (Đô4) trên đàn để kiểm tra quãng tám của đàn.</p>}
             {check.kind === 'ok' && <p>Đúng: đàn gửi Đô giữa là MIDI 60. Đàn đã sẵn sàng.</p>}
             {check.kind === 'octave-shift' && (
               <p>
@@ -75,9 +68,29 @@ export function MidiTest() {
             )}
           </div>
         </section>
+
+        <section className="readout" aria-label="Nốt vừa bấm">
+          <div className="last-note" aria-live="polite">
+            {last ? (
+              <>
+                <span className="last-name">{solfegeName(last.midi)}</span>
+                <span className="last-meta">
+                  MIDI {last.midi}, lực bấm {last.velocity}
+                  {SOURCE_TEXT[last.source]}
+                </span>
+              </>
+            ) : (
+              <span className="last-empty">Bấm một phím trên đàn hoặc trên bàn phím ảo</span>
+            )}
+          </div>
+          <Suspense fallback={<div className="live-sheet-loading">Đang tải khuông nhạc…</div>}>
+            <LiveSheet />
+          </Suspense>
+        </section>
       </div>
 
-      <PianoKeyboard from={36} to={96} held={held} marked={MIDDLE_C} />
+      <PianoKeyboard from={36} to={96} held={held} marked={MIDDLE_C} playable />
+      <p className="piano-hint">Bấm chuột hoặc chạm vào bàn phím ảo để nghe thử. Chạm được nhiều ngón cùng lúc và vuốt qua các phím.</p>
     </main>
   );
 }

@@ -40,14 +40,22 @@ export function App() {
     keyboardSim.setEnabled(settings.keyboardSim);
   }, [settings.keyboardSim]);
 
-  // Phát tiếng cho nốt người chơi bấm (mặc định tắt vì đàn tự có tiếng).
+  // Phát tiếng cho nốt người chơi bấm. Nốt từ đàn chỉ phát khi bật công tắc (mặc định tắt vì đàn tự có tiếng);
+  // bàn phím ảo trên màn hình thì luôn có tiếng.
   useEffect(() => {
-    if (!settings.playOwnNotes) return;
+    const own = settings.playOwnNotes;
     const unsubscribe = inputHub.subscribe((ev) => {
+      if (!own && ev.source !== 'screen') return;
       if (ev.type === 'on') {
         audioEngine.ensure();
         if (audioEngine.isPianoReady()) audioEngine.noteOn(ev.midi, ev.velocity);
-        else void audioEngine.loadPiano().catch(() => undefined);
+        else {
+          // Lần bấm đầu: tải xong mẫu âm thì phát nốt nếu phím vẫn đang giữ.
+          void audioEngine
+            .loadPiano()
+            .then(() => inputHub.heldNotes().has(ev.midi) && audioEngine.noteOn(ev.midi, ev.velocity))
+            .catch(() => undefined);
+        }
       } else {
         audioEngine.noteOff(ev.midi);
       }

@@ -729,38 +729,102 @@ a.level-link:hover .level-name {
 
 /* ---------- Kiểm tra đàn ---------- */
 
+.midi-test-page {
+  padding-top: 16px;
+  padding-bottom: 16px;
+}
+
 .midi-test-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
-  margin: 16px 0 28px;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 28px;
+  margin: 8px 0 16px;
   align-items: start;
 }
 
+.midi-test-side,
 .readout {
   display: grid;
   gap: 16px;
 }
 .last-note {
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  min-height: 132px;
-  padding: 18px 24px;
+  align-items: baseline;
+  gap: 16px;
+  min-height: 72px;
+  padding: 12px 20px;
   background: var(--sheet);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
 }
 .last-name {
-  font-size: 64px;
+  font-size: 44px;
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
 }
 .last-meta {
-  margin-top: 8px;
   font-size: 14px;
   color: var(--ink-2);
+}
+
+/* Khuông nhạc hiện nốt vừa bấm */
+.live-sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  overflow: hidden;
+}
+.live-sheet-bar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px 0;
+}
+.live-sheet-bar p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.live-sheet-bar .link {
+  flex: none;
+}
+.live-sheet-loading {
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  color: var(--ink-3);
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+}
+.live-staff .live-name {
+  font: 600 11px var(--font);
+  fill: var(--ink-2);
+  stroke: none;
+}
+.live-staff .vf-live-col.held text {
+  fill: var(--rose);
+}
+.live-staff .vf-live-col.held .vf-stem path {
+  stroke: var(--rose);
+}
+.live-staff .vf-live-col.fresh {
+  animation: live-in 180ms ease-out;
+}
+@keyframes live-in {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.piano-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--ink-3);
 }
 .last-empty {
   font-size: 20px;
@@ -793,6 +857,11 @@ a.level-link:hover .level-name {
   border-top: 6px solid var(--ink);
   border-radius: 0 0 var(--radius-s) var(--radius-s);
   user-select: none;
+}
+.piano.playable {
+  touch-action: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 .piano-key.white {
   position: relative;

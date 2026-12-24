@@ -1,3 +1,5 @@
+import { useEffect, useRef, type PointerEvent } from 'react';
+import { inputHub } from '../../midi/inputHub.ts';
 import { isBlackKey, solfegeName } from '../../music/notes.ts';
 
 type Props = {
@@ -6,19 +8,85 @@ type Props = {
   held: ReadonlySet<number>;
   /** Phím được đánh dấu (ví dụ Đô giữa). */
   marked?: number;
+  /** Bấm được bằng chuột hoặc cảm ứng (nhiều ngón cùng lúc, vuốt qua các phím). */
+  playable?: boolean;
 };
 
+function emit(type: 'on' | 'off', midi: number, time: number) {
+  inputHub.emit({ type, midi, velocity: type === 'on' ? 90 : 0, channel: 0, time, source: 'screen' });
+}
+
+function midiAt(x: number, y: number): number | null {
+  const key = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-midi]');
+  return key ? Number(key.dataset.midi) : null;
+}
+
 /** Bàn phím ảo: phím sáng khi đang bấm, ghi tên các nốt Đô. */
-export function PianoKeyboard({ from, to, held, marked }: Props) {
+export function PianoKeyboard({ from, to, held, marked, playable = false }: Props) {
   const whites: number[] = [];
   for (let m = from; m <= to; m++) if (!isBlackKey(m)) whites.push(m);
   const whiteWidth = 100 / whites.length;
+  /** Mỗi ngón (pointerId) đang giữ phím nào. */
+  const active = useRef(new Map<number, number>());
+
+  // Rời màn hình khi đang giữ phím: nhả hết để không bị kẹt nốt.
+  useEffect(() => {
+    const map = active.current;
+    return () => {
+      for (const midi of map.values()) emit('off', midi, performance.now());
+      map.clear();
+    };
+  }, []);
+
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const midi = midiAt(e.clientX, e.clientY);
+    if (midi === null) return;
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    active.current.set(e.pointerId, midi);
+    emit('on', midi, e.timeStamp);
+  };
+
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const cur = active.current.get(e.pointerId);
+    if (cur === undefined) return;
+    const midi = midiAt(e.clientX, e.clientY);
+    if (midi === null || midi === cur) return;
+    emit('off', cur, e.timeStamp);
+    active.current.set(e.pointerId, midi);
+    emit('on', midi, e.timeStamp);
+  };
+
+  const up = (e: PointerEvent<HTMLDivElement>) => {
+    const cur = active.current.get(e.pointerId);
+    if (cur === undefined) return;
+    active.current.delete(e.pointerId);
+    emit('off', cur, e.timeStamp);
+  };
+
+  const handlers = playable
+    ? {
+        onPointerDown: down,
+        onPointerMove: move,
+        onPointerUp: up,
+        onPointerCancel: up,
+        onLostPointerCapture: up,
+        onContextMenu: (e: { preventDefault: () => void }) => e.preventDefault(),
+      }
+    : {};
 
   return (
-    <div className="piano" role="img" aria-label="Bàn phím ảo">
+    <div
+      className={`piano${playable ? ' playable' : ''}`}
+      role={playable ? 'group' : 'img'}
+      aria-label={playable ? 'Bàn phím ảo, bấm bằng chuột hoặc chạm để chơi' : 'Bàn phím ảo'}
+      {...handlers}
+    >
       {whites.map((m) => (
         <div
           key={m}
+          data-midi={m}
           className={`piano-key white${held.has(m) ? ' on' : ''}${m === marked ? ' marked' : ''}`}
           style={{ width: `${whiteWidth}%` }}
         >
@@ -32,6 +100,7 @@ export function PianoKeyboard({ from, to, held, marked }: Props) {
           return (
             <div
               key={m}
+              data-midi={m}
               className={`piano-key black${held.has(m) ? ' on' : ''}`}
               style={{ left: `${leftWhites * whiteWidth - whiteWidth * 0.3}%`, width: `${whiteWidth * 0.6}%` }}
             />
