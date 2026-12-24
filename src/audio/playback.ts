@@ -65,6 +65,8 @@ export type PlaybackOptions = {
 export class Playback {
   private timer: ReturnType<typeof setInterval> | null = null;
   private idx = 0;
+  /** Sự kiện đầu tiên chưa tới vị trí hiện tại (cho nháy nhịp trên màn hình). */
+  private seen = 0;
   private readonly events: AudioEvent[];
   /** Note-off chờ gửi ra MIDI Out, cũng hẹn giờ theo lookahead để dừng là hủy được. */
   private midiOffs: { midi: number; at: number }[] = [];
@@ -87,8 +89,22 @@ export class Playback {
     this.stop();
     this.idx = this.events.findIndex((e) => e.ms >= fromMs);
     if (this.idx < 0) this.idx = this.events.length;
+    this.seen = this.idx;
     this.tick();
     this.timer = setInterval(() => this.tick(), TICK_MS);
+  }
+
+  /**
+   * Tiếng click vừa vang tới vị trí `nowMs` (ms theo đồng hồ bài) kể từ lần gọi trước, để nháy nhịp trên màn hình.
+   * Không có, hoặc đã quá cũ (tab bị treo), thì null.
+   */
+  takeClick(nowMs: number): { accent: boolean } | null {
+    let last: AudioEvent | null = null;
+    while (this.seen < this.events.length && this.events[this.seen].ms <= nowMs) {
+      const e = this.events[this.seen++];
+      if (e.kind === 'click') last = e;
+    }
+    return last?.kind === 'click' && nowMs - last.ms < 150 ? { accent: last.accent } : null;
   }
 
   stop(): void {

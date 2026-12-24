@@ -84,6 +84,8 @@ type Listener = {
   onJumpBack: (playIndex: number) => void;
   /** Mỗi khung hình: vị trí con trỏ (phách trên sheet theo thứ tự chơi). */
   onFrame: (beat: number) => void;
+  /** Tiếng click metronome hoặc đếm vào vừa vang (`accent`: phách đầu ô). */
+  onBeat?: (accent: boolean) => void;
   onFinish: (result: SessionResult) => void;
   /** Lặp đoạn: chấm xong một vòng (mọi vòng đã chấm, theo thứ tự). */
   onRound?: (rounds: readonly RoundScore[]) => void;
@@ -399,6 +401,8 @@ export class PlaySession {
       } else if (this.view.phase !== 'playing') {
         this.setView({ phase: 'playing', countLabel: null, pauseReason: null, prepLeft: null });
       }
+      const click = this.playback?.takeClick(now);
+      if (click) this.listener.onBeat?.(click.accent);
       const t = now - this.cfg.latencyOffsetMs;
       this.matcher.advance(t - 60);
       this.trackMeasure(Math.max(0, beat));

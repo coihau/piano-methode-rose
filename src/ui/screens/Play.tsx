@@ -109,6 +109,17 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     if (layout && box && sys) box.scrollTo({ top: Math.max(0, sys.top * layout.scale - 8), behavior: 'smooth' });
   }, []);
 
+  // Khung xanh quanh sheet nháy theo tiếng click (metronome, đếm vào).
+  const beatFrame = useRef<HTMLDivElement>(null);
+  const pulseBeat = useCallback((accent: boolean) => {
+    const el = beatFrame.current;
+    if (!el) return;
+    el.classList.remove('pulse', 'accent');
+    void el.offsetWidth; // chạy lại animation
+    el.classList.add('pulse');
+    if (accent) el.classList.add('accent');
+  }, []);
+
   /** Phách con trỏ đang đứng (cho chấm bấm phím lúc chưa chơi). */
   const cursorBeat = useRef(0);
   const moveCursor = useCallback(
@@ -173,6 +184,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             feedback.current?.setSounding(sounding);
             showHints(sounding);
           },
+          onBeat: pulseBeat,
           onFinish: () => {
             feedback.current?.hideCursor();
             feedback.current?.setSounding([]);
@@ -264,6 +276,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           moveCursor(beat);
           showHints(upcomingNotes(timeline.expected, hands, beat));
         },
+        onBeat: pulseBeat,
         onRound: setRounds,
         onFinish: (res) => {
           feedback.current?.hideCursor();
@@ -591,6 +604,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             onLayout={onLayout}
           />
         </div>
+        <div className="beat-frame" ref={beatFrame} aria-hidden="true" />
         {timed && phase === 'prep' && view?.prepLeft != null && (
           <div className="prep-overlay" aria-live="polite">
             <span className="prep-num">{view.prepLeft}</span>

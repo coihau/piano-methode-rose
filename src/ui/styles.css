@@ -2151,3 +2151,27 @@ a.drawer-row.current:hover {
   font-size: 13px;
   color: var(--ink-2);
 }
+
+/* Khung xanh quanh sheet nháy theo tiếng click; phách đầu ô đậm hơn. */
+.beat-frame {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--note-ok);
+  border-radius: var(--radius-m);
+  pointer-events: none;
+  opacity: 0;
+}
+.beat-frame.pulse {
+  animation: beat-pulse 220ms ease-out;
+}
+.beat-frame.accent {
+  box-shadow: inset 0 0 0 2px var(--note-ok), 0 0 12px var(--note-ok);
+}
+@keyframes beat-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

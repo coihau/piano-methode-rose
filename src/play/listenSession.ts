@@ -34,6 +34,8 @@ type Listener = {
   onView: (v: ListenView) => void;
   /** Mỗi khung hình: vị trí con trỏ và các nốt đang vang. */
   onFrame: (beat: number, sounding: readonly ExpectedNote[]) => void;
+  /** Tiếng click metronome hoặc đếm vào vừa vang (`accent`: phách đầu ô). */
+  onBeat?: (accent: boolean) => void;
   onFinish: () => void;
 };
 
@@ -139,6 +141,8 @@ export class ListenSession {
       } else if (this.view.phase !== 'playing') {
         this.setView({ phase: 'playing', countLabel: null });
       }
+      const click = this.playback?.takeClick(now);
+      if (click) this.listener.onBeat?.(click.accent);
       const b = Math.max(0, beat);
       this.trackMeasure(b);
       this.listener.onFrame(b, now < 0 ? [] : this.notes.filter((e) => e.startBeat <= b && b < e.endBeat));
