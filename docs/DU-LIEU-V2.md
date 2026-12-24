@@ -119,6 +119,7 @@ Thứ tự trong một nốt: `[mở luyến (][đầu chùm liên ba 3{]` **cao
 | `C5/q@1|5`, `C4+E4/q@1+3|5+3` | Khuông đơn: ngón tay phải `|` ngón tay trái |
 | `C5/h~ C5/q` | Dấu nối (tie): `~` cuối nốt nối mọi cao độ của nốt này với cùng cao độ ở nốt kế tiếp **của cùng bè**, kể cả qua vạch nhịp. Nốt được nối tới không phải bấm lại |
 | `3{C5/8 D5/8 E5/8}` | Liên ba: 3 nốt trong thời gian của 2 (ghi trường độ như in) |
+| `%bass`, `%treble` | Đổi khóa **giữa ô** trên khuông này, đứng trước nốt đầu tiên viết theo khóa mới (đổi ở đầu ô thì dùng `clef` của ô) |
 | `gD5/8 C5/q` | Nốt hoa mỹ (appoggiatura nhỏ) đứng trước nốt sau nó; không tính phách, không chấm |
 | Cờ sau trường độ: `!` | Dấu hóa nhắc (vẽ trong ngoặc) — như cũ |
 | `>` | Dấu nhấn |
@@ -130,6 +131,13 @@ Ví dụ: `(E5/8@3 D5/8 C5/q>) G4/q*`, `C4+E4+G4/h.^`, `R/8 3{G4/8@1 A4/8 B4/8}`
 
 Cao độ luôn là **cao độ thực sự vang lên** (bài giọng Fa vẫn ghi `Bb4`, bài có dấu bình ghi cao độ sau khi bình).
 Dấu hóa trong ô có hiệu lực tới hết ô; người chép chỉ cần ghi đúng cao độ, bộ vẽ tự quyết vẽ dấu thăng/giáng/bình.
+
+## 3b. Đơn vị phách
+
+`pickupBeats`, `partialLastBeats`, `beat` trong `marks`, `from`/`to` trong `hairpins` đều tính theo **nốt đen**
+(6/8 lấy đà một móc đơn = `0.5`, lấy đà ba móc đơn = `1.5`). Chỉ `defaultBpm` tính theo `pulse`.
+
+Bài có ô lấy đà và dấu lặp quay về đầu bài (không có `repeatStart`): lượt lặp chơi lại cả ô lấy đà.
 
 ## 4. Khuông đơn và bài một tay
 
