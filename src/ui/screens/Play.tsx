@@ -499,8 +499,8 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
         />
       )}
 
-      {!midiOk && !finished && !listenMode && (
-        <p className="play-warning">
+      {!midiOk && !listenMode && (
+        <p className={`play-warning${finished ? ' play-warning-hidden' : ''}`} aria-hidden={finished}>
           Chưa nối đàn. Bấm nút trạng thái đàn ở góc phải trên để kết nối, hoặc bật “Dùng bàn phím máy tính thay đàn”.
         </p>
       )}
@@ -508,63 +508,6 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
       {listenMode && phase === 'paused' && <p className="play-warning">Đã tạm dừng.</p>}
       {listenMode && listenView?.midiOutFailed && (
         <p className="play-warning">Không mở được cổng MIDI Out, đang phát tiếng trên máy.</p>
-      )}
-
-      {result && (
-        <Results
-          lesson={lesson}
-          result={result}
-          feedback={feedback.current}
-          hand={settings.hand}
-          ramp={ramp}
-          onReplay={restart}
-          onShowMeasure={showMeasure}
-          onPracticeErrors={practiceErrors}
-        />
-      )}
-      {waitResult && (
-        <WaitResults
-          lesson={lesson}
-          result={waitResult}
-          onReplay={restart}
-          onTempoMode={() => switchMode('tempo')}
-          onShowMeasure={showMeasure}
-        />
-      )}
-      {loopMode && (
-        <LoopRounds
-          rounds={rounds}
-          stopped={loopStopped}
-          onAgain={restart}
-          onTempoMode={() => switchMode('tempo')}
-          onSetup={() => navigate(href.setup(lesson.id))}
-        />
-      )}
-      {listenMode && finished && (
-        <section className="results listen-done" aria-label="Đã nghe xong">
-          <p className="wait-summary">Đã nghe hết bài. Giờ thử tự đánh nhé.</p>
-          {lesson.tip && <p className="lesson-tip">{lesson.tip}</p>}
-          <div className="results-side">
-            <div className="results-actions">
-              <button type="button" className="btn primary" onClick={backToPractice}>
-                Tự đánh ({practiceName})
-              </button>
-              <button type="button" className="btn" onClick={restart}>
-                Nghe lại
-              </button>
-              {practiceMode !== 'wait' && (
-                <button type="button" className="btn" onClick={() => switchMode('wait')}>
-                  Chờ đúng nốt
-                </button>
-              )}
-              {practiceMode !== 'tempo' && (
-                <button type="button" className="btn" onClick={() => switchMode('tempo')}>
-                  Tập theo tempo
-                </button>
-              )}
-            </div>
-          </div>
-        </section>
       )}
 
       <div className="sheet-area">
@@ -604,6 +547,66 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             </button>
           </div>
         )}
+        {(result || waitResult || (loopMode && loopStopped) || (listenMode && finished)) && (
+          <div className="play-results-panel">
+            {result && (
+              <Results
+                lesson={lesson}
+                result={result}
+                feedback={feedback.current}
+                hand={settings.hand}
+                ramp={ramp}
+                onReplay={restart}
+                onShowMeasure={showMeasure}
+                onPracticeErrors={practiceErrors}
+              />
+            )}
+            {waitResult && (
+              <WaitResults
+                lesson={lesson}
+                result={waitResult}
+                onReplay={restart}
+                onTempoMode={() => switchMode('tempo')}
+                onShowMeasure={showMeasure}
+              />
+            )}
+            {loopMode && loopStopped && (
+              <LoopRounds
+                rounds={rounds}
+                stopped
+                onAgain={restart}
+                onTempoMode={() => switchMode('tempo')}
+                onSetup={() => navigate(href.setup(lesson.id))}
+              />
+            )}
+            {listenMode && finished && (
+              <section className="results listen-done" aria-label="Đã nghe xong">
+                <p className="wait-summary">Đã nghe hết bài. Giờ thử tự đánh nhé.</p>
+                {lesson.tip && <p className="lesson-tip">{lesson.tip}</p>}
+                <div className="results-side">
+                  <div className="results-actions">
+                    <button type="button" className="btn primary" onClick={backToPractice}>
+                      Tự đánh ({practiceName})
+                    </button>
+                    <button type="button" className="btn" onClick={restart}>
+                      Nghe lại
+                    </button>
+                    {practiceMode !== 'wait' && (
+                      <button type="button" className="btn" onClick={() => switchMode('wait')}>
+                        Chờ đúng nốt
+                      </button>
+                    )}
+                    {practiceMode !== 'tempo' && (
+                      <button type="button" className="btn" onClick={() => switchMode('tempo')}>
+                        Tập theo tempo
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
+          </div>
+        )}
       </div>
 
       {settings.keyboardHint && !finished && (
@@ -621,6 +624,15 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           Thoát
         </button>
         <LessonSwitcher current={lesson} target="play" onOpen={pause} />
+        {loopMode && !loopStopped && (
+          <LoopRounds
+            rounds={rounds}
+            stopped={false}
+            onAgain={restart}
+            onTempoMode={() => switchMode('tempo')}
+            onSetup={() => navigate(href.setup(lesson.id))}
+          />
+        )}
         <div className="play-controls">
           <div className="segmented small" role="radiogroup" aria-label={listenMode ? 'Tay app đánh' : 'Tay được chấm'}>
             {HAND_CHOICES.map((h) => (

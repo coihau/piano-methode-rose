@@ -1279,6 +1279,9 @@ a.drawer-row.current:hover {
   border-radius: var(--radius-s);
   font-size: 14px;
 }
+.play-warning-hidden {
+  visibility: hidden;
+}
 .sheet-area {
   position: relative;
   flex: 1;
@@ -1995,6 +1998,70 @@ a.drawer-row.current:hover {
 .listen-done {
   grid-template-columns: 1fr auto;
   grid-template-areas: 'rates side';
+}
+/* Kết quả nổi bên trái sheet để sheet không bị đẩy hay đổi kích thước khi chơi xong. */
+.play-results-panel {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 6;
+  width: min(360px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--sheet);
+  box-shadow: 0 10px 30px rgb(35 38 74 / 0.18);
+}
+.play-results-panel .results {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  margin: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: var(--radius-m);
+  background: transparent;
+}
+.play-results-panel .results-score {
+  flex-direction: row;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+}
+.play-results-panel .score-value {
+  font-size: 44px;
+}
+.play-results-panel .results-rates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.play-results-panel .results-rates dd {
+  font-size: 20px;
+}
+.play-results-panel .results-side {
+  align-items: stretch;
+}
+.play-results-panel .results-actions {
+  flex-direction: column;
+}
+.play-results-panel .results-actions .btn {
+  width: 100%;
+}
+.play-results-panel .error-list ul {
+  columns: 1;
+  max-height: 180px;
+}
+.play-results-panel .lesson-tip {
+  margin-top: 0;
+}
+.play-side .loop-rounds {
+  margin: 0;
+}
+.play-side .loop-rounds .hint {
+  font-size: 12px;
 }
 
 /* ---------- Màn hình nhỏ hơn 1366 (không phải mục tiêu chính) ---------- */
