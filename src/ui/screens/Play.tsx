@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { audioEngine } from '../../audio/AudioEngine.ts';
-import { getLesson, hasNotes } from '../../data/index.ts';
+import { getLesson, hasNotes, nextLesson, prevLesson } from '../../data/index.ts';
 import type { Hand, Lesson } from '../../data/types.ts';
 import { upcomingNotes } from '../../engine/hints.ts';
 import { buildLoopTimeline, clampRange, defaultLoopRange, loopMeter, type LoopRange } from '../../engine/loop.ts';
@@ -66,6 +66,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const [waitResult, setWaitResult] = useState<WaitResult | null>(null);
   const [rounds, setRounds] = useState<readonly RoundScore[]>([]);
   const [loopStopped, setLoopStopped] = useState(false);
+  const [waitStarted, setWaitStarted] = useState(false);
   const [listenView, setListenView] = useState<ListenView | null>(null);
   const [hints, setHints] = useState<ReadonlyMap<number, KeyHint>>(NO_HINTS);
   const [needsGesture, setNeedsGesture] = useState(() => audioEngine.context?.state !== 'running');
@@ -219,6 +220,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
           onView: setWaitView,
           onStep: (_, pending) => showHints(pending),
           onHit: (e, wrongBefore) => {
+            setWaitStarted(true);
             const fb = feedback.current;
             if (!fb) return;
             // "Bấm sai là tính sai luôn": nốt đã bấm sai thì bấm lại đúng vẫn đỏ.
@@ -230,6 +232,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             if (!failed) fb.glowHit(e);
           },
           onWrong: (stray, beat, paired) => {
+            setWaitStarted(true);
             strays.push(stray);
             lastWrong.set(paired.key, stray.id);
             const fb = feedback.current;
@@ -316,6 +319,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     setWaitView(null);
     setRounds([]);
     setLoopStopped(false);
+    setWaitStarted(false);
     setListenView(null);
     setBpm(initialBpm(lesson, settings.tempoRamp));
     setRun((r) => r + 1);
@@ -400,6 +404,23 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   const timed = !waitMode && !listenMode;
   const phase = listenMode ? (listenView?.phase ?? 'loading') : (view?.phase ?? 'loading');
   const finished = waitMode ? !!waitResult : listenMode ? phase === 'finished' : loopMode ? loopStopped : !!result;
+  const notStarted = needsGesture || (!finished && (waitMode ? !waitStarted : phase === 'loading' || phase === 'prep'));
+  const arrowNav = useRef(false);
+  arrowNav.current = finished || notStarted;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      if (e.repeat || e.ctrlKey || e.altKey || e.metaKey || isTyping(e.target)) return;
+      if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select, [contenteditable="true"], .lesson-drawer')) return;
+      if (!arrowNav.current || showSettings || document.querySelector('.lesson-drawer')) return;
+      const next = e.key === 'ArrowRight' ? nextLesson(lesson.id) : prevLesson(lesson.id);
+      if (!next) return;
+      e.preventDefault();
+      navigate(href.play(next.id));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lesson.id, showSettings]);
   const midiOk = status.kind === 'connected' || settings.keyboardSim;
   const where = waitMode ? waitView : listenMode ? (phase !== 'loading' ? listenView : null) : view && phase !== 'loading' ? view : null;
   const countLabel = listenMode ? listenView?.countLabel : view?.countLabel;

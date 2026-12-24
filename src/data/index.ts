@@ -54,3 +54,11 @@ export function nextLesson(id: string): Lesson | undefined {
   const list = lessonsOfLevel(lesson.level);
   return list[list.indexOf(lesson) + 1];
 }
+
+/** Bài trước đó trong cùng trình độ, nếu có. */
+export function prevLesson(id: string): Lesson | undefined {
+  const lesson = lessonById.get(id);
+  if (!lesson) return undefined;
+  const list = lessonsOfLevel(lesson.level);
+  return list[list.indexOf(lesson) - 1];
+}

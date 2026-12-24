@@ -1,6 +1,6 @@
 // Đối chiếu dữ liệu với bảng 29 bài (đặc tả mục 10).
 import { describe, expect, it } from 'vitest';
-import { getLevel, lessons, lessonsOfGroup, lessonsOfLevel, writtenMeasureCount } from './index.ts';
+import { getLevel, lessons, lessonsOfGroup, lessonsOfLevel, nextLesson, prevLesson, writtenMeasureCount } from './index.ts';
 import { parseLesson, voiceBeats } from '../engine/notation.ts';
 import { playedMeasureCount } from '../engine/timeline.ts';
 
@@ -171,6 +171,18 @@ describe('danh mục toàn sách (v2)', () => {
     expect(lessonsOfLevel(5)).toHaveLength(42);
     expect(lessonsOfLevel(6)).toHaveLength(58);
     expect(lessons).toHaveLength(264);
+  });
+
+  it('bài trước và bài sau đi theo thứ tự trong cùng trình độ', () => {
+    for (const level of [0, 1, 2, 3, 4, 5, 6]) {
+      const list = lessonsOfLevel(level);
+      expect(prevLesson(list[0].id)).toBeUndefined();
+      expect(nextLesson(list[list.length - 1].id)).toBeUndefined();
+      for (let i = 1; i < list.length; i++) {
+        expect(prevLesson(list[i].id)?.id).toBe(list[i - 1].id);
+        expect(nextLesson(list[i - 1].id)?.id).toBe(list[i].id);
+      }
+    }
   });
 
   it('các trình độ đã bật trong levels.json có trang và nhóm phủ mọi bài', () => {
