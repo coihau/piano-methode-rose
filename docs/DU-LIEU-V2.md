@@ -113,7 +113,7 @@ Thứ tự trong một nốt: `[mở luyến (][đầu chùm liên ba 3{]` **cao
 |---|---|
 | `w. w h. h q. q 8. 8 16. 16 32` | Trường độ: tròn chấm, tròn, trắng chấm, trắng, đen chấm, đen, móc đơn chấm, móc đơn, móc kép chấm, móc kép, móc ba |
 | `R/8`, `R/16`, `R/q.` … | Dấu lặng mọi trường độ; `R/m` vẫn là lặng cả ô |
-| `S/q`, `S/h`… | Lặng **ẩn** (không vẽ, không chơi), dùng để lấp chỗ trong bè `rh2`/`lh2` |
+| `S/q`, `S/h`… | Lặng **ẩn** (không vẽ, không chơi), dùng để lấp chỗ ở bè bất kỳ (`rh`, `lh`, `rh2`, `lh2`) |
 | `C4+E4+G4/q` | Hợp âm (nhiều nốt cùng lúc, cùng trường độ, cùng một tay) |
 | `C4+E4+G4/q@1+3+5` | Số ngón cho từng nốt hợp âm, theo thứ tự cao độ đã viết; bỏ trống được: `@1++5` |
 | `C5/q@1|5`, `C4+E4/q@1+3|5+3` | Khuông đơn: ngón tay phải `|` ngón tay trái |
