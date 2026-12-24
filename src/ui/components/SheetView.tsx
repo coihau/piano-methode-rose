@@ -8,12 +8,12 @@ type Props = {
   timeline?: Timeline;
   showFingering?: boolean;
   grayHand?: HandId | null;
-  staffGap?: number;
+  zoom?: number;
   onLayout?: (layout: SheetLayout) => void;
 };
 
 /** Sheet nhạc VexFlow, tự vẽ lại khi đổi bề ngang. */
-export function SheetView({ lesson, timeline, showFingering = true, grayHand = null, staffGap, onLayout }: Props) {
+export function SheetView({ lesson, timeline, showFingering = true, grayHand = null, zoom, onLayout }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const tl = useMemo(() => timeline ?? buildTimeline(lesson, { singleStaffLhOctaves: 1 }), [lesson, timeline]);
@@ -39,9 +39,9 @@ export function SheetView({ lesson, timeline, showFingering = true, grayHand = n
   useEffect(() => {
     const el = ref.current;
     if (!el || width < 200) return;
-    const layout = renderSheet(el, lesson, tl, { width, showFingering, grayHand, staffGap });
+    const layout = renderSheet(el, lesson, tl, { width, showFingering, grayHand, zoom });
     onLayoutRef.current?.(layout);
-  }, [lesson, tl, width, showFingering, grayHand, staffGap]);
+  }, [lesson, tl, width, showFingering, grayHand, zoom]);
 
   return <div ref={ref} className="sheet" />;
 }

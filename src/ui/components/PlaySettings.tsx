@@ -3,7 +3,7 @@ import type { Difficulty, Lesson, PlayMode } from '../../data/types.ts';
 import { BPM_MAX, BPM_MIN } from '../../engine/config.ts';
 import type { Settings } from '../../storage/storage.ts';
 import { Segmented } from './Segmented.tsx';
-import { StaffGapField } from './StaffGapField.tsx';
+import { SheetZoomField } from './SheetZoomField.tsx';
 
 const MODES: { value: PlayMode; label: string }[] = [
   { value: 'tempo', label: 'Theo tempo' },
@@ -36,7 +36,7 @@ type Props = {
   /** Áp dụng tempo và các thiết lập cần chơi lại. */
   onApply: (bpm: number, patch: Partial<RunSettings>) => void;
   /** Thiết lập chỉ ảnh hưởng hiển thị: đổi ngay, không chơi lại. */
-  onInstant: (patch: Partial<Pick<Settings, 'showFingering' | 'keyboardHint' | 'staffGap'>>) => void;
+  onInstant: (patch: Partial<Pick<Settings, 'showFingering' | 'keyboardHint' | 'sheetZoom'>>) => void;
   onClose: () => void;
 };
 
@@ -135,9 +135,7 @@ export function PlaySettings({ lesson, settings, bpm, onApply, onInstant, onClos
               onChange={(v) => set({ singleStaffLhOctaves: v === '2' ? 2 : 1 })}
             />
           )}
-          {lesson.staves !== 'single' && (
-            <StaffGapField value={settings.staffGap} onChange={(staffGap) => onInstant({ staffGap })} />
-          )}
+          <SheetZoomField value={settings.sheetZoom} onChange={(sheetZoom) => onInstant({ sheetZoom })} />
         </div>
 
         <div className="ps-col ps-switches">

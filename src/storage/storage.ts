@@ -119,7 +119,7 @@ export type Settings = {
   midiOutLocal: boolean; // khi gửi MIDI Out vẫn phát tiếng trên máy (mặc định tắt, tránh hai tiếng)
   debug: boolean; // chế độ gỡ lỗi: nhật ký giải thích vì sao mỗi phím bấm được tính đúng hay sai
   muted: boolean; // màn chơi: tắt âm thanh của app
-  staffGap: number; // khoảng cách giữa khuông Sol và khuông Fa (xem STAFF_GAP trong render/sheet.ts)
+  sheetZoom: number; // cỡ sheet (%), xem SHEET_ZOOM trong render/sheet.ts
   startOnKey: boolean; // theo tempo, lặp đoạn: chờ bấm một phím đàn rồi mới đếm vào
 };
 
@@ -142,7 +142,7 @@ export const DEFAULT_SETTINGS: Settings = {
   midiOutLocal: false,
   debug: false,
   startOnKey: true,
-  staffGap: 24,
+  sheetZoom: 100,
   muted: false,
 };
 

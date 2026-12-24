@@ -2138,7 +2138,7 @@ a.drawer-row.current:hover {
   background: #cfd2de;
 }
 
-.staff-gap-scale {
+.sheet-zoom-scale {
   display: flex;
   justify-content: space-between;
   align-items: center;

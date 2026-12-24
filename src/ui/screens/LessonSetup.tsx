@@ -12,7 +12,7 @@ import { LoopRangeField } from '../components/LoopRangeField.tsx';
 import { MidiOutField } from '../components/MidiOutField.tsx';
 import { START_CHOICES } from '../components/PlaySettings.tsx';
 import { Segmented } from '../components/Segmented.tsx';
-import { StaffGapField } from '../components/StaffGapField.tsx';
+import { SheetZoomField } from '../components/SheetZoomField.tsx';
 import { useSettings } from '../hooks.ts';
 import { href, navigate } from '../router.ts';
 import { NotFound } from './NotFound.tsx';
@@ -301,9 +301,7 @@ export function LessonSetup({ lessonId }: { lessonId: string }) {
               />
               <span>Hiện số ngón</span>
             </label>
-            {lesson.staves !== 'single' && (
-              <StaffGapField value={settings.staffGap} onChange={(staffGap) => update({ staffGap })} />
-            )}
+            <SheetZoomField value={settings.sheetZoom} onChange={(sheetZoom) => update({ sheetZoom })} />
             <label className="switch">
               <input
                 type="checkbox"

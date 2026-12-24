@@ -599,7 +599,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             lesson={lesson}
             timeline={timeline}
             showFingering={settings.showFingering}
-            staffGap={settings.staffGap}
+            zoom={settings.sheetZoom}
             grayHand={settings.hand === 'both' ? null : settings.hand === 'rh' ? 'lh' : 'rh'}
             onLayout={onLayout}
           />
