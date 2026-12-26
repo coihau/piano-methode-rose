@@ -3,8 +3,7 @@ import type { Difficulty, Lesson, PlayMode } from '../../data/types.ts';
 import { BPM_MAX, BPM_MIN } from '../../engine/config.ts';
 import type { Settings } from '../../storage/storage.ts';
 import { Segmented } from './Segmented.tsx';
-import { SheetWidthField } from './SheetWidthField.tsx';
-import { SheetZoomField } from './SheetZoomField.tsx';
+import { SheetPageField } from './SheetPageField.tsx';
 
 const MODES: { value: PlayMode; label: string }[] = [
   { value: 'tempo', label: 'Theo tempo' },
@@ -37,7 +36,7 @@ type Props = {
   /** Áp dụng tempo và các thiết lập cần chơi lại. */
   onApply: (bpm: number, patch: Partial<RunSettings>) => void;
   /** Thiết lập chỉ ảnh hưởng hiển thị: đổi ngay, không chơi lại. */
-  onInstant: (patch: Partial<Pick<Settings, 'showFingering' | 'keyboardHint' | 'sheetZoom' | 'sheetWidth'>>) => void;
+  onInstant: (patch: Partial<Pick<Settings, 'showFingering' | 'keyboardHint' | 'sheetPage'>>) => void;
   onClose: () => void;
 };
 
@@ -136,8 +135,7 @@ export function PlaySettings({ lesson, settings, bpm, onApply, onInstant, onClos
               onChange={(v) => set({ singleStaffLhOctaves: v === '2' ? 2 : 1 })}
             />
           )}
-          <SheetZoomField value={settings.sheetZoom} onChange={(sheetZoom) => onInstant({ sheetZoom })} />
-          <SheetWidthField value={settings.sheetWidth} onChange={(sheetWidth) => onInstant({ sheetWidth })} />
+          <SheetPageField value={settings.sheetPage} onChange={(sheetPage) => onInstant({ sheetPage })} />
         </div>
 
         <div className="ps-col ps-switches">

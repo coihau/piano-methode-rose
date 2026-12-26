@@ -168,8 +168,9 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
   useEffect(() => {
     if (!layoutReady || needsGesture) return;
     currentSystem.current = -1;
-    cursorBeat.current = 0;
     feedback.current?.clearAll();
+    // Đưa con trỏ và sheet về đầu bài (đầu đoạn khi lặp đoạn) ngay, kể cả lúc còn chờ bấm phím để bắt đầu.
+    moveCursor(0);
     hintSig.current = '';
     setHints(NO_HINTS);
     if (settings.debug) debugLog.clear();
@@ -516,8 +517,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
             lesson={lesson}
             timeline={timeline}
             showFingering={settings.showFingering}
-            zoom={settings.sheetZoom}
-            widthPercent={settings.sheetWidth}
+            pageSize={settings.sheetPage}
             grayHand={settings.hand === 'both' ? null : settings.hand === 'rh' ? 'lh' : 'rh'}
             onLayout={onLayout}
           />

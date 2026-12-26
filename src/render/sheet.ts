@@ -4,6 +4,7 @@ import {
   Accidental,
   Articulation,
   BarlineType,
+  Beam,
   ClefNote,
   Dot,
   Formatter,
@@ -17,6 +18,7 @@ import {
   StaveNote,
   Stem,
   Tuplet,
+  VexFlow,
   Voice,
   VoiceMode,
   type Note as VexNote,
@@ -36,10 +38,14 @@ const TOP_PAD = 92;
 const BOTTOM_PAD = 88;
 const STAFF_GAP = 30;
 const PART_GAP = 58;
-/** Cỡ sheet (%) người dùng tự chỉnh: nhỏ hơn thì cả sheet thấp lại (nốt, khuông, khoảng cách đều nhỏ đi), ô nhịp giãn ngang. */
-export const SHEET_ZOOM = { min: 50, max: 150, step: 5, default: 100 } as const;
-/** Chiều ngang sheet (%): lớn hơn 100 thì sheet rộng ra và cuộn ngang được, nhỏ hơn thì hẹp lại. */
-export const SHEET_WIDTH = { min: 50, max: 150, step: 5, default: 100 } as const;
+/** Cỡ trang (%): 100 là trang A4 rộng vừa khung; cả trang và mọi thứ trong trang co giãn cùng tỉ lệ. */
+export const SHEET_PAGE = { min: 40, max: 150, step: 5, default: 100 } as const;
+/** Khổ A4 (210×297) theo đơn vị logic; bài dài hơn một trang thì trang kéo dài xuống. */
+const PAGE_W = 1000;
+const PAGE_H = Math.round((PAGE_W * 297) / 210);
+const PAGE_MARGIN_X = 40;
+const PAGE_MARGIN_TOP = 30;
+const PAGE_MARGIN_BOTTOM = 40;
 const SYSTEM_GAP = 18;
 const LEFT = 30;
 const RIGHT = 8;
@@ -79,6 +85,10 @@ export type NoteGeom = {
   heads?: HeadGeom[];
   /** Đuôi nốt quay lên (để vẽ dấu nối/slur phía đối diện). */
   stemUp?: boolean;
+  /** Đầu mút đuôi nốt (không có nếu nốt không có đuôi), để dấu luyến tránh đuôi. */
+  stemTip?: { x: number; y: number };
+  /** Nốt nằm trong một chùm (đuôi nối bằng vạch nối chùm). */
+  beamed?: boolean;
   /** Nhóm SVG của nốt do VexFlow tạo. */
   el: SVGElement | undefined;
 };
@@ -108,10 +118,8 @@ export type SheetOptions = {
   showFingering: boolean;
   /** Tay không chơi (tô xám). */
   grayHand?: HandId | null;
-  /** Cỡ sheet (%), xem SHEET_ZOOM. */
-  zoom?: number;
-  /** Chiều ngang sheet (%), xem SHEET_WIDTH. */
-  widthPercent?: number;
+  /** Cỡ trang (%), xem SHEET_PAGE. */
+  pageSize?: number;
 };
 
 type Part = 'student' | 'teacher';
@@ -126,6 +134,47 @@ const BOTTOM_DIATONIC: Record<Clef, number> = {
   bass: 2 * 7 + STEP_INDEX.G,
 };
 const DYNAMICS = /^(pp|p|mp|mf|f|ff|sf|sfz)$/;
+
+/**
+ * Các nhóm nốt nối chùm như sách: móc đơn (hoặc ngắn hơn) liền nhau trong cùng một cửa sổ của ô — 4/4 nửa ô (4 móc
+ * đơn), x/8 từng phách chấm (3 móc đơn), x/2 từng nốt trắng, còn lại từng phách; nhóm bắt đầu giữa phách (sau nốt
+ * chấm) nối sang hết phách sau ("Si chấm – La Sol La"). Dấu lặng, nốt đen trở lên tách nhóm.
+ * `pickupBeats`: ô lấy đà dài bao nhiêu nốt đen (tính cửa sổ từ cuối ô), null nếu ô đầy đủ.
+ */
+function beamRuns(tickables: readonly VexNote[], time: string, pickupBeats: number | null): StaveNote[][] {
+  const [num, den] = time.split('/').map(Number);
+  const quarter = VexFlow.RESOLUTION / 4;
+  const windowBeats = den === 8 && num % 3 === 0 ? 1.5 : den === 2 || time === '4/4' ? 2 : 1;
+  const runs: StaveNote[][] = [];
+  let run: StaveNote[] = [];
+  let runEnd = 0;
+  const flush = () => {
+    if (run.length > 1) runs.push(run);
+    run = [];
+  };
+  let beat = pickupBeats === null ? 0 : (num * 4) / den - pickupBeats;
+  for (const t of tickables) {
+    if (t.shouldIgnoreTicks()) continue;
+    const beamable = t instanceof StaveNote && !t.isRest() && t.getIntrinsicTicks() < quarter;
+    if (!beamable || beat >= runEnd - 1e-6) flush();
+    if (beamable) {
+      if (!run.length) {
+        const start = Math.floor(beat / windowBeats + 1e-6);
+        const offBeat = beat - start * windowBeats > 1e-6;
+        runEnd = (start + (offBeat && windowBeats === 1 ? 2 : 1)) * windowBeats;
+      }
+      run.push(t);
+    }
+    beat += t.getTicks().value() / quarter;
+  }
+  flush();
+  return runs;
+}
+
+/** Bề ngang ước chừng của chữ cường độ (font nghiêng 15). */
+const dynamicWidth = (text: string) => text.length * 8;
+/** Hairpin (và dấu cường độ) nằm dưới khuông của tay bao xa (khuông đơn; tay phải: giữa hai khuông). */
+const hairpinOffset = (hand: HandId, single: boolean) => (single ? 20 : hand === 'rh' ? 15 : 34);
 const ARTICULATION_CODE = { accent: 'a>', staccato: 'a.', fermata: 'a@', tenuto: 'a-' } as const;
 
 function vfDuration(it: Item): { duration: string; dots: number } {
@@ -219,6 +268,7 @@ type ActiveVoice = {
   pending: PendingNote[];
   anchors: { beat: number; tickable: VexNote }[];
   tuplets: Tuplet[];
+  beams: Beam[];
 };
 
 type PendingNote = {
@@ -235,6 +285,7 @@ type PendingNote = {
 };
 
 type FingerRecord = {
+  id: string;
   note: StaveNote;
   item: NoteItem;
   staff: StaffGeom;
@@ -302,13 +353,105 @@ function curvePath(x1: number, y1: number, x2: number, y2: number, dir: 'above' 
   return `M ${x1} ${y1} C ${mid} ${y1 + bend}, ${mid} ${y2 + bend}, ${x2} ${y2}`;
 }
 
+type Point = { x: number; y: number };
+/** Khoảng hở giữa dấu luyến và đầu nốt/đầu mút đuôi nốt. */
+const SLUR_GAP = 5;
+/** Khoảng hở tối thiểu giữa dấu luyến và các nốt nằm dưới (trên) nó. */
+const SLUR_CLEAR = 4;
+
+/** Chiều cao chữ số ngón (font 11). */
+const FINGER_TEXT_H = 8;
+
+/**
+ * Điểm xa nhất của nốt về phía dấu luyến: đầu mút đuôi nếu đuôi quay về phía đó, không thì mép đầu nốt;
+ * có số ngón ở phía đó thì tính tới mép số ngón (`finger`).
+ */
+function slurExtent(g: NoteGeom, dir: 'above' | 'below', finger?: number): Point {
+  const ys = (g.heads ?? [g]).map((h) => h.y);
+  const above = dir === 'above';
+  let y = above ? Math.min(...ys) - SPACE / 2 : Math.max(...ys) + SPACE / 2;
+  if (g.stemTip && above === !!g.stemUp) y = g.stemTip.y;
+  if (finger !== undefined) y = above ? Math.min(y, finger) : Math.max(y, finger);
+  return { x: g.x, y };
+}
+
+/**
+ * Đầu/cuối dấu luyến ở một nốt (như sách): ngay trên (dưới) đầu nốt; nếu đuôi nằm chắn đường đi của dấu luyến
+ * (đuôi lên ở nốt đầu với luyến trên, đuôi xuống ở nốt cuối với luyến dưới, hoặc đuôi về phía dấu luyến mà nốt nằm
+ * trong chùm) thì ở đầu mút đuôi; có số ngón ở phía dấu luyến thì vòng ra ngoài số ngón.
+ */
+function slurAnchor(g: NoteGeom, dir: 'above' | 'below', side: 'start' | 'end', finger?: number): Point {
+  const ys = (g.heads ?? [g]).map((h) => h.y);
+  const above = dir === 'above';
+  const sign = above ? -1 : 1;
+  let x = g.x;
+  let y = (above ? Math.min(...ys) - SPACE / 2 : Math.max(...ys) + SPACE / 2) + sign * SLUR_GAP;
+  const stemToward = above === !!g.stemUp;
+  const blocking = g.stemTip && stemToward && (g.beamed || side === (above ? 'start' : 'end'));
+  if (blocking && g.stemTip) {
+    x = g.stemTip.x + (side === 'start' ? 2 : -2);
+    y = g.stemTip.y + sign * SLUR_GAP;
+  }
+  if (finger !== undefined) y = above ? Math.min(y, finger - 3) : Math.max(y, finger + 3);
+  return { x, y };
+}
+
+/**
+ * Đường dấu luyến từ `p1` tới `p2` vòng qua các điểm `obstacles` (cách ít nhất SLUR_CLEAR): cong cao dần theo
+ * độ dài; nốt ở giữa cao quá thì cong thêm, quá giới hạn thì nâng cả hai đầu lên.
+ */
+function slurCurve(p1: Point, p2: Point, dir: 'above' | 'below', obstacles: readonly Point[]): Point[] {
+  const len = p2.x - p1.x;
+  const sign = dir === 'above' ? -1 : 1;
+  // Không để dấu luyến dốc quá (thành hình móc): đầu nằm sâu hơn được kéo ra ngoài cho bớt dốc.
+  const maxRise = Math.max(4, len * 0.3);
+  /** p2 nằm ra ngoài (về phía dấu luyến) hơn p1 bao nhiêu. */
+  const rise = sign * (p2.y - p1.y);
+  if (rise > maxRise) p1 = { ...p1, y: p1.y + sign * (rise - maxRise) };
+  else if (-rise > maxRise) p2 = { ...p2, y: p2.y + sign * (-rise - maxRise) };
+  const base = Math.min(18, 7 + len * 0.06);
+  const cap = Math.max(base, Math.min(36, len * 0.2));
+  // Hai điểm điều khiển ở 1/3 và 2/3 bề ngang, lệch cùng một đoạn: x chạy đều theo t,
+  // y = nối hai đầu theo t²(3−2t) + height · 4t(1−t).
+  const items = obstacles
+    .map((o) => {
+      const t = (o.x - p1.x) / len;
+      // Độ sâu: điểm vượt quá đường nối hai đầu bao nhiêu (về phía dấu luyến).
+      return { k: 4 * t * (1 - t), depth: sign * (o.y - (p1.y + (p2.y - p1.y) * t * t * (3 - 2 * t))) + SLUR_CLEAR };
+    })
+    .filter((o) => o.k > 0.05);
+  const height = Math.min(cap, Math.max(base, ...items.map((o) => o.depth / o.k)));
+  const lift = Math.max(0, ...items.map((o) => o.depth - height * o.k));
+  const y1 = p1.y + sign * lift;
+  const y2 = p2.y + sign * lift;
+  const c = (sign * height) / 0.75;
+  return [
+    { x: p1.x, y: y1 },
+    { x: p1.x + len / 3, y: y1 + c },
+    { x: p1.x + (2 * len) / 3, y: y2 + c },
+    { x: p2.x, y: y2 },
+  ];
+}
+
+const cubicPath = ([a, b, c, d]: readonly Point[]) => `M ${a.x} ${a.y} C ${b.x} ${b.y}, ${c.x} ${c.y}, ${d.x} ${d.y}`;
+
+/** Nửa đầu hoặc nửa sau của đường cong (chia đôi theo de Casteljau). */
+function halfCurve([a, b, c, d]: readonly Point[], half: 'first' | 'second'): Point[] {
+  const mid = (p: Point, q: Point) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+  const ab = mid(a, b);
+  const bc = mid(b, c);
+  const cd = mid(c, d);
+  const abc = mid(ab, bc);
+  const bcd = mid(bc, cd);
+  const m = mid(abc, bcd);
+  return half === 'first' ? [a, ab, abc, m] : [m, bcd, cd, d];
+}
+
 export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Timeline, opts: SheetOptions): SheetLayout {
   container.innerHTML = '';
-  const zoom = Math.min(SHEET_ZOOM.max, Math.max(SHEET_ZOOM.min, opts.zoom ?? SHEET_ZOOM.default)) / 100;
-  const widthPercent =
-    Math.min(SHEET_WIDTH.max, Math.max(SHEET_WIDTH.min, opts.widthPercent ?? SHEET_WIDTH.default)) / 100;
-  const scale = Math.min(1.6, Math.max(1, opts.width / 1000)) * zoom;
-  const width = (opts.width * widthPercent) / scale;
+  const pageSize = Math.min(SHEET_PAGE.max, Math.max(SHEET_PAGE.min, opts.pageSize ?? SHEET_PAGE.default)) / 100;
+  const width = PAGE_W;
+  const scale = (opts.width * pageSize) / PAGE_W;
   const grand = lesson.staves === 'grand';
   const duetLesson: DuetPart | undefined = lesson.duet && timeline.duet ? lesson.duet : undefined;
   const duetGrand = duetLesson?.staves === 'grand';
@@ -356,7 +499,8 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
   const writtenIndex = new Map<number, number>();
   written.forEach((m, i) => writtenIndex.set(m.number, i));
 
-  const height = Math.max(systemHeight, systemsMeasures.length * (systemHeight + SYSTEM_GAP));
+  const contentHeight = Math.max(systemHeight, systemsMeasures.length * (systemHeight + SYSTEM_GAP) - SYSTEM_GAP);
+  const height = Math.max(PAGE_H, PAGE_MARGIN_TOP + contentHeight + PAGE_MARGIN_BOTTOM);
   const renderer = new Renderer(container as HTMLDivElement, Renderer.Backends.SVG);
   renderer.resize(width * scale, height * scale);
   const ctx = renderer.getContext();
@@ -421,14 +565,14 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
   };
 
   systemsMeasures.forEach((measures, sys) => {
-    const sysTop = sys * (systemHeight + SYSTEM_GAP);
+    const sysTop = PAGE_MARGIN_TOP + sys * (systemHeight + SYSTEM_GAP);
     const topLines = topLinesFor(sysTop);
     const staveY = (topLine: number) => topLine - 4 * SPACE;
 
     const begins = measures.map((m) => Math.max(0, ...descs.map((d) => probeBegin(d, m))));
     const weights = measures.map((m) => 0.8 + maxVoiceWeight([m], descs, duetBy));
-    const x0 = LEFT;
-    const avail = width - x0 - RIGHT;
+    const x0 = PAGE_MARGIN_X + LEFT;
+    const avail = width - PAGE_MARGIN_X - x0 - RIGHT;
     const free = Math.max(0, avail - begins.reduce((a, b) => a + b, 0));
     const totalWeight = weights.reduce((a, b) => a + b, 0) || 1;
     const widths = measures.map((_, i) => begins[i] + (free * weights[i]) / totalWeight);
@@ -717,6 +861,14 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
             });
             tuplets.push(tup);
           }
+          // Nối chùm móc đơn như sách (xem beamRuns); hai bè cùng khuông thì giữ chiều đuôi đã đặt.
+          const beams = beamRuns(tickables, m.time, m.number === 0 ? m.beats : null).map((run) => new Beam(run, !hasSecond));
+          for (const beam of beams) {
+            const notes = beam.getNotes();
+            if (notes.every((n) => pending.some((p) => p.note === n && p.gray))) {
+              beam.setStyle({ fillStyle: '#b9bccb', strokeStyle: '#b9bccb' });
+            }
+          }
           active.push({
             descId: desc.id,
             part,
@@ -729,6 +881,7 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
             pending,
             anchors: anchorEntries,
             tuplets,
+            beams,
           });
         }
         // Ghi lại danh sách ghi chú để tính x mốc sau khi format.
@@ -736,6 +889,7 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
           if (av.pending.length) {
             for (const p of av.pending) {
               fingerRecords.push({
+                id: p.id,
                 note: p.note,
                 item: p.item,
                 staff: p.staff,
@@ -765,6 +919,7 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
       }
       for (const av of active) {
         av.voice.draw(ctx, av.stave);
+        for (const beam of av.beams) beam.setContext(ctx).draw();
         for (const tup of av.tuplets) tup.setContext(ctx).draw();
       }
 
@@ -776,6 +931,7 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
           const { x: nx, width: hw } = noteXCenter(p.note);
           const pitches = p.item.pitches.map((s, k) => pitchOf(s, p.item.midis[k] ?? p.item.midi));
           const heads: HeadGeom[] = pitches.map((pp) => ({ x: nx, y: pitchY(p.staff, pp), headWidth: hw }));
+          const stem = p.note.hasStem() ? p.note.getStem() : undefined;
           const geom: NoteGeom = {
             id: p.id,
             measure: m.number,
@@ -785,6 +941,8 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
             headWidth: hw,
             heads,
             stemUp: p.note.hasStem() ? p.note.getStemDirection() === Stem.UP : true,
+            ...(stem?.isVisible() ? { stemTip: { x: p.note.getStemX(), y: stem.getExtents().topY } } : {}),
+            ...(p.note.hasBeam() ? { beamed: true } : {}),
             el: p.note.getSVGElement(),
           };
           list.set(p.id, geom);
@@ -834,6 +992,53 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
     });
   });
 
+  // Số ngón. Ghi lại mép ngoài của các số ngón mỗi nốt để dấu luyến vòng ra ngoài (như sách).
+  /** `${phần}|${id nốt}` → mép trên của số ngón phía trên, mép dưới của số ngón phía dưới. */
+  const fingerExtent = new Map<string, { above?: number; below?: number }>();
+  if (opts.showFingering) {
+    for (const rec of fingerRecords) {
+      const { id, note, item, staff, part, hand, single: recSingle, gray } = rec;
+      const { x } = noteXCenter(note);
+      const pitches = item.pitches.map((s, k) => pitchOf(s, item.midis[k] ?? item.midi));
+      const headY = pitches.map((p) => pitchY(staff, p));
+      const addSide = (fingers: (number | undefined)[], side: 'above' | 'below') => {
+        const entries: { finger: number; y: number }[] = [];
+        fingers.forEach((f, k) => {
+          if (f && headY[k] !== undefined) entries.push({ finger: f, y: headY[k] });
+        });
+        if (!entries.length) return;
+        entries.sort((a, b) => a.y - b.y);
+        const minY = entries[0].y;
+        const maxY = entries[entries.length - 1].y;
+        const belowOffset = part === 'student' ? (duetLesson && recSingle ? 20 : 18) : 22;
+        // Đuôi nốt (cả vạch nối chùm) quay về phía số ngón thì số ngón đứng ngoài đầu mút đuôi, như sách.
+        const stem = note.hasStem() ? note.getStem() : undefined;
+        const tip = stem?.isVisible() ? stem.getExtents().topY : undefined;
+        const stemUp = note.hasStem() && note.getStemDirection() === Stem.UP;
+        const baseY =
+          side === 'above'
+            ? Math.min(staff.top - 10, minY - 10, tip !== undefined && stemUp ? tip - 4 : Infinity)
+            : Math.max(staff.bottom + belowOffset, maxY + 16, tip !== undefined && !stemUp ? tip + 4 + FINGER_TEXT_H : -Infinity);
+        entries.forEach((e, i) => {
+          const y = side === 'above' ? baseY - (entries.length - 1 - i) * 11 : baseY + i * 11;
+          const t = addText(fingerLayer, String(e.finger), x, y, 'middle', 'finger');
+          if (gray) t.classList.add('gray');
+        });
+        const ext = fingerExtent.get(`${part}|${id}`) ?? {};
+        // Chữ số cao chừng 8 đơn vị, đứng trên đường chân chữ.
+        if (side === 'above') ext.above = baseY - (entries.length - 1) * 11 - FINGER_TEXT_H;
+        else ext.below = baseY + (entries.length - 1) * 11 + 1;
+        fingerExtent.set(`${part}|${id}`, ext);
+      };
+      if (recSingle) {
+        addSide(item.fingers, 'above');
+        addSide(item.fingersLh, 'below');
+      } else {
+        addSide(item.fingers, hand === 'rh' ? 'above' : 'below');
+      }
+    }
+  }
+
   // ---------- Lớp ký hiệu (dấu nối, luyến, hairpin, volta, ...) ----------
   const sysBounds = (system: number) => {
     const s = layout.systems[system];
@@ -864,7 +1069,58 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
     }
   };
 
-  const drawVoiceSigns = (notesMap: Map<string, NoteGeom>, measuresMap: Map<number, MeasureGeom>) => {
+  type SlurNote = { geom: NoteGeom; mGeom: MeasureGeom };
+
+  /**
+   * Phía vẽ dấu luyến (như sách): khuông có hai bè thì bè trên vẽ trên, bè dưới vẽ dưới; một bè thì đuôi nốt đều
+   * quay lên → vẽ dưới, đều quay xuống hoặc lẫn lộn → vẽ trên; không có đuôi thì theo vị trí đầu nốt trên khuông.
+   */
+  const slurSide = (notes: readonly SlurNote[], voiceId: VoiceId, voicesAt: (g: NoteGeom) => Set<string>): 'above' | 'below' => {
+    const partners = new Set(notes.flatMap((n) => [...voicesAt(n.geom)].filter((v) => v !== voiceId)));
+    if (partners.size) return voiceId === 'rh' || (voiceId === 'lh' && !partners.has('rh')) ? 'above' : 'below';
+    const stems = notes.filter((n) => n.geom.stemTip).map((n) => !!n.geom.stemUp);
+    if (stems.length) return stems.every(Boolean) ? 'below' : 'above';
+    const mid = (n: SlurNote) => (n.geom.staff.top + n.geom.staff.bottom) / 2;
+    return notes.every((n) => n.geom.y > mid(n)) ? 'below' : 'above';
+  };
+
+  /** Dấu luyến qua các nốt `notes` (nốt đầu tới nốt cuối, cùng một bè); qua hai hàng thì vẽ hai nửa. */
+  const drawSlur = (notes: readonly SlurNote[], dir: 'above' | 'below', part: Part) => {
+    const finger = (g: NoteGeom) => fingerExtent.get(`${part}|${g.id}`)?.[dir];
+    const a = notes[0];
+    const b = notes[notes.length - 1];
+    const p1 = slurAnchor(a.geom, dir, 'start', finger(a.geom));
+    const p2 = slurAnchor(b.geom, dir, 'end', finger(b.geom));
+    const between = (system: number) =>
+      notes.slice(1, -1).flatMap((n) => (n.mGeom.system === system ? [slurExtent(n.geom, dir, finger(n.geom))] : []));
+    if (a.mGeom.system === b.mGeom.system) {
+      if (p2.x > p1.x) addPath(signLayer, cubicPath(slurCurve(p1, p2, dir, between(a.mGeom.system))), 'slur');
+      return;
+    }
+    // Qua hai hàng: mỗi hàng là một nửa vòm mở ra mép hàng (như sách), lấy từ vòm đối xứng qua mép hàng.
+    const ex = a.mGeom.x1 - 2;
+    if (ex > p1.x) {
+      const full = slurCurve(p1, { x: 2 * ex - p1.x, y: p1.y }, dir, between(a.mGeom.system));
+      addPath(signLayer, cubicPath(halfCurve(full, 'first')), 'slur');
+    }
+    const sx = (b.mGeom.noteStartX ?? b.mGeom.x0) - 2;
+    if (p2.x > sx) {
+      const full = slurCurve({ x: 2 * sx - p2.x, y: p2.y }, p2, dir, between(b.mGeom.system));
+      addPath(signLayer, cubicPath(halfCurve(full, 'second')), 'slur');
+    }
+  };
+
+  const drawVoiceSigns = (notesMap: Map<string, NoteGeom>, measuresMap: Map<number, MeasureGeom>, part: Part) => {
+    // Các bè có nốt trên mỗi khuông của mỗi ô (khuông có hai bè thì dấu luyến theo bè, không theo đuôi nốt).
+    const voices = new Map<StaffGeom, Map<number, Set<string>>>();
+    for (const g of notesMap.values()) {
+      const byMeasure = voices.get(g.staff) ?? new Map<number, Set<string>>();
+      const set = byMeasure.get(g.measure) ?? new Set<string>();
+      set.add(g.id.split('-')[1]);
+      byMeasure.set(g.measure, set);
+      voices.set(g.staff, byMeasure);
+    }
+    const voicesAt = (g: NoteGeom) => voices.get(g.staff)?.get(g.measure) ?? new Set<string>();
     for (const voiceId of ['rh', 'rh2', 'lh', 'lh2'] as const) {
       const seq: { measure: ParsedMeasure; item: NoteItem; geom: NoteGeom; mGeom: MeasureGeom }[] = [];
       for (const m of written) {
@@ -877,42 +1133,15 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
           if (geom) seq.push({ measure: m, item: it, geom, mGeom });
         });
       }
-      let slurStart: (typeof seq)[number] | null = null;
-      const slurDir: 'above' | 'below' = voiceId.startsWith('rh') ? 'above' : 'below';
+      let slurStart = -1;
       for (let k = 0; k < seq.length; k++) {
         const cur = seq[k];
-        if (cur.item.slurStart) slurStart = cur;
-        if (cur.item.slurStart && cur.item.slurEnd) {
-          slurStart = null;
-          continue;
-        }
-        if (cur.item.slurEnd && slurStart) {
-          const a = slurStart;
-          const b = cur;
-          const aHeads = a.geom.heads ?? [{ x: a.geom.x, y: a.geom.y, headWidth: a.geom.headWidth }];
-          const bHeads = b.geom.heads ?? [{ x: b.geom.x, y: b.geom.y, headWidth: b.geom.headWidth }];
-          const ax = a.geom.x + a.geom.headWidth * 0.5;
-          const bx = b.geom.x - b.geom.headWidth * 0.5;
-          const ay =
-            slurDir === 'above'
-              ? Math.min(...aHeads.map((h) => h.y)) - 6
-              : Math.max(...aHeads.map((h) => h.y)) + 6;
-          const by =
-            slurDir === 'above'
-              ? Math.min(...bHeads.map((h) => h.y)) - 6
-              : Math.max(...bHeads.map((h) => h.y)) + 6;
-          drawSlurOrTie(
-            ax,
-            ay,
-            bx,
-            by,
-            slurDir,
-            'slur',
-            a.mGeom.system === b.mGeom.system,
-            a.mGeom,
-            b.mGeom,
-          );
-          slurStart = null;
+        // Luyến mở và đóng trên cùng một nốt thì không vẽ.
+        if (cur.item.slurStart) slurStart = cur.item.slurEnd ? -1 : k;
+        else if (cur.item.slurEnd && slurStart >= 0) {
+          const notes = seq.slice(slurStart, k + 1);
+          drawSlur(notes, slurSide(notes, voiceId, voicesAt), part);
+          slurStart = -1;
         }
         if (cur.item.tieStart.some(Boolean)) {
           const next = seq[k + 1];
@@ -946,15 +1175,19 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
     }
   };
 
-  drawVoiceSigns(layout.notes, layout.measures);
-  if (duetLayout) drawVoiceSigns(duetLayout.notes, duetLayout.measures);
+  drawVoiceSigns(layout.notes, layout.measures, 'student');
+  if (duetLayout) drawVoiceSigns(duetLayout.notes, duetLayout.measures, 'teacher');
 
   // Hairpins
   for (const hp of lesson.hairpins ?? []) {
     const fromGeom = layout.measures.get(hp.from[0]);
     const toGeom = layout.measures.get(hp.to[0]);
     if (!fromGeom || !toGeom) continue;
-    const fromX = beatToX(fromGeom, hp.from[1]);
+    // Dấu cường độ đứng ngay đầu hairpin (như "p <") thì hairpin bắt đầu sau chữ.
+    const dyn = (written.find((m) => m.number === hp.from[0])?.source.marks ?? []).find(
+      (mk) => DYNAMICS.test(mk.text) && (mk.staff ?? 'rh') === hp.staff && Math.abs((mk.beat ?? 0) - hp.from[1]) < 1e-6,
+    );
+    const fromX = beatToX(fromGeom, hp.from[1]) + (dyn ? dynamicWidth(dyn.text) + 4 : 0);
     const toX = beatToX(toGeom, hp.to[1]);
     const segs = splitSystemSpan(fromGeom.system, fromX, toGeom.system, toX, sysBounds);
     for (const seg of segs) {
@@ -962,11 +1195,7 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
       const anyGeom = layout.measures.get(sysMeasures[0]) ?? fromGeom;
       const staff = clefOfStaff(anyGeom, hp.staff, single);
       if (!staff) continue;
-      const y = single
-        ? staff.bottom + 20
-        : hp.staff === 'rh'
-          ? staff.bottom + 15
-          : staff.bottom + 34;
+      const y = staff.bottom + hairpinOffset(hp.staff, single);
       const h = 4;
       if (hp.type === 'cresc') {
         addPath(signLayer, `M ${seg.x1} ${y} L ${seg.x2} ${y - h} M ${seg.x1} ${y} L ${seg.x2} ${y + h}`, 'hairpin');
@@ -1016,9 +1245,10 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
     for (const sys of layout.systems) {
       const firstGeom = layout.measures.get(sys.measures[0]);
       const topLine = sys.top + TOP_PAD;
-      if (firstGeom) addText(textLayer, studentLabel, 2, topLine - 10, 'start', 'part-label');
+      if (firstGeom) addText(textLayer, studentLabel, PAGE_MARGIN_X + 2, topLine - 10, 'start', 'part-label');
       const teacherTopLine = topLinesFor(sys.top)[descs.findIndex((d) => d.part === 'teacher')];
-      if (teacherTopLine !== undefined) addText(textLayer, teacherLabel, 2, teacherTopLine - 10, 'start', 'part-label');
+      if (teacherTopLine !== undefined)
+        addText(textLayer, teacherLabel, PAGE_MARGIN_X + 2, teacherTopLine - 10, 'start', 'part-label');
     }
   }
 
@@ -1038,10 +1268,11 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
     for (const mk of m.source.marks ?? []) {
       const hand: HandId = mk.staff ?? 'rh';
       const staff = clefOfStaff(geom, hand, single) ?? topStaff;
-      const below = hand === 'lh';
+      const isDyn = DYNAMICS.test(mk.text);
       const x = Math.min(Math.max(beatToX(geom, mk.beat ?? 0), geom.x0 + 2), geom.x1 - 16);
-      const y = below ? staff.bottom + 20 : staff.top - 44;
-      addText(textLayer, mk.text, x, y, 'start', DYNAMICS.test(mk.text) ? 'dyn' : 'mark-text');
+      // Như sách: dấu cường độ nằm dưới khuông, ngang hàng hairpin (tay phải: giữa hai khuông); chữ chỉ dẫn tay phải ở trên.
+      const y = isDyn ? staff.bottom + hairpinOffset(hand, single) + 5 : hand === 'lh' ? staff.bottom + 20 : staff.top - 44;
+      addText(textLayer, mk.text, x, y, 'start', isDyn ? 'dyn' : 'mark-text');
     }
     const labels: string[] = [];
     if (lesson.fine === m.number) labels.push('FIN');
@@ -1051,42 +1282,6 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
     const times = lesson.repeatTimes?.[String(m.number)];
     if (times !== undefined) labels.push(`${times} lần`);
     if (labels.length) addText(textLayer, labels.join(' · '), geom.x1 - 4, topStaff.top - 30, 'end', 'mark');
-  }
-
-  // Số ngón
-  if (opts.showFingering) {
-    for (const rec of fingerRecords) {
-      const { note, item, staff, part, hand, single: recSingle, gray } = rec;
-      const { x } = noteXCenter(note);
-      const pitches = item.pitches.map((s, k) => pitchOf(s, item.midis[k] ?? item.midi));
-      const headY = pitches.map((p) => pitchY(staff, p));
-      const addSide = (fingers: (number | undefined)[], side: 'above' | 'below') => {
-        const entries: { finger: number; y: number }[] = [];
-        fingers.forEach((f, k) => {
-          if (f && headY[k] !== undefined) entries.push({ finger: f, y: headY[k] });
-        });
-        if (!entries.length) return;
-        entries.sort((a, b) => a.y - b.y);
-        const minY = entries[0].y;
-        const maxY = entries[entries.length - 1].y;
-        const belowOffset = part === 'student' ? (duetLesson && recSingle ? 20 : 44) : 22;
-        const baseY =
-          side === 'above'
-            ? Math.min(staff.top - 10, minY - 10)
-            : Math.max(staff.bottom + belowOffset, maxY + 16);
-        entries.forEach((e, i) => {
-          const y = side === 'above' ? baseY - (entries.length - 1 - i) * 11 : baseY + i * 11;
-          const t = addText(fingerLayer, String(e.finger), x, y, 'middle', 'finger');
-          if (gray) t.classList.add('gray');
-        });
-      };
-      if (recSingle) {
-        addSide(item.fingers, 'above');
-        addSide(item.fingersLh, 'below');
-      } else {
-        addSide(item.fingers, hand === 'rh' ? 'above' : 'below');
-      }
-    }
   }
 
   // VexFlow scale bằng viewBox nên lớp chữ dùng chung tọa độ logic.

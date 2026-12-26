@@ -8,13 +8,12 @@ type Props = {
   timeline?: Timeline;
   showFingering?: boolean;
   grayHand?: HandId | null;
-  zoom?: number;
-  widthPercent?: number;
+  pageSize?: number;
   onLayout?: (layout: SheetLayout) => void;
 };
 
-/** Sheet nhạc VexFlow, tự vẽ lại khi đổi bề ngang. */
-export function SheetView({ lesson, timeline, showFingering = true, grayHand = null, zoom, widthPercent, onLayout }: Props) {
+/** Sheet nhạc VexFlow trên trang A4, tự vẽ lại (co giãn theo tỉ lệ) khi đổi bề ngang khung. */
+export function SheetView({ lesson, timeline, showFingering = true, grayHand = null, pageSize, onLayout }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -41,9 +40,9 @@ export function SheetView({ lesson, timeline, showFingering = true, grayHand = n
   useEffect(() => {
     const el = sheetRef.current;
     if (!el || width < 200) return;
-    const layout = renderSheet(el, lesson, tl, { width, showFingering, grayHand, zoom, widthPercent });
+    const layout = renderSheet(el, lesson, tl, { width, showFingering, grayHand, pageSize });
     onLayoutRef.current?.(layout);
-  }, [lesson, tl, width, showFingering, grayHand, zoom, widthPercent]);
+  }, [lesson, tl, width, showFingering, grayHand, pageSize]);
 
   return (
     <div ref={frameRef} className="sheet-frame">

@@ -5,6 +5,8 @@
   --ink-2: #5c6080;
   --ink-3: #8d90a8;
   --line: #d8dae3;
+  /* Nền quanh trang A4 của sheet. */
+  --desk: #e6e8ee;
   --rose: #c3263f;
   --rose-deep: #9d1730;
   --rose-soft: #f8e4e8;
@@ -1054,6 +1056,19 @@ a.drawer-row.current:hover {
   width: 100%;
   min-width: 0;
 }
+/* Sheet của bài nằm trên một trang A4: trang hẹp hơn khung thì ở giữa, rộng hơn thì cuộn ngang. */
+.sheet-frame > .sheet {
+  width: max-content;
+  min-width: 100%;
+  background: none;
+}
+.sheet-frame > .sheet > svg {
+  background: var(--sheet);
+  border-radius: 2px;
+  box-shadow:
+    0 1px 3px rgb(35 38 74 / 0.14),
+    0 4px 14px rgb(35 38 74 / 0.08);
+}
 .sheet {
   width: 100%;
   margin: 0 auto;
@@ -1292,7 +1307,8 @@ a.drawer-row.current:hover {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  background: var(--sheet);
+  scrollbar-gutter: stable;
+  background: var(--desk);
   border: 1px solid var(--line);
   border-radius: var(--radius-m);
   padding: 8px 12px;

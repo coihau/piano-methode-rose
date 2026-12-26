@@ -119,8 +119,7 @@ export type Settings = {
   midiOutLocal: boolean; // khi gửi MIDI Out vẫn phát tiếng trên máy (mặc định tắt, tránh hai tiếng)
   debug: boolean; // chế độ gỡ lỗi: nhật ký giải thích vì sao mỗi phím bấm được tính đúng hay sai
   muted: boolean; // màn chơi: tắt âm thanh của app
-  sheetZoom: number; // cỡ sheet (%), xem SHEET_ZOOM trong render/sheet.ts
-  sheetWidth: number; // chiều ngang sheet (%), xem SHEET_WIDTH trong render/sheet.ts
+  sheetPage: number; // cỡ trang A4 (%), xem SHEET_PAGE trong render/sheet.ts
   startOnKey: boolean; // theo tempo, lặp đoạn: chờ bấm một phím đàn rồi mới đếm vào
 };
 
@@ -143,14 +142,17 @@ export const DEFAULT_SETTINGS: Settings = {
   midiOutLocal: false,
   debug: false,
   startOnKey: true,
-  sheetZoom: 100,
-  sheetWidth: 100,
+  sheetPage: 100,
   muted: false,
 };
 
 export function getSettings(): Settings {
   const saved = loadJSON<Partial<Settings>>('settings', {});
-  return { ...DEFAULT_SETTINGS, ...(saved && typeof saved === 'object' ? saved : {}) };
+  // Bỏ hai thanh cũ (cỡ sheet, chiều ngang sheet) đã thay bằng cỡ trang.
+  const { sheetZoom: _zoom, sheetWidth: _width, ...rest } = (saved && typeof saved === 'object' ? saved : {}) as Partial<
+    Settings & { sheetZoom: number; sheetWidth: number }
+  >;
+  return { ...DEFAULT_SETTINGS, ...rest };
 }
 
 export function setSettings(settings: Settings): void {
