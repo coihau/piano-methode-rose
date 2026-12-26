@@ -106,8 +106,9 @@ export class SheetFeedback {
     this.under = el('g', { class: 'feedback-under' });
     this.cursor = el('line', { class: 'cursor', visibility: 'hidden' });
     layout.svg.insertBefore(this.under, layout.svg.firstChild);
+    // Con trỏ nằm dưới nốt nhạc để không che đầu nốt.
+    layout.svg.insertBefore(this.cursor, this.under.nextSibling);
     layout.svg.appendChild(this.layer);
-    layout.svg.appendChild(this.cursor);
   }
 
   dispose(): void {

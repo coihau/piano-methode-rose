@@ -1117,7 +1117,7 @@ a.drawer-row.current:hover {
   stroke: var(--rose);
   stroke-width: 2;
   stroke-linecap: round;
-  opacity: 0.75;
+  opacity: 0.6;
 }
 .sheet .side-hit {
   fill: var(--note-ok);
