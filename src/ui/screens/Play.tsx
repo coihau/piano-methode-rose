@@ -123,7 +123,7 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     const area = (el.offsetParent ?? box).getBoundingClientRect();
     const b = box.getBoundingClientRect();
     const p = paper.getBoundingClientRect();
-    const gap = 6;
+    const gap = 4;
     const viewL = b.left + box.clientLeft;
     const viewT = b.top + box.clientTop;
     const left = Math.max(p.left - gap, viewL);
