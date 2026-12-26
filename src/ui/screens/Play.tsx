@@ -112,11 +112,29 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     if (top !== null) box.scrollTo({ top, behavior: 'smooth' });
   }, []);
 
-  // Khung xanh quanh sheet nháy theo tiếng click (metronome, đếm vào).
+  // Khung xanh quanh trang giấy nháy theo tiếng click (metronome, đếm vào). Trang dài hơn khung thì khung ôm phần
+  // trang đang thấy, để lúc nào cũng thấy đủ bốn cạnh.
   const beatFrame = useRef<HTMLDivElement>(null);
   const pulseBeat = useCallback((accent: boolean) => {
     const el = beatFrame.current;
-    if (!el) return;
+    const box = scroller.current;
+    const paper = box?.querySelector('.sheet > svg');
+    if (!el || !box || !paper) return;
+    const area = (el.offsetParent ?? box).getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    const p = paper.getBoundingClientRect();
+    const gap = 4;
+    const viewL = b.left + box.clientLeft;
+    const viewT = b.top + box.clientTop;
+    const left = Math.max(p.left - gap, viewL);
+    const top = Math.max(p.top - gap, viewT);
+    const right = Math.min(p.right + gap, viewL + box.clientWidth);
+    const bottom = Math.min(p.bottom + gap, viewT + box.clientHeight);
+    if (right <= left || bottom <= top) return;
+    el.style.left = `${left - area.left}px`;
+    el.style.top = `${top - area.top}px`;
+    el.style.width = `${right - left}px`;
+    el.style.height = `${bottom - top}px`;
     el.classList.remove('pulse', 'accent');
     void el.offsetWidth; // chạy lại animation
     el.classList.add('pulse');

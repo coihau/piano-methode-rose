@@ -2296,12 +2296,12 @@ a.drawer-row.current:hover {
   color: var(--ink-2);
 }
 
-/* Khung xanh quanh sheet nháy theo tiếng click; phách đầu ô đậm hơn. */
+/* Khung xanh quanh trang giấy nháy theo tiếng click; phách đầu ô đậm hơn. Vị trí, cỡ đặt từ Play.tsx mỗi phách. */
 .beat-frame {
   position: absolute;
   inset: 0;
   border: 3px solid var(--note-ok);
-  border-radius: var(--radius-m);
+  border-radius: var(--radius-s);
   pointer-events: none;
   opacity: 0;
 }
