@@ -1096,9 +1096,9 @@ export function renderSheet(container: HTMLElement, lesson: Lesson, timeline: Ti
   return layout;
 }
 
-/** x của con trỏ tại phách `beat` (tính trong ô). */
-export function beatToX(geom: MeasureGeom, beat: number): number {
-  const a = geom.anchors;
+/** x của con trỏ tại phách `beat` (tính trong ô). `endX`: x thay cho mốc hết ô (để con trỏ chạy liền sang ô sau). */
+export function beatToX(geom: MeasureGeom, beat: number, endX?: number): number {
+  const a = endX === undefined ? geom.anchors : [...geom.anchors.slice(0, -1), { beat: geom.beats, x: endX }];
   if (!a.length) return geom.x0;
   if (beat <= a[0].beat) return a[0].x;
   for (let i = 1; i < a.length; i++) {

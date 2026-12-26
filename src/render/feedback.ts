@@ -271,15 +271,16 @@ export class SheetFeedback {
   private locate(beat: number): { geom: MeasureGeom; x: number } | null {
     const played = this.timeline.played;
     if (!played.length) return null;
-    let p = played[0];
-    for (const cand of played) {
-      if (cand.startBeat <= beat) p = cand;
-      else break;
-    }
+    let i = 0;
+    while (i + 1 < played.length && played[i + 1].startBeat <= beat) i++;
+    const p = played[i];
     const geom = this.layout.measures.get(p.measure);
     if (!geom) return null;
     const inMeasure = Math.min(Math.max(beat - p.startBeat, 0), p.beats);
-    return { geom, x: beatToX(geom, inMeasure) };
+    // Ô chơi tiếp theo nằm ngay sau trên cùng hàng: cuối ô chạy thẳng tới nốt đầu ô sau, không dừng ở vạch nhịp rồi nhảy cóc.
+    const next = played[i + 1] && this.layout.measures.get(played[i + 1].measure);
+    const joined = next && next.system === geom.system && Math.abs(next.x0 - geom.x1) < 1;
+    return { geom, x: beatToX(geom, inMeasure, joined ? beatToX(next, 0) : undefined) };
   }
 
   private measureGroup(measure: number): SVGGElement {
