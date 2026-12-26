@@ -25,6 +25,13 @@ describe('systemScrollTop', () => {
     expect(systemScrollTop(systems, 1, 1.5, 360)).toBe(319 + 52);
   });
 
+  it('đang thấy đủ hàng hiện tại và hàng sau thì giữ nguyên', () => {
+    expect(systemScrollTop(systems, 1, 1, 700, 0)).toBe(0);
+    expect(systemScrollTop(systems, 2, 1, 700, 0)).toBe(0);
+    expect(systemScrollTop(systems, 1, 1, 500, 0)).toBe(218 - 8);
+    expect(systemScrollTop(systems, 0, 1, 500, 300)).toBe(0);
+  });
+
   it('không cuộn quá đầu sheet và bỏ qua hàng không có', () => {
     expect(systemScrollTop(systems, 0, 1, 100)).toBeGreaterThanOrEqual(0);
     expect(systemScrollTop(systems, 9, 1, 500)).toBeNull();

@@ -108,8 +108,8 @@ function PlayRun({ lesson }: { lesson: Lesson }) {
     const layout = layoutRef.current;
     const box = scroller.current;
     if (!layout || !box) return;
-    const top = systemScrollTop(layout.systems, system, layout.scale, box.clientHeight);
-    if (top !== null) box.scrollTo({ top, behavior: 'smooth' });
+    const top = systemScrollTop(layout.systems, system, layout.scale, box.clientHeight, box.scrollTop);
+    if (top !== null && top !== box.scrollTop) box.scrollTo({ top, behavior: 'smooth' });
   }, []);
 
   // Khung xanh quanh trang giấy nháy theo tiếng click (metronome, đếm vào). Trang dài hơn khung thì khung ôm phần
